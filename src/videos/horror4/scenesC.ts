@@ -81,23 +81,31 @@ function trunkCol(g: C2, p: Pal, x: number, y: number, h: number, w: number, see
   g.strokeStyle = pick(p, "#4a3d2a", "#070b15"); g.lineCap = "round";
   for (let k = 0; k < 22; k++) { const a = Math.PI * (0.05 + 0.9 * hs(k, seed + 3)), L = w * (0.35 + 0.5 * hs(k, seed + 4)); g.lineWidth = Math.max(1.5, w * 0.03 * (1 - 0.5 * hs(k, seed))); g.beginPath(); g.moveTo(x + Math.cos(a) * w * 0.4, y - 4); g.quadraticCurveTo(x + Math.cos(a) * (w * 0.45 + L * 0.5), y + 2, x + Math.cos(a) * (w * 0.45 + L), y + 6 + 8 * hs(k, seed + 5)); g.stroke(); }
   if (lit(p)) { g.strokeStyle = "rgba(28,20,10,0.5)"; g.lineWidth = 1.4; for (let k = 0; k < 9; k++) { const yy = y - h * sm * (k / 9) - 4; g.beginPath(); g.moveTo(x - w * 0.47, yy); g.quadraticCurveTo(x, yy + w * 0.07, x + w * 0.47, yy); g.stroke(); } }
-  const rowH = w * 0.38; let j = 0;
-  for (let yy = y - h * sm; yy > y - h - rowH; yy -= rowH, j++) {
-    const ww = w * (0.5 - 0.08 * (y - yy) / h);
-    for (let k = -1; k <= 1; k++) {
-      const bx = x + (k + (j % 2 ? 0.5 : 0)) * ww * 0.72; if (Math.abs(bx - x) > ww * 1.05) continue;
-      const bw = ww * (0.55 + 0.18 * hs(j * 3 + k, seed)), bh = rowH * (1.5 + 0.4 * hs(j * 5 + k, seed + 1)), ln = ((bx - x) / ww) * 0.7;
-      g.fillStyle = bark; g.beginPath(); g.moveTo(bx, yy + bh * 0.35); g.lineTo(bx - bw * 0.5 + ln * bw * 0.6, yy - bh * 0.55); g.lineTo(bx + bw * 0.5 + ln * bw * 0.6, yy - bh * 0.55); g.closePath(); g.fill();
-      g.strokeStyle = edge; g.lineWidth = Math.max(1, w * 0.011); g.stroke();
-      g.fillStyle = deep; g.beginPath(); g.ellipse(bx + ln * bw * 0.6, yy - bh * 0.5, bw * 0.4, bh * 0.09, ln * 0.3, 0, TAU); g.fill();
-      if (lit(p)) { g.strokeStyle = "rgba(30,22,12,0.55)"; g.lineWidth = 1; for (let f = 0; f < 4; f++) { const fx = bx + (f / 3 - 0.5) * bw * 0.6; g.beginPath(); g.moveTo(fx + ln * bw * 0.4, yy - bh * 0.4); g.lineTo(bx + (fx - bx) * 0.3, yy + bh * 0.2); g.stroke(); } }
-      if (hs(j * 7 + k, seed + 9) < (o.ferns ?? 0.12)) fern(g, bx + ln * bw * 0.6, yy - bh * 0.5, w * (0.35 + 0.3 * hs(j + k, seed)), 0, seed + j * 3 + k, pick(p, "#3b4224", "#060b14"));
-      if (lit(p) && hs(j * 11 + k, seed + 2) < 0.3) { g.fillStyle = "rgba(70,80,40,0.35)"; for (let m = 0; m < 14; m++) { g.beginPath(); g.arc(bx + (hs(m, j + k) - 0.5) * bw, yy + (hs(m + 3, j) - 0.3) * bh * 0.5, 1.5 + 2 * hs(m, k + 5), 0, TAU); g.fill(); } }
+  // core between the boots is darker (depth), then layered boots: top rows first, outer ones first, each a curved stub with a cut face
+  g.fillStyle = pick(p, "#3e3222", "#060a14"); g.beginPath(); g.moveTo(x - w * 0.42, y - h * sm); g.lineTo(x - w * 0.36, y - h); g.lineTo(x + w * 0.36, y - h); g.lineTo(x + w * 0.42, y - h * sm); g.closePath(); g.fill();
+  const rowH = w * 0.16, rows: number[] = []; for (let yy = y - h * sm; yy > y - h - rowH; yy -= rowH) rows.push(yy);
+  const face = pick(p, tone ? "#a8946c" : "#8c7652", "#070b16");
+  for (let j = rows.length - 1; j >= 0; j--) {
+    const yy = rows[j], ww = w * (0.5 - 0.08 * (y - yy) / h);
+    const us = [-1, -0.5, 0, 0.5, 1].map((u) => u + (j % 2 ? 0.25 : 0)).filter((u) => Math.abs(u) <= 1.05).sort((a2, b2) => Math.abs(b2) - Math.abs(a2));
+    for (const uu of us) {
+      const r1 = hs(j * 7 + uu * 10, seed), bx = x + uu * ww * 0.9 + (r1 - 0.5) * ww * 0.08, bw = ww * 0.36 * (0.85 + 0.3 * r1), bh = rowH * (1.8 + 0.5 * hs(j * 5 + uu * 10, seed + 1)), ln = uu * 0.8;
+      const tx = bx + ln * bw * 0.9, ty = yy - bh * 0.62, tt = -ln * bw * 0.15;
+      g.fillStyle = bark; g.beginPath(); g.moveTo(bx - bw * 0.2, yy + bh * 0.3); g.quadraticCurveTo(bx - bw * 0.55, yy - bh * 0.05, tx - bw * 0.5, ty - tt); g.lineTo(tx + bw * 0.5, ty + tt); g.quadraticCurveTo(bx + bw * 0.55, yy - bh * 0.05, bx + bw * 0.2, yy + bh * 0.3); g.closePath(); g.fill();
+      g.strokeStyle = edge; g.lineWidth = Math.max(0.8, w * 0.007); g.stroke();
+      g.fillStyle = face; g.beginPath(); g.ellipse(tx, ty, bw * 0.5, bw * 0.12, Math.atan2(2 * tt, bw), 0, TAU); g.fill(); g.stroke();
+      if (lit(p)) { // carved fibres + a pale rim on the lit side
+        g.strokeStyle = "rgba(30,22,12,0.55)"; g.lineWidth = Math.max(0.6, w * 0.004);
+        for (let f2 = 0; f2 < 4; f2++) { const fx = tx + (f2 / 3 - 0.5) * bw * 0.7; g.beginPath(); g.moveTo(fx, ty + bw * 0.1); g.quadraticCurveTo((fx + bx) / 2, yy, bx + (fx - tx) * 0.25, yy + bh * 0.25); g.stroke(); }
+        g.strokeStyle = "rgba(255,248,226,0.5)"; g.lineWidth = Math.max(0.8, w * 0.006); g.beginPath(); g.moveTo(tx - bw * 0.48, ty + 2); g.quadraticCurveTo(bx - bw * 0.5, yy - bh * 0.05, bx - bw * 0.18, yy + bh * 0.25); g.stroke();
+      }
+      if (hs(j * 7 + uu * 10, seed + 9) < (o.ferns ?? 0.08) * 0.6) fern(g, tx, ty, w * (0.25 + 0.2 * r1), 0, seed + j * 3 + Math.round(uu * 4), pick(p, "#3b4224", "#060b14"));
+      if (lit(p) && hs(j * 11 + uu * 10, seed + 2) < 0.25) { g.fillStyle = "rgba(70,80,40,0.35)"; for (let m = 0; m < 8; m++) { g.beginPath(); g.arc(bx + (hs(m, j) - 0.5) * bw, yy + (hs(m + 3, j) - 0.3) * bh * 0.4, 1 + 1.5 * hs(m, j + 5), 0, TAU); g.fill(); } }
     }
   }
-  if (o.mark) { // painted census ring + row number (white estate paint)
-    const my = y - h * 0.14; g.fillStyle = pick(p, "#f2ede0", "#5a6788"); g.fillRect(x - w * 0.48, my, w * 0.96, w * 0.11);
-    g.fillStyle = pick(p, "#f2ede0", "#5a6788"); g.font = `bold ${Math.round(w * 0.3)}px ${TYPE}`; g.textAlign = "center"; g.fillText(o.mark, x, my - w * 0.12);
+  if (o.mark) { // small painted census ring + row number (white estate paint), ~40 px digits
+    const my = y - h * 0.08 - 60, fs = Math.min(40, w * 0.25); g.fillStyle = pick(p, "#ece6d6", "#4e5a7a"); g.fillRect(x - w * 0.3, my, w * 0.6, fs * 0.25);
+    g.font = `bold ${Math.round(fs)}px ${TYPE}`; g.textAlign = "center"; g.fillText(o.mark, x, my - fs * 0.3);
   }
 }
 function fallenFrond(g: C2, p: Pal, x: number, y: number, len: number, ang: number, seed: number) {
@@ -235,7 +243,7 @@ function waterNear(g: C2, p: Pal) {
   // her trunk: the big boot-covered palm she slumps against, root mound under her
   g.fillStyle = pick(p, "#5e4e36", "#0a1020"); g.beginPath(); g.ellipse(790, GYW - 30, 300, 210, 0, Math.PI, 0); g.fill();
   if (lit(p)) { g.strokeStyle = "rgba(28,20,10,0.55)"; g.lineWidth = 2; for (let k = 0; k < 26; k++) { const a = Math.PI + (k / 25) * Math.PI; g.beginPath(); g.moveTo(790 + Math.cos(a) * 80, GYW - 30 + Math.sin(a) * 50); g.lineTo(790 + Math.cos(a) * 300, GYW - 30 + Math.sin(a) * 200); g.stroke(); } }
-  trunkCol(g, p, 1020, GYW - 40, 2000, 520, 13, { ferns: 0.25, smooth: 0.06, mark: "24" });
+  trunkCol(g, p, 1020, GYW - 40, 2000, 520, 13, { ferns: 0.25, smooth: 0.06 });
   // the egrek laid down on the ground in front of them (long pole + sickle blade)
   g.strokeStyle = pick(p, "#8a8a86", "#1a2438"); g.lineWidth = 9; g.beginPath(); g.moveTo(-200, 1532); g.lineTo(980, 1498); g.stroke();
   if (lit(p)) { g.strokeStyle = "rgba(20,16,10,0.7)"; g.lineWidth = 2; g.beginPath(); g.moveTo(-200, 1537); g.lineTo(980, 1503); g.stroke(); }
@@ -297,116 +305,118 @@ function drawWater(c: C2, p: Pal, t: number, L: (d: number) => void) {
   fg(c, p, L, () => { c.lineWidth = 8; for (let k = 0; k < 6; k++) { const x = W - 40 + k * 16; c.beginPath(); c.moveTo(x, H + 40); c.quadraticCurveTo(x - 20, H - 160, x - 50 - 30 * Math.sin(t * 0.9 + k) * 0.3, H - 300 - k * 20); c.stroke(); } }, 6);
 }
 
-// ================================================================= MEMORY (45.2-50.95): her account, red-tinted; she follows the child that never turns
+// ================================================================= MEMORY (45.2-50.95): her account, red-tinted; she walks into depth, the child far ahead never turns
 const [MA, MB] = SHOT_RANGE("memory");
-const BERJ = CUE("berjalan"), TH = CUE("tanpaHenti"), LETIH = CUE("letih"), TIDUR = CUE("tertidur");
-const HWM = SIZE.wide, HNM = SIZE.nenek * HWM, HBM = SIZE.budak * HWM, GYM = 1130, NMX = 150, CMX = 600, ROWY = 1062;
+const TH = CUE("tanpaHenti"), LETIH = CUE("letih"), TIDUR = CUE("tertidur");
+/** perspective along the harvesting path: the path runs away to the upper right. KN = px per metre at Nathiah (distance D_N). */
+const KN = 380, D_N = 3.5, MF = KN * D_N, YH = 640, XVP = 900, NFX = 360;
+const HNM = SIZE.nenek * 0.33 * H, HCH = SIZE.budak * 0.33 * H, GYM = YH + 1.6 * KN;
+const prM = (d: number, v: number): [number, number, number] => { const k = MF / d; return [XVP + k * ((NFX - XVP) / KN + v), YH + 1.6 * k, k]; };
 const MCUT = TIDUR - 0.25; // soft internal cut: she has stopped; next setup she sinks against a trunk
 const WALK_P = 1.4;
 const strideM = (t: number) => 0.72 * (1 - 0.45 * ss(LETIH - 0.2, LETIH + 1.0, t)) * (1 - ss(TIDUR - 0.95, TIDUR - 0.28, t));
 const SC_DT = 1 / 120, SC0 = MA - 0.6, SC: number[] = [];
-{ let s = 0; const n = Math.ceil((MB - SC0 + 0.6) / SC_DT); for (let k = 0; k <= n; k++) { SC.push(s); s += ((0.69 * HNM * strideM(SC0 + k * SC_DT)) / WALK_P) * SC_DT; } }
+{ let s = 0; const n = Math.ceil((MB - SC0 + 0.6) / SC_DT); for (let k = 0; k <= n; k++) { SC.push(s); s += ((0.69 * HNM * strideM(SC0 + k * SC_DT)) / WALK_P / KN) * SC_DT; } }
+/** metres walked (synced with the walk phase: stride x cadence) */
 const scrollM = (t0: number) => { const t = Math.min(t0, MCUT), q = (t - SC0) / SC_DT, i = Math.max(0, Math.min(SC.length - 2, Math.floor(q))); return lerp(SC[i], SC[i + 1], clamp(q - i)); };
-const ROW_F = 0.94, LOOP_P = 540, B0 = scrollM(TH) * ROW_F + 780;
-/** near-row trunks in world x (factor ROW_F): varied before the cue, then the same marked trunk "17" again and again (the loop) */
-const ROW: { x: number; seed: number; loop: boolean }[] = [];
-{ let x = -500, k = 0; while (x < B0 - 380) { ROW.push({ x, seed: 200 + k, loop: false }); x += 420 + 160 * hs(k, 61); k++; } for (let j = 0; j < 12; j++) ROW.push({ x: B0 + j * LOOP_P, seed: 777, loop: true }); }
-const STEPS: number[] = []; for (let k = 0; MA + k * WALK_P / 2 < MCUT; k++) STEPS.push(MA + k * WALK_P / 2);
+const U_B = scrollM(TH) + 7.6; // beyond this the near-left row is the same marked trunk "17" again and again (revealed when the mist thins at the cue)
+type MTree = { u: number; v: number; seed: number; loop: boolean };
+const MTREES: MTree[] = [];
+for (const [v, off] of [[-2.6, 0], [2.6, 1.5], [-6.6, 1.5], [6.6, 0], [-10.6, 0.7]] as [number, number][]) for (let k = 0; k < 18; k++) { const u = -3 + off + k * 3.0; MTREES.push({ u, v, seed: 200 + k * 5 + Math.round(v * 3), loop: v === -2.6 && u > U_B }); }
+const STEPS: number[] = []; for (let k = 0; MA + (k * WALK_P) / 2 < MCUT; k++) STEPS.push(MA + (k * WALK_P) / 2);
+const SAW_PX = 133;
 function memSky(g: C2, p: Pal, night: boolean) {
-  const gr = g.createLinearGradient(0, -PAD, 0, 980);
-  if (night) { gr.addColorStop(0, pick(p, "#8c8a80", "#060a16")); gr.addColorStop(1, pick(p, "#bdb7a6", "#1a2440")); }
+  const gr = g.createLinearGradient(0, -PAD, 0, YH + 60);
+  if (night) { gr.addColorStop(0, pick(p, "#8c8a80", "#060a16")); gr.addColorStop(1, pick(p, "#c4bead", "#1e2846")); }
   else { gr.addColorStop(0, pick(p, "#a59a86", "#141a30")); gr.addColorStop(0.7, pick(p, "#d8c6a6", "#3a3c58")); gr.addColorStop(1, pick(p, "#e6d2ae", "#4c4862")); }
-  g.fillStyle = gr; g.fillRect(-PAD, -PAD, W + 2 * PAD, 1140 + PAD);
-  const mx = 820, my = night ? 230 : 300, mg = g.createRadialGradient(mx, my, 10, mx, my, 380);
+  g.fillStyle = gr; g.fillRect(-PAD, -PAD, W + 2 * PAD, YH + 60 + PAD);
+  const mx = 780, my = night ? 250 : 320, mg = g.createRadialGradient(mx, my, 10, mx, my, 380);
   mg.addColorStop(0, pick(p, "rgba(255,252,236,0.9)", "rgba(180,195,230,0.45)")); mg.addColorStop(1, "rgba(255,250,230,0)"); g.fillStyle = mg; g.fillRect(mx - 380, my - 380, 760, 760);
-  g.fillStyle = pick(p, "#fbf8ee", night ? "#c8d4f0" : "#8c94b0"); g.beginPath(); g.arc(mx, my, 30, 0, TAU); g.fill();
-  g.fillStyle = pick(p, "rgba(150,140,120,0.35)", "rgba(40,50,80,0.5)"); g.beginPath(); g.arc(mx - 8, my - 6, 6, 0, TAU); g.arc(mx + 9, my + 8, 4, 0, TAU); g.fill();
-  if (night) for (let i = 0; i < 90; i++) { g.fillStyle = pick(p, "rgba(255,252,240,0.7)", "rgba(200,212,240,0.8)"); g.fillRect(hs(i, 3) * (W + 300) - 150, hs(i, 4) * 700 - 150, 1.6, 1.6); }
-  g.strokeStyle = pick(p, "rgba(120,110,92,0.35)", "rgba(30,40,64,0.6)"); for (let k = 0; k < 9; k++) { const yy = 60 + k * 70 + hs(k, 7) * 30, x0 = hs(k, 8) * W - 200; g.lineWidth = 4 + 6 * hs(k, 9); g.beginPath(); g.moveTo(x0, yy); g.quadraticCurveTo(x0 + 200, yy - 8, x0 + 260 + hs(k, 2) * 300, yy + 4); g.stroke(); }
+  g.fillStyle = pick(p, "#fbf8ee", night ? "#c8d4f0" : "#8c94b0"); g.beginPath(); g.arc(mx, my, 26, 0, TAU); g.fill();
+  g.fillStyle = pick(p, "rgba(150,140,120,0.35)", "rgba(40,50,80,0.5)"); g.beginPath(); g.arc(mx - 7, my - 5, 5, 0, TAU); g.arc(mx + 8, my + 7, 3.5, 0, TAU); g.fill();
+  if (night) for (let i = 0; i < 90; i++) { g.fillStyle = pick(p, "rgba(255,252,240,0.7)", "rgba(200,212,240,0.8)"); g.fillRect(hs(i, 3) * (W + 300) - 150, hs(i, 4) * 600 - 150, 1.6, 1.6); }
+  g.strokeStyle = pick(p, "rgba(120,110,92,0.35)", "rgba(30,40,64,0.6)"); for (let k = 0; k < 9; k++) { const yy = 40 + k * 60 + hs(k, 7) * 30, x0 = hs(k, 8) * W - 200; g.lineWidth = 4 + 6 * hs(k, 9); g.beginPath(); g.moveTo(x0, yy); g.quadraticCurveTo(x0 + 200, yy - 8, x0 + 260 + hs(k, 2) * 300, yy + 4); g.stroke(); }
 }
-function memFarTile(g: C2, p: Pal) { // factor 0.35: small palms in haze, crowns against the sky
-  for (let i = 0; i < 11; i++) { const x = i * 120 + hs(i, 31) * 60, hh = 380 + 80 * hs(i, 32); sawit(g, p, x, 985 + 10 * hs(i, 33), hh, pick(p, "#a69e88", "#26304a"), { t: 0, seed: 300 + i, sway: 0.4 }); }
-  g.fillStyle = pick(p, "#b9ae94", "#222c44"); g.fillRect(-10, 985, 1340, 400);
-}
-function memMidTile(g: C2, p: Pal) { // factor 0.62
-  for (let i = 0; i < 6; i++) { const x = i * 250 + hs(i, 41) * 90, hh = 650 + 120 * hs(i, 42); sawit(g, p, x, 1022, hh, pick(p, "#6e6654", "#141c30"), { t: 0, seed: 400 + i, sway: 0.5, fruit: true }); }
-  g.fillStyle = pick(p, "#8f8468", "#151d30"); g.fillRect(-10, 1018, 1520, 400);
-  litter(g, p, 0, 1500, 1022, 1060, 120, 0.6, 0.8, 9);
-  for (let i = 0; i < 4; i++) { g.save(); g.translate(i * 380 + 90, 1040); g.scale(1, 0.3); frond(g, 0, 0, 240, -0.1, 0.05, 50 + i, pick(p, "#4b3e28", "#0b1120"), { dry: 0.5, lf: 0.15, lw: 3 }); g.restore(); }
-}
-function memGroundTile(g: C2, p: Pal) { // factor 1: the harvesting path she walks, the ditch, the near bank
-  const gg = g.createLinearGradient(0, ROWY - 10, 0, 1250); gg.addColorStop(0, pick(p, "#9e8c66", "#141c2e")); gg.addColorStop(1, pick(p, "#c2b08a", "#1e2840")); g.fillStyle = gg; g.fillRect(-10, ROWY - 10, 1620, 1250 - ROWY + 10);
-  g.strokeStyle = pick(p, "rgba(70,56,34,0.55)", "rgba(6,10,20,0.6)"); g.lineWidth = 4; for (const yy of [1112, 1150]) { g.beginPath(); for (let x = -10; x <= 1610; x += 40) g.lineTo(x, yy + 3 * Math.sin(x * 0.013)); g.stroke(); }
-  litter(g, p, 0, 1600, ROWY + 4, 1240, 380, 0.8, 1.4, 11);
-  for (let i = 0; i < 40; i++) { g.fillStyle = pick(p, "#4a2a16", "#070c16"); g.beginPath(); g.ellipse(hs(i, 71) * 1600, 1090 + hs(i, 72) * 140, 4, 3, 0, 0, TAU); g.fill(); }
-  fallenFrond(g, p, 200, 1210, 380, 0.04, 13); fallenFrond(g, p, 980, 1100, 300, -0.06, 14); bunch(g, p, 1320, 1180, 0.8, 15);
-  // the ditch along the path: dark water with moon glints, a bank of ferns + grass beyond
-  g.fillStyle = pick(p, "#7e6c4c", "#0b1120"); g.fillRect(-10, 1250, 1620, 22);
-  const wg = g.createLinearGradient(0, 1272, 0, 1350); wg.addColorStop(0, pick(p, "#cfc8b4", "#2a3650")); wg.addColorStop(1, pick(p, "#a69e88", "#141c30")); g.fillStyle = wg; g.fillRect(-10, 1272, 1620, 78);
-  g.strokeStyle = pick(p, "rgba(255,252,240,0.7)", "rgba(140,160,200,0.35)"); g.lineWidth = 2; for (let i = 0; i < 18; i++) { const x = hs(i, 81) * 1600, y = 1285 + hs(i, 82) * 55; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 30 + 60 * hs(i, 83), y); g.stroke(); }
-  g.fillStyle = pick(p, "#5e5034", "#080d18"); g.fillRect(-10, 1350, 1620, 400);
-  for (let i = 0; i < 12; i++) fern(g, i * 135 + 40 * hs(i, 91), 1370 + 20 * hs(i, 92), 60 + 40 * hs(i, 93), 0, 500 + i, pick(p, "#3a3f22", "#050a14"));
-  g.lineWidth = 2; for (let i = 0; i < 160; i++) { const x = hs(i, 94) * 1600, y = 1352 + hs(i, 95) * 200, gh = 14 + 26 * hs(i, 96); g.strokeStyle = pick(p, "#3f3d22", "#060b16"); g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + 2, y - gh * 0.6, x + (hs(i, 97) - 0.5) * 14, y - gh); g.stroke(); }
+/** the ground plane + path in perspective (screen-static: the path does not move on screen, only what lies on it) */
+function memPlane(g: C2, p: Pal) {
+  const gg = g.createLinearGradient(0, YH, 0, H + PAD); gg.addColorStop(0, pick(p, "#b8aa8a", "#2a3150")); gg.addColorStop(0.25, pick(p, "#8e7c58", "#141b2e")); gg.addColorStop(1, pick(p, "#6a5a3e", "#0a0f1c")); g.fillStyle = gg; g.fillRect(-PAD, YH, W + 2 * PAD, H + PAD - YH);
+  const P = (d: number, v: number): P2 => { const q = prM(d, v); return [q[0], q[1]]; };
+  const quadP = (a: P2, b: P2, c2: P2, d: P2) => { g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.lineTo(c2[0], c2[1]); g.lineTo(d[0], d[1]); g.closePath(); };
+  g.fillStyle = pick(p, "#b4a07a", "#1c2438"); quadP(P(0.9, -1.05), P(0.9, 1.05), P(300, 1.05), P(300, -1.05)); g.fill();
+  for (const v of [-0.48, 0.48]) { g.fillStyle = pick(p, "#7e6a46", "#0d1324"); quadP(P(0.9, v - 0.12), P(0.9, v + 0.12), P(300, v + 0.12), P(300, v - 0.12)); g.fill(); }
+  for (const v of [-4.6, 4.6, -8.6]) { g.fillStyle = pick(p, "rgba(66,52,32,0.55)", "rgba(5,8,16,0.6)"); quadP(P(0.9, v - 0.8), P(0.9, v + 0.8), P(300, v + 0.8), P(300, v - 0.8)); g.fill(); } // frond stacks between the rows
+  g.lineWidth = 1.3; for (let i = 0; i < 500; i++) { const d = 1 + Math.pow(hs(i, 11), 2) * 40, v = (hs(i, 12) - 0.5) * 0.5, [x, y, k] = prM(d, v), gh = 0.12 * k; g.strokeStyle = pick(p, "#4a4428", "#0a1020"); g.beginPath(); g.moveTo(x, y); g.lineTo(x + (hs(i, 13) - 0.5) * gh, y - gh); g.stroke(); }
 }
 function memTrunk(p: Pal, seed: number, mark: boolean) {
   return canvasFor(p, "m_tr" + seed + (mark ? "m" : ""), 420, 1480, (g) => {
-    trunkCol(g, p, 210, 1400, 1520, 190 + (mark ? 0 : 30 * hs(seed, 1)), seed, { ferns: 0.18, tone: 1, mark: mark ? "17" : undefined, smooth: 0.08 });
-    if (mark) { g.fillStyle = pick(p, "#f2ede0", "#5a6788"); g.beginPath(); g.ellipse(210, 1400 - 1520 * 0.14 + 60, 22, 9, 0, 0, TAU); g.fill(); } // paint drip
-    if (mark || hs(seed, 5) > 0.6) bunch(g, p, 210 + 110, 1410, 0.9, seed + 3);
-    if (mark) { g.save(); g.translate(60, 1420); g.scale(1, 0.3); frond(g, 0, 0, 260, -0.05, 0.05, seed + 4, pick(p, "#4b3e28", "#0b1120"), { dry: 0.5, lf: 0.15, lw: 3 }); g.restore(); }
+    trunkCol(g, p, 210, 1400, 1520, 190, seed, { ferns: 0.08, tone: 1, mark: mark ? "17" : undefined, smooth: 0.08 });
   }, 0, 0);
 }
-type MState = { s: number; sit: boolean; nPose: SidePose; cPose: SidePose; cx: number; cAlpha: number; sleep: number; weak: number };
+const sawSprite = (p: Pal, v: number) => canvasFor(p, "m_saw" + v, 1800, 1700, (g) => sawit(g, p, 900, 1640, 6 * SAW_PX, pick(p, "#5e5848", "#0e1628"), { t: 0, seed: 300 + v, sway: 0.5, fruit: true }), 0, 0);
+type MState = { s: number; sit: boolean; nPose: SidePose; cPose: SidePose; cd: number; cAlpha: number; sleep: number; weak: number };
 function memState(t: number): MState {
   const s = scrollM(t), st = strideM(t), let1 = ss(LETIH - 0.2, LETIH + 1.0, t);
   if (t < MCUT) {
-    const ph = walkPhase(t) ?? (2 * Math.PI * (t - MA)) / WALK_P;
-    const cph = (scrollM(t) / (0.69 * HBM * 0.95)) * TAU + 1.2;
-    return { s, sit: false, nPose: { dir: 1, walk: ph, stride: st, lean: 0.14 + 0.12 * let1, head: 0.02 + 0.14 * let1, idle: { t, seed: 3, amount: 0.4 } }, cPose: { dir: 1, walk: cph, stride: 0.95 * (st / 0.72), head: 0.04 },
-      cx: CMX, cAlpha: 1, sleep: 0, weak: 0.25 + 0.5 * let1 };
+    const ph = walkPhase(t) ?? (2 * Math.PI * (t - MA)) / WALK_P, ck = MF / (D_N + 2.9), hc = (HCH * ck) / KN;
+    const cph = ((s * ck) / (0.69 * hc * 0.95)) * TAU + 1.2;
+    return { s, sit: false, nPose: { dir: 1, walk: ph, stride: st, lean: 0.14 + 0.12 * let1, head: -0.02 + 0.14 * let1, idle: { t, seed: 3, amount: 0.4 } }, cPose: { dir: 1, walk: cph, stride: 0.95 * (st / 0.72), head: 0.04 },
+      cd: D_N + 2.9, cAlpha: 1, sleep: 0, weak: 0.25 + 0.5 * let1 };
   }
   const sink = settle(t, MCUT, TIDUR + 0.75, 0, 1, 0.03), sleep = move(t, TIDUR, TIDUR + 0.7, 0, 1);
-  return { s, sit: true, nPose: { dir: 1, sit: lerp(0.3, 0.19, sink) * HNM, lean: lerp(0.32, 0.12, sink), head: lerp(0.25, 0.55, sleep), breath: (t - MCUT) * TAU / 3.2, idle: { t, seed: 3, amount: 0.2 * (1 - sleep) } },
-    cPose: { dir: 1, head: 0.02, idle: { t, seed: 9, amount: 0.15 } }, cx: CMX + 230, cAlpha: 1 - move(t, TIDUR + 0.2, TIDUR + 0.75, 0, 1), sleep, weak: 0.8 };
+  return { s, sit: true, nPose: { dir: 1, sit: lerp(0.3, 0.19, sink) * HNM, lean: lerp(0.32, 0.12, sink), head: lerp(0.25, 0.55, sleep), breath: ((t - MCUT) * TAU) / 3.2, idle: { t, seed: 3, amount: 0.2 * (1 - sleep) } },
+    cPose: { dir: 1, head: 0.02, idle: { t, seed: 9, amount: 0.15 } }, cd: D_N + 4.4, cAlpha: 1 - move(t, TIDUR + 0.2, TIDUR + 0.75, 0, 1), sleep, weak: 0.8 };
 }
 function drawMemory(c: C2, p: Pal, t: number, L: (d: number) => void) {
-  const S = memState(t), bz = breeze(t), night = move(t, MA, LETIH + 0.6, 0, 1);
+  const S = memState(t), bz = breeze(t), night = move(t, MA, LETIH + 0.6, 0, 1), reveal = ss(TH - 0.4, TH + 0.8, t), cr = cricketsOn(t);
   L(0.6); cached(c, p, "m_sky_d", (g) => memSky(g, p, false));
   if (night > 0.01) { c.globalAlpha = night; cached(c, p, "m_sky_n", (g) => memSky(g, p, true)); c.globalAlpha = 1; }
-  for (let k = 0; k < 2; k++) { const bx = ((t - MA) * 55 + k * 520) % 1400 - 160, by = 300 + k * 90 + 30 * Math.sin(t * 0.6 + k); bat(c, p, bx, by, 1.2, t, k * 3); }
-  drawTile(c, tileCV(p, "m_far", 1320, (g) => memFarTile(g, p)), S.s * 0.35);
-  fogBand(c, p, 990, 120, lit(p) ? 0.5 : 0.42, t, 5);
-  L(0.8); drawTile(c, tileCV(p, "m_mid", 1500, (g) => memMidTile(g, p)), S.s * 0.62);
-  fogBand(c, p, 1030, 100, lit(p) ? 0.45 : 0.38, t, 7);
-  // moon-pale haze behind the child: the edge of her light, so the small silhouette reads
-  { const gx = S.cx + 40, gr = c.createRadialGradient(gx, 880, 20, gx, 880, 380); gr.addColorStop(0, pick(p, "rgba(246,238,216,0.55)", "rgba(110,124,160,0.35)")); gr.addColorStop(1, "rgba(0,0,0,0)"); c.fillStyle = gr; c.fillRect(gx - 380, 500, 760, 760); }
-  L(1);
-  // near row: trunk sprites (world x * ROW_F), live drooping fronds from the crowns above the frame, the owl that returns with the loop
-  const off = S.s * ROW_F;
-  for (const r of ROW) {
-    const x = r.x - off; if (x < -320 || x > W + 320) continue;
-    c.drawImage(memTrunk(p, r.seed, r.loop), x - 210, ROWY - 1400);
-    for (let k = 0; k < 3; k++) frond(c, x + (k - 1) * 40, -230, 560, Math.PI / 2 + (k - 1) * 0.75 + 0.06 * Math.sin(t * 0.8 + k + r.seed) * bz, 0.7, r.seed + k, pick(p, "#2a2416", "#04070d"), { lw: 5, lf: 0.2 });
-    if (r.loop) { owl(c, p, x + 52, 700, 1.15, t, Math.sin(t * 0.5) * 0.8); spiderWeb(c, p, x - 70, 860, 40, t, 0.8); }
-  }
-  fogBand(c, p, 1080, 70, lit(p) ? 0.3 : 0.25, t, 9);
-  drawTile(c, tileCV(p, "m_ground", 1600, (g) => memGroundTile(g, p)), S.s);
-  // her selipar prints on the path (none from the child)
+  for (let k = 0; k < 2; k++) { const bx = ((t - MA) * 55 + k * 520) % 1400 - 160, by = 200 + k * 90 + 30 * Math.sin(t * 0.6 + k); bat(c, p, bx, by, 1.1, t, k * 3); }
+  L(1); cached(c, p, "m_plane", (g) => memPlane(g, p));
+  // what lies on the path scrolls toward us: leaf litter, fruitlets, puddles in the ruts, dry fallen fronds
+  const wrap = (u: number, P: number) => D_N - 2.4 + ((((u - S.s) % P) + P) % P);
+  for (let i = 0; i < 170; i++) { const d = wrap(hs(i, 1) * 36, 36), v = (hs(i, 2) - 0.5) * 7; if (d < 0.9) continue; const [x, y, k] = prM(d, v), s = k / 90, a = hs(i, 3) * TAU;
+    c.strokeStyle = pick(p, hs(i, 4) > 0.5 ? "#6a5a3c" : "#3e3322", "#0b111e"); c.lineWidth = Math.max(0.7, 1.4 * s); c.beginPath(); c.moveTo(x - Math.cos(a) * 7 * s, y - Math.sin(a) * 2 * s); c.quadraticCurveTo(x, y - 2 * s, x + Math.cos(a) * 7 * s, y + Math.sin(a) * 2 * s); c.stroke(); }
+  for (let i = 0; i < 40; i++) { const d = wrap(hs(i, 21) * 30, 30), v = (hs(i, 22) - 0.5) * 2.6; if (d < 0.9) continue; const [x, y, k] = prM(d, v); c.fillStyle = pick(p, "#4a2a16", "#070c16"); c.beginPath(); c.ellipse(x, y, 0.025 * k, 0.018 * k, 0, 0, TAU); c.fill(); }
+  for (let i = 0; i < 5; i++) { const d = wrap(i * 6.3 + 2, 32), v = i % 2 ? 0.48 : -0.48; if (d < 0.9) continue; const [x, y, k] = prM(d, v); c.fillStyle = pick(p, "#ddd4bc", "#3a4462"); c.beginPath(); c.ellipse(x, y, 0.3 * k, 0.045 * k, 0, 0, TAU); c.fill(); }
+  for (let i = 0; i < 4; i++) { const d = wrap(i * 8 + 3, 32), v = i % 2 ? 1.6 : -1.7; if (d < 1.2) continue; const [x, y, k] = prM(d, v); fallenFrond(c, p, x - 0.9 * k, y, 1.8 * k, -0.08, 40 + i); }
+  // her selipar prints on the path behind her (none from the child)
   c.fillStyle = pick(p, "rgba(60,44,26,0.6)", "rgba(4,6,12,0.6)");
-  STEPS.forEach((ts, k) => { if (ts > t) return; const wx = scrollM(ts) + NMX + 0.11 * HNM * (strideM(ts) / 0.72), x = wx - S.s; if (x < -40 || x > W + 40) return; c.beginPath(); c.ellipse(x, GYM + (k % 2 ? -4 : 5), 15, 5, 0, 0, TAU); c.fill(); });
-  // frogs at the ditch, fireflies over it (both alive while the crickets are)
-  const cr = cricketsOn(t);
-  frog(c, p, 560 - ((S.s * 1.0) % 1600) + 1600 * (S.s % 1600 > 560 ? 1 : 0), 1300, 1.2, t, 3, cr);
-  for (let k = 0; k < 12; k++) { const wx = hs(k, 101) * 2200, x = ((wx - S.s * 0.9) % 2200 + 2200) % 2200 - 300 + 30 * Math.sin(t * 0.5 + k), y = 900 + hs(k, 102) * 420 + 24 * Math.sin(t * 0.7 + k * 2); firefly(c, p, x, y, t, k, cr); }
-  if (S.sit) { const hx = NMX - 95; trunkCol(c, p, hx, GYM + 6, 1500, 200, 901, { ferns: 0.15, tone: 1, smooth: 0.08 }); }
-  // the child walks ahead at the edge of the moonlight; never turns; at the end stands still, then is gone
-  ghostly(c, S.cAlpha, (g) => { budak(g, p, S.cx, GYM, HBM, p.fig, S.cPose, { t, ghost: 0.5, seed: 9 }); });
-  nenek(c, p, NMX + (S.sit ? 0 : 0), GYM, HNM, p.fig, S.nPose, { t, weak: S.weak, sleep: S.sleep, seed: 3 });
-  // moths + drifting seeds in the moonlight
-  for (let k = 0; k < 3; k++) moth(c, p, 330 + 80 * Math.sin(t * 0.7 + k * 2), 700 + 50 * Math.sin(t * 0.9 + k), 1.1, t, k);
-  fogBand(c, p, 1180, 60, lit(p) ? 0.22 : 0.2, t, 11);
-  fg(c, p, L, () => { const o = (S.s * 1.5) % 900; for (let k = 0; k < 3; k++) { const x = k * 900 - o + 200; c.lineWidth = 10; for (let q = 0; q < 6; q++) { c.beginPath(); c.moveTo(x + q * 18, H + 60); c.quadraticCurveTo(x + q * 18 - 30, H - 120, x + q * 22 - 70, H - 240 - q * 14); c.stroke(); } } }, 8);
-  fg(c, p, L, () => { const o = (S.s * 1.5) % 1300; for (let k = 0; k < 2; k++) frond(c, k * 1300 - o + 700, -260, 620, Math.PI / 2 - 0.5, 0.8, 700 + k, pick(p, "#17120a", "#020409"), { lw: 7, lf: 0.2 }); }, 8);
+  STEPS.forEach((ts, k) => { if (ts > t) return; const d = D_N + scrollM(ts) + 0.25 - S.s; if (d < 0.9) return; const [x, y, kk] = prM(d, k % 2 ? 0.1 : -0.1); c.beginPath(); c.ellipse(x, y, 0.12 * kk, 0.035 * kk, 0, 0, TAU); c.fill(); });
+  // depth-sorted: palms, the child, Nathiah; mist between the depths (it thins at "tanpa henti" and shows the same trunk repeating)
+  type It = { d: number; f: () => void };
+  const its: It[] = [];
+  for (const r of MTREES) {
+    const d = D_N + r.u - S.s; if (d < 0.8 || d > 60) continue; const [x, y, k] = prM(d, r.v); if (x < -700 || x > W + 700) continue;
+    its.push({ d, f: () => {
+      const sc = k / SAW_PX, cs = sawSprite(p, r.seed % 2); c.drawImage(cs, x - 900 * sc, y - 1640 * sc, 1800 * sc, 1700 * sc);
+      if (k > 60) { const s2 = k / 317; c.drawImage(memTrunk(p, r.loop ? 777 : 200 + (r.seed % 4), r.loop), x - 210 * s2, y - 1400 * s2, 420 * s2, 1480 * s2); }
+      else if (r.loop) { c.fillStyle = pick(p, "#f2ede0", "#5a6788"); c.fillRect(x - 0.28 * k, y - 0.75 * k, 0.56 * k, 0.05 * k); }
+      if (r.loop) owl(c, p, x + 0.2 * k, y - 2.2 * k, k / 260, t, Math.sin(t * 0.5) * 0.8);
+    } });
+  }
+  const ck = MF / S.cd, [chx, chy] = prM(S.cd, 0), hc = (HCH * ck) / KN;
+  its.push({ d: S.cd, f: () => {
+    const gr = c.createRadialGradient(chx, chy - hc * 0.5, 10, chx, chy - hc * 0.5, 260); gr.addColorStop(0, pick(p, "rgba(246,238,216,0.5)", "rgba(110,124,160,0.32)")); gr.addColorStop(1, "rgba(0,0,0,0)"); c.fillStyle = gr; c.fillRect(chx - 260, chy - hc * 0.5 - 260, 520, 520);
+    ghostly(c, S.cAlpha, (g) => { budak(g, p, chx, chy, hc, p.fig, S.cPose, { t, ghost: 0.5, seed: 9 }); });
+  } });
+  its.push({ d: D_N, f: () => {
+    if (S.sit) { const [tx] = prM(D_N + 0.02, -0.3); trunkCol(c, p, tx, GYM + 4, 1500, 0.6 * KN, 901, { ferns: 0.06, tone: 1, smooth: 0.08 }); }
+    nenek(c, p, NFX, GYM, HNM, p.fig, S.nPose, { t, weak: S.weak, sleep: S.sleep, seed: 3 });
+  } });
+  its.sort((a, b) => b.d - a.d);
+  let fog1 = false, fog2 = false;
+  for (const it of its) {
+    if (!fog1 && it.d < 16) { fog1 = true; fogBand(c, p, YH + 1.6 * (MF / 16), 140, (lit(p) ? 0.75 : 0.62) * (1 - 0.5 * reveal), t, 5); }
+    if (!fog2 && it.d < 8) { fog2 = true; fogBand(c, p, YH + 1.6 * (MF / 8), 110, (lit(p) ? 0.45 : 0.38) * (1 - 0.4 * reveal), t, 7); }
+    it.f();
+  }
+  // fireflies over the path, moths in the moonlight, a frog at the path edge (alive while the crickets are)
+  for (let k = 0; k < 12; k++) { const x = ((hs(k, 101) * 1500 - S.s * 60) % 1500 + 1500) % 1500 - 200 + 30 * Math.sin(t * 0.5 + k), y = 820 + hs(k, 102) * 420 + 24 * Math.sin(t * 0.7 + k * 2); firefly(c, p, x, y, t, k, cr); }
+  for (let k = 0; k < 3; k++) moth(c, p, 520 + 80 * Math.sin(t * 0.7 + k * 2), 820 + 50 * Math.sin(t * 0.9 + k), 1.1, t, k);
+  { const d = wrap(5, 18); if (d > 1.2) { const [x, y, k] = prM(d, 1.3); frog(c, p, x, y, k / 300, t, 3, cr); } }
+  fogBand(c, p, 1330, 70, lit(p) ? 0.2 : 0.18, t, 11);
+  fg(c, p, L, () => { for (let k = 0; k < 3; k++) frond(c, -60 + k * 90, -260, 680, 0.95 + k * 0.22 + 0.05 * Math.sin(t * 0.8 + k) * bz, 0.75, 700 + k, pick(p, "#17120a", "#020409"), { lw: 7, lf: 0.2 }); }, 8);
+  fg(c, p, L, () => { c.lineWidth = 10; for (let q = 0; q < 6; q++) { const x = W - 60 + q * 18; c.beginPath(); c.moveTo(x, H + 60); c.quadraticCurveTo(x - 30, H - 120, x - 70 - 10 * Math.sin(t * 0.8 + q), H - 260 - q * 14); c.stroke(); } }, 8);
 }
 
 // ================================================================= ROUTE (50.95-54.65): ink map, the dotted path draws itself across three estates
@@ -710,13 +720,14 @@ export const SHOTS_C: Shot[] = [
     name: "memory", a: MA, b: MB, tint: "red", dust: 0.3,
     draw: (c, p, _u, t, L) => drawMemory(c, p, t, L),
     lights: (_u, t): Light[] => [
-      { k: "spot", x: 820, y: 260, r: 520, i: 0.32, col: MOON },
-      { k: "spot", x: NMX + 160, y: 840, r: 640, i: 0.55 * (t < MCUT ? 1 : 0.9), col: MOON },
-      { k: "spot", x: CMX + (t < MCUT ? 0 : 230), y: 900, r: 260, i: 0.16, col: MOON },
+      { k: "spot", x: 780, y: 280, r: 520, i: 0.32, col: MOON },
+      { k: "spot", x: 330, y: 1000, r: 560, i: 0.55 * (t < MCUT ? 1 : 0.9), col: MOON },
+      { k: "spot", x: prM(memState(t).cd, 0)[0], y: 900, r: 220, i: 0.12, col: MOON },
+      { k: "spot", x: 540, y: 1420, r: 520, i: 0.12, col: MOON },
     ],
     amb: (_u, t) => move(t, MA, MB, 0.3, 0.14),
-    cam: (_u, t) => t < MCUT ? { z: move(t, MA, MCUT, 1.06, 1.09) + 0.01 * settle(t, TH - 0.2, TH + 0.8, 0, 1), cx: 540, cy: move(t, MA, MCUT, 930, 915), rot: 0 }
-      : { z: move(t, MCUT, MB, 1.12, 1.15), cx: move(t, MCUT, MB, 520, 512), cy: move(t, MCUT, MB, 960, 975), rot: 0 },
+    cam: (_u, t) => t < MCUT ? { z: move(t, MA, MCUT, 1.06, 1.09) + 0.01 * settle(t, TH - 0.2, TH + 0.8, 0, 1), cx: 540, cy: 950, rot: 0 }
+      : { z: move(t, MCUT, MB, 1.12, 1.15), cx: move(t, MCUT, MB, 520, 512), cy: move(t, MCUT, MB, 975, 985), rot: 0 },
   },
   {
     name: "route", a: RA, b: RB, dust: 0.35,
