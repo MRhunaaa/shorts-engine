@@ -251,7 +251,7 @@ function batikBunga(c: C2, p: Pal, pts: P2[], u: number, hemY: number, seed: num
   const xs = pts.map((q) => q[0]), ys = pts.map((q) => q[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), w = Math.max(0.6, 0.0021 * u);
   const s = 0.036 * u; c.save(); spoly(c, pts); c.clip();
   c.beginPath();
-  for (let r = 0, yy = y0 + s * 0.4; yy < hemY - 0.03 * u; yy += s * 0.9, r++) for (let xx = x0 + (r % 2) * s * 0.5 - s; xx < x1 + s; xx += s) {
+  for (let r = 0, yy = y0 + s * 0.4; yy < Math.min(hemY - 0.03 * u, y1 + s); yy += s * 0.9, r++) for (let xx = x0 + (r % 2) * s * 0.5 - s; xx < x1 + s; xx += s) {
     const big = hash(r * 7.1 + xx * 0.013 + seed) < 0.5, R = s * (big ? 0.2 : 0.13), ro = seed + r;
     for (let q = 0; q < 5; q++) { const an = (q / 5) * TAU + ro, cx = xx + Math.cos(an) * R, cy = yy + Math.sin(an) * R; c.moveTo(cx + Math.cos(an) * R * 0.85, cy + Math.sin(an) * R * 0.85); c.ellipse(cx, cy, R * 0.85, R * 0.42, an, 0, TAU); }
     c.moveTo(xx + R * 0.3, yy); c.arc(xx, yy, R * 0.3, 0, TAU);
@@ -259,9 +259,9 @@ function batikBunga(c: C2, p: Pal, pts: P2[], u: number, hemY: number, seed: num
   }
   c.strokeStyle = cv(p, (isLit(p) ? 0.55 : 0.28) * a); c.lineWidth = w; c.stroke();
   // pucuk rebung border band (triangles between two lines) above the hem
-  const b1 = hemY - 0.012 * u, b0 = b1 - 0.034 * u; c.beginPath(); c.moveTo(x0, b0); c.lineTo(x1, b0); c.moveTo(x0, b1); c.lineTo(x1, b1);
+  const b1 = hemY - 0.012 * u, b0 = b1 - 0.034 * u; if (b1 < y1 + s) { c.beginPath(); c.moveTo(x0, b0); c.lineTo(x1, b0); c.moveTo(x0, b1); c.lineTo(x1, b1);
   for (let xx = x0; xx < x1; xx += 0.022 * u) { c.moveTo(xx, b1); c.lineTo(xx + 0.011 * u, b0 + 0.004 * u); c.lineTo(xx + 0.022 * u, b1); }
-  c.strokeStyle = cv(p, (isLit(p) ? 0.75 : 0.32) * a); c.lineWidth = w * 1.1; c.stroke();
+  c.strokeStyle = cv(p, (isLit(p) ? 0.75 : 0.32) * a); c.lineWidth = w * 1.1; c.stroke(); }
   c.restore();
 }
 /** baju kurung polygon (local): loose tunic to just above the knee; seated -> the hem lies across the lap */
