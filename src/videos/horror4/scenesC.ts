@@ -439,19 +439,20 @@ const penQ = (t: number) => move(t, LALUAN, TIGA, 0, 1);
 const inside = (pt: P2, poly: P2[]) => { let r = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [xi, yi] = poly[i], [xj, yj] = poly[j]; if ((yi > pt[1]) !== (yj > pt[1]) && pt[0] < ((xj - xi) * (pt[1] - yi)) / (yj - yi) + xi) r = !r; } return r; };
 const ENTER = BLOCKS.map((b) => { for (let d = 0; d <= ARC_T; d += 4) if (inside(pathAt(d), b.pts)) return d / ARC_T; return 0; });
 function mapPaper(g: C2, p: Pal) {
-  if (!lit(p)) { g.fillStyle = "#020306"; g.fillRect(-PAD, -PAD, W + 2 * PAD, H + 2 * PAD); g.fillStyle = "#07090f"; g.fillRect(52, 372, 976, 1236); return; }
+  if (!lit(p)) { g.fillStyle = "#020306"; g.fillRect(-PAD, -PAD, W + 2 * PAD, H + 2 * PAD); g.fillStyle = "#07090f"; g.fillRect(52, 372, 976, 728); return; }
   // the desk (dark wood grain) and the sheet
   g.fillStyle = "#4a3420"; g.fillRect(-PAD, -PAD, W + 2 * PAD, H + 2 * PAD);
   g.strokeStyle = "rgba(20,12,6,0.5)"; g.lineWidth = 2; for (let k = 0; k < 60; k++) { const y = -PAD + k * 40 + hs(k, 1) * 10; g.beginPath(); g.moveTo(-PAD, y); for (let x = -PAD; x < W + PAD; x += 60) g.lineTo(x, y + 6 * Math.sin(x * 0.01 + k)); g.stroke(); }
   g.save(); g.translate(540, 990); g.rotate(-0.012); g.translate(-540, -990);
-  g.fillStyle = "rgba(0,0,0,0.45)"; g.fillRect(62, 386, 976, 1236);
-  const pg = g.createLinearGradient(0, 370, 0, 1610); pg.addColorStop(0, "#efe5cc"); pg.addColorStop(1, "#e4d6b6"); g.fillStyle = pg;
-  g.beginPath(); g.moveTo(52, 372); for (let x = 52; x <= 1028; x += 24) g.lineTo(x, 372 + (hs(x, 3) - 0.5) * 3); g.lineTo(1028, 1608); for (let x = 1028; x >= 52; x -= 18) g.lineTo(x, 1608 + (hs(x, 4) - 0.5) * 6); g.closePath(); g.fill();
-  for (let i = 0; i < 18; i++) { const sx = 60 + hs(i, 5) * 960, sy = 380 + hs(i, 6) * 1220, r = 40 + hs(i, 7) * 150, gr = g.createRadialGradient(sx, sy, 0, sx, sy, r); gr.addColorStop(0, "rgba(150,110,60,0.14)"); gr.addColorStop(1, "rgba(150,110,60,0)"); g.fillStyle = gr; g.fillRect(sx - r, sy - r, 2 * r, 2 * r); } // foxing stains
-  g.strokeStyle = "rgba(120,80,40,0.35)"; g.lineWidth = 6; g.beginPath(); g.arc(860, 1300, 70, 0.3, 5.9); g.stroke(); g.lineWidth = 2; g.beginPath(); g.arc(866, 1296, 64, 0, TAU); g.stroke(); // coffee ring
-  g.strokeStyle = "rgba(90,70,40,0.25)"; g.lineWidth = 3; g.beginPath(); g.moveTo(540, 372); g.lineTo(540, 1608); g.moveTo(52, 990); g.lineTo(1028, 990); g.stroke(); // fold creases
-  g.strokeStyle = "rgba(255,255,255,0.35)"; g.lineWidth = 2; g.beginPath(); g.moveTo(544, 372); g.lineTo(544, 1608); g.moveTo(52, 994); g.lineTo(1028, 994); g.stroke();
-  g.strokeStyle = "rgba(40,60,80,0.12)"; g.lineWidth = 1; for (let x = 80; x < 1028; x += 52) { g.beginPath(); g.moveTo(x, 380); g.lineTo(x, 1600); g.stroke(); } for (let y = 400; y < 1600; y += 52) { g.beginPath(); g.moveTo(56, y); g.lineTo(1024, y); g.stroke(); }
+  const sh = g.createLinearGradient(0, 1100, 0, 1500); sh.addColorStop(0, "rgba(0,0,0,0.6)"); sh.addColorStop(1, "rgba(0,0,0,0.3)"); g.fillStyle = sh; g.fillRect(-PAD, 1100, W + 2 * PAD, 420); // darker desk under the captions
+  g.fillStyle = "rgba(0,0,0,0.45)"; g.fillRect(62, 386, 976, 728);
+  const pg = g.createLinearGradient(0, 370, 0, 1100); pg.addColorStop(0, "#efe5cc"); pg.addColorStop(1, "#e4d6b6"); g.fillStyle = pg;
+  g.beginPath(); g.moveTo(52, 372); for (let x = 52; x <= 1028; x += 24) g.lineTo(x, 372 + (hs(x, 3) - 0.5) * 3); g.lineTo(1028, 1100); for (let x = 1028; x >= 52; x -= 18) g.lineTo(x, 1100 + (hs(x, 4) - 0.5) * 6); g.closePath(); g.fill(); g.save(); g.clip();
+  for (let i = 0; i < 18; i++) { const sx = 60 + hs(i, 5) * 960, sy = 380 + hs(i, 6) * 720, r = 40 + hs(i, 7) * 150, gr = g.createRadialGradient(sx, sy, 0, sx, sy, r); gr.addColorStop(0, "rgba(150,110,60,0.14)"); gr.addColorStop(1, "rgba(150,110,60,0)"); g.fillStyle = gr; g.fillRect(sx - r, sy - r, 2 * r, 2 * r); } // foxing stains
+  g.strokeStyle = "rgba(120,80,40,0.35)"; g.lineWidth = 6; g.beginPath(); g.arc(560, 560, 46, 0.3, 5.9); g.stroke(); g.lineWidth = 2; g.beginPath(); g.arc(564, 557, 42, 0, TAU); g.stroke(); // coffee ring
+  g.strokeStyle = "rgba(90,70,40,0.25)"; g.lineWidth = 3; g.beginPath(); g.moveTo(540, 372); g.lineTo(540, 1100); g.moveTo(52, 990); g.lineTo(1028, 990); g.stroke(); // fold creases
+  g.strokeStyle = "rgba(255,255,255,0.35)"; g.lineWidth = 2; g.beginPath(); g.moveTo(544, 372); g.lineTo(544, 1100); g.moveTo(52, 994); g.lineTo(1028, 994); g.stroke();
+  g.strokeStyle = "rgba(40,60,80,0.12)"; g.lineWidth = 1; for (let x = 80; x < 1028; x += 52) { g.beginPath(); g.moveTo(x, 380); g.lineTo(x, 1100); g.stroke(); } for (let y = 400; y < 1100; y += 52) { g.beginPath(); g.moveTo(56, y); g.lineTo(1024, y); g.stroke(); }
   const ink = "#1b130c";
   // kampung road along the top with houses + surau, field drains (parit) between and inside blocks
   g.strokeStyle = ink; g.lineWidth = 2.4; for (const dy of [0, 16]) { g.beginPath(); for (let x = 60; x <= 1020; x += 20) g.lineTo(x, 624 + dy + 6 * Math.sin(x * 0.006)); g.stroke(); }
@@ -479,7 +480,7 @@ function mapPaper(g: C2, p: Pal) {
   for (const xs of [[409, 418, 676, 1056], [705, 716, 670, 1066]]) { g.strokeStyle = ink; g.lineWidth = 1.8; for (const x of [xs[0], xs[1]]) { g.beginPath(); g.moveTo(x, xs[2]); g.lineTo(x + 4, xs[3]); g.stroke(); } g.strokeStyle = "rgba(40,70,100,0.55)"; g.lineWidth = 1; for (let y = xs[2] + 6; y < xs[3]; y += 9) { g.beginPath(); g.moveTo(xs[0] + 2, y); g.lineTo(xs[1] - 1, y + 3); g.stroke(); } }
   g.save(); g.translate(728, 1000); g.rotate(-Math.PI / 2); g.fillStyle = "rgba(30,60,90,0.8)"; g.font = `bold 12px ${TYPE}`; g.textAlign = "left"; g.fillText("PARIT", 0, 0); g.restore();
   // swamp/scrub hatching below the estates (calm under the captions), legend + scale bar + compass base + title
-  g.strokeStyle = "rgba(40,48,24,0.35)"; g.lineWidth = 1.2; for (let i = 0; i < 160; i++) { const x = 80 + hs(i, 11) * 920, y = 1110 + hs(i, 12) * 380; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 10, y); g.moveTo(x + 3, y); g.lineTo(x + 1, y - 6); g.moveTo(x + 6, y); g.lineTo(x + 8, y - 7); g.stroke(); }
+  g.strokeStyle = "rgba(40,48,24,0.35)"; g.lineWidth = 1.2; for (let i = 0; i < 0; i++) { const x = 80 + hs(i, 11) * 920, y = 1110 + hs(i, 12) * 380; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 10, y); g.moveTo(x + 3, y); g.lineTo(x + 1, y - 6); g.moveTo(x + 6, y); g.lineTo(x + 8, y - 7); g.stroke(); }
   g.strokeStyle = ink; g.lineWidth = 2; g.beginPath(); g.moveTo(110, 1088); g.lineTo(110 + KM, 1088); g.stroke(); for (let k = 0; k <= 4; k++) { g.beginPath(); g.moveTo(110 + (k * KM) / 4, 1080); g.lineTo(110 + (k * KM) / 4, 1096); g.stroke(); }
   g.fillStyle = ink; g.fillRect(110, 1085, KM / 4, 6); g.fillRect(110 + KM / 2, 1085, KM / 4, 6);
   g.font = `bold 14px ${TYPE}`; g.textAlign = "center"; g.fillText("0", 110, 1076); g.fillText("1 KM", 110 + KM, 1076);
@@ -495,9 +496,9 @@ function mapPaper(g: C2, p: Pal) {
   g.font = `bold 15px ${TYPE}`; g.textAlign = "center"; g.fillText("HILANG", sx, sy + 36); g.font = `13px ${TYPE}`; g.fillText("26/5 · 11 PG", sx, sy + 54);
   // tape strips + a pushpin, a pencil lying on the sheet
   g.fillStyle = "rgba(230,220,180,0.7)"; for (const [x, y, r] of [[70, 380, -0.6], [1010, 384, 0.6]] as [number, number, number][]) { g.save(); g.translate(x, y); g.rotate(r); g.fillRect(-40, -12, 80, 24); g.restore(); }
-  g.restore();
-  g.save(); g.translate(150, 1300); g.rotate(-0.3); g.fillStyle = "#b8862e"; g.fillRect(0, -9, 300, 18); g.fillStyle = "#e8cfa0"; g.beginPath(); g.moveTo(300, -9); g.lineTo(340, 0); g.lineTo(300, 9); g.fill(); g.fillStyle = "#222"; g.beginPath(); g.moveTo(330, -2.5); g.lineTo(340, 0); g.lineTo(330, 2.5); g.fill(); g.fillStyle = "#c06060"; g.fillRect(-26, -9, 26, 18); g.fillStyle = "#999"; g.fillRect(-4, -9, 8, 18); g.restore();
-  g.fillStyle = "rgba(0,0,0,0.25)"; g.save(); g.translate(156, 1310); g.rotate(-0.3); g.fillRect(0, -6, 320, 12); g.restore();
+  g.restore(); g.restore();
+  g.save(); g.translate(560, 1560); g.rotate(-0.12); g.fillStyle = "#b8862e"; g.fillRect(0, -9, 300, 18); g.fillStyle = "#e8cfa0"; g.beginPath(); g.moveTo(300, -9); g.lineTo(340, 0); g.lineTo(300, 9); g.fill(); g.fillStyle = "#222"; g.beginPath(); g.moveTo(330, -2.5); g.lineTo(340, 0); g.lineTo(330, 2.5); g.fill(); g.fillStyle = "#c06060"; g.fillRect(-26, -9, 26, 18); g.fillStyle = "#999"; g.fillRect(-4, -9, 8, 18); g.restore();
+  g.fillStyle = "rgba(0,0,0,0.25)"; g.save(); g.translate(566, 1570); g.rotate(-0.12); g.fillRect(0, -6, 320, 12); g.restore();
 }
 function drawRoute(c: C2, p: Pal, t: number, L: (d: number) => void) {
   L(1); cached(c, p, "r_map", (g) => mapPaper(g, p));
@@ -537,9 +538,9 @@ function drawRoute(c: C2, p: Pal, t: number, L: (d: number) => void) {
   // compass needle settling, a tiny moth walking across the sheet, a corner of the paper lifting in the draught
   const na = 0.18 * Math.exp(-(t - RA) * 0.6) * Math.sin((t - RA) * 2.4) + 0.02 * Math.sin(t * 0.8);
   c.save(); c.translate(150, 500); c.rotate(na); c.fillStyle = ink; c.beginPath(); c.moveTo(0, -40); c.lineTo(7, 0); c.lineTo(-7, 0); c.closePath(); c.fill(); c.fillStyle = "#8a7e66"; c.beginPath(); c.moveTo(0, 40); c.lineTo(7, 0); c.lineTo(-7, 0); c.closePath(); c.fill(); c.fillStyle = "#efe6ce"; c.beginPath(); c.arc(0, 0, 3.5, 0, TAU); c.fill(); c.restore();
-  { const mq = move(t, RA, RB, 0, 1), mx = 880 - 160 * mq, my = 1210 + 40 * Math.sin(mq * 3); c.save(); c.translate(mx, my); c.rotate(-2.6 + 0.2 * Math.sin(t)); moth(c, p, 0, 0, 1.4, t * 0.15, 3); c.restore(); }
-  const lift = 0.5 + 0.5 * Math.sin(t * 0.9); c.fillStyle = "rgba(0,0,0,0.2)"; c.beginPath(); c.moveTo(1028, 1560); c.lineTo(1028, 1608); c.lineTo(980, 1608); c.closePath(); c.fill();
-  c.fillStyle = "#d8c8a4"; c.beginPath(); c.moveTo(1028, 1572 + 6 * lift); c.lineTo(1022 - 10 * lift, 1606); c.lineTo(992, 1608); c.closePath(); c.fill();
+  { const mq = move(t, RA, RB, 0, 1), mx = 880 - 160 * mq, my = 1060 + 12 * Math.sin(mq * 3); c.save(); c.translate(mx, my); c.rotate(-2.6 + 0.2 * Math.sin(t)); moth(c, p, 0, 0, 1.4, t * 0.15, 3); c.restore(); }
+  const lift = 0.5 + 0.5 * Math.sin(t * 0.9); c.fillStyle = "rgba(0,0,0,0.2)"; c.beginPath(); c.moveTo(1028, 1052); c.lineTo(1028, 1100); c.lineTo(980, 1100); c.closePath(); c.fill();
+  c.fillStyle = "#d8c8a4"; c.beginPath(); c.moveTo(1028, 1064 + 6 * lift); c.lineTo(1022 - 10 * lift, 1098); c.lineTo(992, 1100); c.closePath(); c.fill();
   c.restore();
 }
 
