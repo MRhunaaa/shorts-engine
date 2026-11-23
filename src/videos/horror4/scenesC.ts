@@ -624,7 +624,9 @@ const KPALMS: KPalm[] = [{ X: -0.66, Z: 10.2, seed: 801 }, { X: 0.74, Z: 12.6, s
 for (let r = -6; r <= 6; r++) for (let k = 0; k < 16; k++) {
   const X = r * 1.9 + (k % 2) * 0.95 + (hs(r * 31 + k, 1) - 0.5) * 0.3, Z = 8 + k * 3.4 + (r % 2) * 1.7;
   const [x] = prK(X, Z); if (x < -260 || x > W + 260) continue;
-  if (Z > CHILD_Z - 1.5 && Z < 40 && Math.abs(x - CHILD[0]) < 150) continue; // the clear aisle to the child and the light behind
+  const half = (0.36 * FK) / Z; // trunk half-width incl. boots
+  if (Z < 40 && Math.abs(x - CHILD[0]) < 150 + half) continue; // the clear aisle to the child and the light behind (nothing in front of it either)
+  if (Z < 9.5 && x > 150 && x < 930) continue; // very near trunks only at the frame edges
   if (Math.abs(X + 0.66) < 0.3 && Math.abs(Z - 10.2) < 1) continue;
   KPALMS.push({ X, Z, seed: 820 + (r + 6) * 20 + k });
 }

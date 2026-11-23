@@ -381,9 +381,9 @@ function childHead(c: C2, lk: number, seed: number) {
   const Q: P2[] = [[-0.26, 0.42], [-0.5, 0.16], [-0.55, -0.2], [-0.4, -0.52], [-0.05, -0.64], [0.3, -0.52], [0.45, -0.2], [0.42, 0.12], [0.36, 0.28], [0.24, 0.38], [0.08, 0.45], [-0.1, 0.46]];
   const pts = P.map((q, i) => lerp2(q, Q[i], lk)); spoly(c, pts); c.fill();
   if (lk > 0.02) for (const ex of [-0.55, 0.45]) { c.beginPath(); c.ellipse(ex, 0.02, 0.07 * lk, 0.12, 0, 0, TAU); c.fill(); }
-  // messy short hair tufts on the crown
-  c.beginPath(); for (let i = 0; i < 7; i++) { const a = -2.6 + i * 0.36 + (hash(seed + i) - 0.5) * 0.2, r = 0.6 + 0.05 * hash(seed * 2 + i); const bx = -0.05 + Math.cos(a) * r, by = -0.08 + Math.sin(a) * r;
-    c.moveTo(bx - 0.06, by + 0.04); c.lineTo(bx + Math.cos(a + 0.5) * 0.09, by + Math.sin(a + 0.5) * 0.09); c.lineTo(bx + 0.06, by + 0.05); } c.fill();
+  // short hair: a soft cap over the crown with a few small rounded bumps (no spikes)
+  c.beginPath(); c.moveTo(0.36, -0.42); c.quadraticCurveTo(0.0, -0.78, -0.48, -0.5); c.quadraticCurveTo(-0.66, -0.2, -0.56, 0.06); c.lineTo(-0.5, 0.0); c.quadraticCurveTo(-0.2, -0.5, 0.36, -0.42); c.fill();
+  for (let i = 0; i < 5; i++) { const a = -2.5 + i * 0.32 + (hash(seed + i) - 0.5) * 0.15; c.beginPath(); c.arc(-0.06 + Math.cos(a) * 0.62, -0.1 + Math.sin(a) * 0.62, 0.045 + 0.02 * hash(seed * 2 + i), 0, TAU); c.fill(); }
 }
 /** THE CHILD ("budak kecil") as Nathiah described it: a small barefoot child (~6-7 years), seen ONLY as a silhouette, never a face.
  *  Child proportions (head ≈ 0.17 of the child's height — anatomically a child, NOT an oversized head), loose shirt, shorts.
@@ -574,10 +574,10 @@ export function egrek(c: C2, p: Pal, bx: number, by: number, tx: number, ty: num
 function towelCap(c: C2, p: Pal, F: Fr, fill: string, sw: number) {
   hd(c, F, (k) => {
     const w = Math.max(0.7, 0.003 * F.u) * k, s = sw * k; c.fillStyle = fill;
-    c.beginPath(); c.moveTo(0.36, -0.42); c.quadraticCurveTo(-0.2, -0.6, -0.64, -0.36); c.quadraticCurveTo(-0.84, 0.2, -0.82 + s, 0.98); c.lineTo(-0.24 + s, 1.04); c.quadraticCurveTo(-0.14, 0.6, -0.04, 0.32);
+    c.beginPath(); c.moveTo(0.36, -0.42); c.quadraticCurveTo(-0.2, -0.6, -0.64, -0.36); c.quadraticCurveTo(-0.82, 0.2, -0.78 + s, 0.74); c.lineTo(-0.3 + s, 0.78); c.quadraticCurveTo(-0.16, 0.5, -0.04, 0.3);
     c.quadraticCurveTo(0.06, 0.0, 0.2, -0.28); c.closePath(); c.fill();
-    sk(c, cv(p, 0.8), w, () => { c.moveTo(0.18, -0.28); c.quadraticCurveTo(0.04, 0.0, -0.06, 0.34); c.quadraticCurveTo(-0.14, 0.62, -0.24 + s, 1.02); c.moveTo(-0.8 + s, 0.94); c.lineTo(-0.26 + s, 1.0); });
-    sk(c, cv(p, 0.45), w, () => { c.moveTo(-0.4, -0.3); c.quadraticCurveTo(-0.6, 0.3, -0.6 + s, 0.94); c.moveTo(-0.2, -0.2); c.quadraticCurveTo(-0.36, 0.4, -0.42 + s, 0.96); c.moveTo(-0.76 + s, 0.86); c.lineTo(-0.3 + s, 0.9); });
+    sk(c, cv(p, 0.8), w, () => { c.moveTo(0.18, -0.28); c.quadraticCurveTo(0.04, 0.0, -0.06, 0.34); c.quadraticCurveTo(-0.18, 0.5, -0.3 + s, 0.76); c.moveTo(-0.76 + s, 0.68); c.lineTo(-0.32 + s, 0.72); });
+    sk(c, cv(p, 0.45), w, () => { c.moveTo(-0.4, -0.3); c.quadraticCurveTo(-0.6, 0.3, -0.6 + s, 0.72); c.moveTo(-0.2, -0.2); c.quadraticCurveTo(-0.36, 0.36, -0.44 + s, 0.74); });
     sk(c, fill, w * 1.6, () => { for (let i = 0; i < 9; i++) { const f = i / 8, q = lerp2([-0.8 + s, 0.98], [-0.25 + s, 1.03], f); c.moveTo(q[0], q[1]); c.lineTo(q[0] + s * 0.4, q[1] + 0.08); } }); // fringe
   });
   capHat(c, p, F, fill, 7);
@@ -671,12 +671,12 @@ function frondSprite(p: Pal, col: string, v: number, Lb: number): Spr {
   // leaflets in 3 width batches (two planes + a short foreshortened row)
   for (let bt = 0; bt < 3; bt++) {
     g.beginPath(); g.lineWidth = Math.max(0.6, Lb * [0.0072, 0.0058, 0.0044][bt] * (dead ? 0.8 : 1));
-    for (let i = 0; i < 80; i++) {
-      const s = 0.15 + (0.84 * i) / 79, b = s < 0.45 ? 0 : s < 0.75 ? 1 : 2; if (b !== bt) continue;
+    for (let i = 0; i < 58; i++) {
+      const s = 0.15 + (0.84 * i) / 57, b = s < 0.45 ? 0 : s < 0.75 ? 1 : 2; if (b !== bt) continue;
       if (dead && hash(i * 3.7 + v) < 0.3) continue;
-      const q = P(s), th = T(s), env = Math.sin(Math.PI * Math.min(1, (s - 0.08) / 0.95)), ln = Lb * 0.19 * (0.35 + 0.65 * env) * (0.8 + 0.4 * hash(i * 3.1 + v)) * (dead ? 0.7 : 1);
+      const q = P(s), th = T(s), env = Math.sin(Math.PI * Math.min(1, (s - 0.08) / 0.95)), ln = Lb * 0.16 * (0.35 + 0.65 * env) * (0.8 + 0.4 * hash(i * 3.1 + v)) * (dead ? 0.7 : 1);
       const h1 = hash(i * 7.3 + v * 1.7), h2 = hash(i * 5.9 + v * 2.3);
-      const rows: [number, number][] = dead ? [[1.25 + 0.3 * h1, 1], [1.6 + 0.3 * h2, 0.8]] : [[0.95 + 0.3 * h1, 1], [-(0.72 + 0.3 * h2), 0.85], [0.35 + 0.2 * h2, 0.5]];
+      const rows: [number, number][] = dead ? [[1.25 + 0.3 * h1, 1], [1.6 + 0.3 * h2, 0.8]] : (i % 2 ? [[0.95 + 0.3 * h1, 1], [-(0.72 + 0.3 * h2), 0.85]] : [[0.95 + 0.3 * h1, 1], [-(0.72 + 0.3 * h2), 0.85], [0.4 + 0.2 * h2, 0.45]]) as [number, number][];
       for (const [da, lk] of rows) { const a = th + da, L = ln * lk, ex = q[0] + Math.cos(a) * L, ey = q[1] + Math.sin(a) * L + L * 0.24 * (1 + dr), cx = q[0] + Math.cos(a) * L * 0.55, cy = q[1] + Math.sin(a) * L * 0.55 - L * 0.03; g.moveTo(q[0], q[1]); g.quadraticCurveTo(cx, cy, ex, ey); }
     }
     g.stroke();
@@ -760,7 +760,7 @@ type Frond = { a: number; L: number; v: number; back: boolean; amp: number; w: n
 const FRONDS = new Map<number, Frond[]>();
 function frondsOf(seed: number): Frond[] {
   const hit = FRONDS.get(seed); if (hit) return hit;
-  const r = (k: number) => hash(seed * 17.31 + k * 0.731), n = 20 + Math.floor(r(1) * 5), out: Frond[] = [];
+  const r = (k: number) => hash(seed * 17.31 + k * 0.731), n = 19 + Math.floor(r(1) * 5), out: Frond[] = [];
   for (let i = 0; i < n; i++) {
     const a = -Math.PI - 0.62 + (Math.PI + 1.24) * (i + 0.5 + (r(10 + i) - 0.5) * 0.7) / n, el = -Math.sin(a);
     const v = el > 0.62 ? 0 : el > 0.12 ? 1 : 2;
