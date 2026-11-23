@@ -165,12 +165,12 @@ function stopPhase(period: number, ts: number, minDur: number) {
 const nPh = stopPhase(1.7, HOOK_STOP - 0.35, 0.9), cPh = stopPhase(1.3, HOOK_CHILD - 0.2, 0.7);
 const NPH_END = nPh(HB + 2), CPH_END = cPh(HB + 2);
 /** Nathiah in the hook: walks into depth along the path (slightly smaller + higher as she goes) */
-function hookNenek(t: number) { const k = nPh(t) / NPH_END; return { x: lerp(392, 450, k), y: lerp(1046, 1018, k), h: NH * lerp(1, 0.94, k), ph: nPh(t) }; }
+function hookNenek(t: number) { const k = nPh(t) / NPH_END; return { x: lerp(468, 515, k), y: lerp(1046, 1018, k), h: NH * lerp(1, 0.94, k), ph: nPh(t) }; }
 function hookChild(t: number) { const k = cPh(t) / CPH_END, P = proj(lerp(0.15, 0.32, k), lerp(12.6, 13.0, k)); return { x: P.x, y: P.y, h: SIZE.budak * 1.62 * P.s, ph: cPh(t) }; }
 // palm grid: rows either side of the path, staggered
 const HOOK_PALMS: { X: number; Z: number; seed: number }[] = (() => {
   const r: { X: number; Z: number; seed: number }[] = [];
-  const rows: [number, number][] = [[-4, 12], [4.6, 16], [-12.5, 16], [13, 20], [-21, 20], [21.5, 24], [-29, 24]];
+  const rows: [number, number][] = [[-5.2, 12], [4.6, 16], [-12.5, 16], [13, 20], [-21, 20], [21.5, 24], [-29, 24]];
   rows.forEach(([X, z0], ri) => { for (let Z = z0; Z < 92; Z += 9) r.push({ X: X + (hash(ri * 7 + Z) - 0.5) * 0.6, Z, seed: ri * 31 + Z }); });
   return r.sort((a, b) => b.Z - a.Z);
 })();
@@ -186,12 +186,12 @@ function hookSky(k: C2, p: Pal) {
   k.fillStyle = g; k.fillRect(-200, -200, 1480, 1100);
   if (!lit(p)) for (let i = 0; i < 60; i++) { k.fillStyle = `rgba(220,228,255,${0.12 + 0.35 * hash(i * 3.3)})`; k.fillRect(420 + hash(i) * 600, -150 + hash(i * 7.1) * 700, 2, 2); }
   // the moon in the canopy gap, a halo
-  const mx = 770, my = 215; const hg = k.createRadialGradient(mx, my, 10, mx, my, 260); hg.addColorStop(0, pc(p, "rgba(255,252,236,0.9)", "rgba(190,210,255,0.55)")); hg.addColorStop(1, "rgba(0,0,0,0)");
+  const mx = 880, my = 150; const hg = k.createRadialGradient(mx, my, 10, mx, my, 260); hg.addColorStop(0, pc(p, "rgba(255,252,236,0.9)", "rgba(190,210,255,0.55)")); hg.addColorStop(1, "rgba(0,0,0,0)");
   k.fillStyle = hg; k.fillRect(mx - 260, my - 260, 520, 520);
   k.fillStyle = pc(p, "#fbf6e8", "#c8d6f4"); k.beginPath(); k.arc(mx, my, 34, 0, TAU); k.fill();
   k.fillStyle = pc(p, "rgba(150,140,120,0.5)", "rgba(120,140,180,0.5)"); for (let i = 0; i < 6; i++) { k.beginPath(); k.arc(mx - 12 + hash(i) * 26, my - 12 + hash(i * 3) * 24, 3 + 5 * hash(i * 5), 0, TAU); k.fill(); }
   // thin cloud bar across the moon
-  k.fillStyle = pc(p, "rgba(140,132,114,0.55)", "rgba(20,28,48,0.6)"); k.beginPath(); k.ellipse(mx + 30, my + 14, 160, 9, -0.04, 0, TAU); k.ellipse(mx - 90, my + 26, 110, 6, 0, 0, TAU); k.fill();
+  k.fillStyle = pc(p, "rgba(150,142,124,0.3)", "rgba(30,40,64,0.35)"); for (let i = 0; i < 9; i++) { k.beginPath(); k.ellipse(mx - 140 + i * 38, my + 46 + 10 * Math.sin(i * 1.7), 46, 7 + 3 * hash(i), -0.08, 0, TAU); k.fill(); }
 }
 function hookFar(k: C2, p: Pal) {
   // far rows (Z > 16.5), smallest first, with fog veils between depth bands
@@ -220,7 +220,7 @@ function hookGround(k: C2, p: Pal) {
   // litter: leaflets, fruitlets, twigs scattered with perspective
   for (let i = 0; i < 700; i++) {
     const Z = 0.5 * Math.pow(100, hash(i * 1.37)), X = (hash(i * 2.91) - 0.5) * 2.2 * Z * 0.75, a = proj(X, Z); if (a.y > 2000 || a.x < -200 || a.x > 1280) continue;
-    const s = Math.min(46, 0.12 * a.s * (0.5 + hash(i * 5.3))); k.save(); k.translate(a.x, a.y); k.rotate(hash(i * 7.7) * TAU); k.scale(1, 0.35);
+    const s = Math.min(28, 0.1 * a.s * (0.5 + hash(i * 5.3))); k.save(); k.translate(a.x, a.y); k.rotate((hash(i * 7.7) - 0.5) * 1.2); k.scale(1, 0.5);
     k.fillStyle = pc(p, hash(i) > 0.5 ? "#8e7550" : "#6e5c40", "#0b1120"); k.beginPath(); k.moveTo(-s, 0); k.quadraticCurveTo(0, -s * 0.3, s, 0); k.quadraticCurveTo(0, s * 0.3, -s, 0); k.fill(); k.restore();
   }
   // frond stacks along the rows (pruned fronds piled between palms)
@@ -274,6 +274,8 @@ function hookShot(): Shot {
       for (let i = 0; i < 2; i++) { const q = ((t * 0.07 + i * 0.47) % 1), x = 480 + q * 560, y = 150 + 70 * Math.sin(q * 5 + i) + i * 60; flyer(c, x, y, 16 - i * 4, 0.5 + 0.5 * Math.sin(t * 9 + i * 2), pc(p, "#2a2018", "#03050a")); }
       L(0.8); cached(c, p, "h4_hook_far", -200, -300, 1480, 1200, 0.7, (k) => hookFar(k, p));
       fogBand(c, p, 800, 90, lit(p) ? 0.32 : 0.4, t, 2);
+      // moonlit haze hanging between the rows behind her (so her silhouette reads)
+      fogBand(c, p, 720, 200, lit(p) ? 0.3 : 0.34, t * 0.5, 4, 200, 900);
       // a night bird gliding far across the rows
       { const q = clamp((t - 0.5) / 4.5), x = lerp(-60, 420, q), y = 640 - 30 * Math.sin(q * 3); if (q > 0 && q < 1) flyer(c, x, y, 9, 0.5 + 0.4 * Math.sin(t * 4), pc(p, "#3a3228", "#060a14"), false); }
       L(1); cached(c, p, "h4_hook_gnd", -200, -300, 1480, 2300, 0.85, (k) => hookGround(k, p));
@@ -297,7 +299,7 @@ function hookShot(): Shot {
       for (let i = 0; i < 7; i++) { const fx = 260 + i * 120 + 50 * Math.sin(t * 0.3 + i * 1.7), fy = 870 + 70 * hash(i * 3) + 25 * Math.sin(t * 0.45 + i), fa = (0.25 + 0.75 * Math.pow(Math.max(0, Math.sin(t * 1.1 + i * 2.2)), 2)) * (i % 3 === 1 ? 0.5 : 1);
         glowDot(c, fx, fy, 16, fa * 0.8); c.fillStyle = `rgba(235,255,190,${fa})`; c.beginPath(); c.arc(fx, fy, 1.8, 0, TAU); c.fill(); }
       // moths in the moon shaft
-      for (let m = 0; m < 3; m++) { const a = t * (0.9 + 0.3 * m) + m * 2.1; moth(c, p, 760 + Math.cos(a) * 40 + m * 20, 560 + m * 70 + Math.sin(a * 1.3) * 26, 4, 0.5 + 0.5 * Math.sin(t * 22 + m), Math.sin(a) * 0.5); }
+      for (let m = 0; m < 3; m++) { const a = t * (0.9 + 0.3 * m) + m * 2.1; moth(c, p, 700 + Math.cos(a) * 40 + m * 20, 520 + m * 80 + Math.sin(a * 1.3) * 26, 4, 0.5 + 0.5 * Math.sin(t * 22 + m), Math.sin(a) * 0.5); }
       // web on the left near trunk + a cicada and a beetle crawling slowly up the bark
       { const a = proj(-1.45, 2.2); web(c, p, a.x + 0.36 * a.s, a.y - 330, 52, t);
         const cy = a.y - 620 - 4 * Math.sin(t * 0.5); c.fillStyle = pc(p, "#2a2018", "#04070e"); c.beginPath(); c.ellipse(a.x + 0.27 * a.s, cy, 6, 14, 0.1, 0, TAU); c.fill();
@@ -328,9 +330,10 @@ function hookShot(): Shot {
       const C = hookChild(t), N = hookNenek(t);
       return [
         { k: "spot", x: 700, y: 500, r: 1100, i: 0.1, col: MOON },
-        { k: "cone", ox: 770, oy: 230, tx: C.x - 10, ty: C.y - 10, w: 150, r: 260, i: 0.55, col: MOON, beam: 0.55 },
-        { k: "spot", x: 760, y: 215, r: 240, i: 0.6, col: MOON },
-        { k: "spot", x: N.x + 30, y: N.y - 0.5 * N.h, r: 420, i: 0.26, col: MOON },
+        { k: "cone", ox: 690, oy: -260, tx: C.x - 6, ty: C.y - 20, w: 210, r: 270, i: 0.5, col: MOON, beam: 0.5 },
+        { k: "spot", x: 880, y: 150, r: 220, i: 0.55, col: MOON },
+        { k: "spot", x: N.x + 30, y: N.y - 0.5 * N.h, r: 420, i: 0.22, col: MOON },
+        { k: "spot", x: N.x + 60, y: N.y - 0.62 * N.h, r: 520, i: 0.3, col: MOON },
         { k: "spot", x: 930, y: 1000, r: 320, i: 0.16, col: MOON },
         { k: "spot", x: 120, y: 700, r: 380, i: 0.12, col: MOON },
       ];
@@ -430,7 +433,7 @@ const CAMX_END = camXv(VB);
 const F = { far: 0.12, house: 0.2, yard: 0.35, verge: 0.75, road: 1, near: 1.4 };
 const ROAD0 = GK(1.25), ROAD1 = GK(0.85), FEET = GK(1); // 996, 1182, 1095
 const DRAIN = GK(1.45), SHOULDER = GK(1.33);
-const SIGN = { x: 850 + CAMX_END * F.verge, y: SHOULDER - 6, s: PXM / 1.33 };
+const SIGN = { x: 815 + CAMX_END * F.verge, y: SHOULDER - 6, s: PXM / 1.33 };
 const KS = CUE("kampungSign");
 // house positions in the house layer (k=5)
 const HS = PXM / 5, HOUSES = [{ x: -40, seed: 1 }, { x: 700, seed: 2 }];
@@ -622,7 +625,7 @@ function vRoad(k: C2, p: Pal) {
   k.fillStyle = pc(p, "#8e877a", "#121a2c"); k.fillRect(-200, ROAD0, 3500, ROAD1 - ROAD0);
   if (L) { // aggregate speckle, patches, cracks, faded edge line, tyre polish
     for (let i = 0; i < 1400; i++) { const x = -190 + hash(i * 1.37) * 3480, y = ROAD0 + 2 + hash(i * 2.11) * (ROAD1 - ROAD0 - 4); k.fillStyle = hash(i * 7) > 0.5 ? "rgba(40,34,26,0.55)" : "rgba(236,230,214,0.5)"; k.fillRect(x, y, 2, 1.5); }
-    for (let i = 0; i < 9; i++) { const x = hash(i * 3.1) * 3200, y = ROAD0 + 20 + hash(i * 5.3) * 120, w = 80 + 140 * hash(i); k.fillStyle = "rgba(60,54,46,0.35)"; k.fillRect(x, y, w, 26 + 20 * hash(i * 2)); k.strokeStyle = "rgba(20,14,10,0.5)"; k.lineWidth = 1; k.strokeRect(x, y, w, 26 + 20 * hash(i * 2)); }
+    for (let i = 0; i < 9; i++) { const x = hash(i * 3.1) * 3200, y = ROAD0 + 20 + hash(i * 5.3) * 120, w = 80 + 140 * hash(i); const hh = 22 + 16 * hash(i * 2); k.fillStyle = "rgba(60,54,46,0.18)"; k.beginPath(); k.moveTo(x, y); k.lineTo(x + w, y + 3); k.lineTo(x + w - 8, y + hh); k.lineTo(x + 6, y + hh - 2); k.closePath(); k.fill(); k.strokeStyle = "rgba(20,14,10,0.3)"; k.lineWidth = 1; k.stroke(); }
     k.strokeStyle = "rgba(20,14,10,0.6)"; k.lineWidth = 1.2; for (let i = 0; i < 16; i++) { let x = hash(i * 9.1) * 3300, y = ROAD0 + 10 + hash(i * 4.3) * 150; k.beginPath(); k.moveTo(x, y); for (let j = 0; j < 5; j++) { x += 14 + 18 * hash(i + j); y += (hash(i * 2 + j) - 0.5) * 16; k.lineTo(x, y); } k.stroke(); }
     k.fillStyle = "rgba(246,242,230,0.55)"; for (let x = -200; x < 3300; x += 60) k.fillRect(x + 6 * hash(x), ROAD0 + 10, 50 - 30 * hash(x * 3), 5);
     k.fillStyle = "rgba(40,34,26,0.18)"; k.fillRect(-200, ROAD0 + 60, 3500, 20); k.fillRect(-200, ROAD0 + 128, 3500, 22);
@@ -635,8 +638,8 @@ function vNear(k: C2, p: Pal) {
   for (let i = 0; i < 420; i++) { const y = ROAD1 + 10 + Math.pow(hash(i * 1.9), 0.9) * 780, x = -190 + hash(i * 3.7) * 4180, sc = 0.6 + (y - ROAD1) / 500; tussock(k, x, y, 26 * sc, 6, (hash(i) - 0.5) * 0.3, 2000 + i, pc(p, i % 3 ? "#7e7a4c" : "#6a6a40", "#0a1222"), 2.2 * sc); }
   // wildflowers (kemunting / tahi ayam) as dotted heads
   for (let i = 0; i < 60; i++) { const x = -150 + hash(i * 6.1) * 4100, y = ROAD1 + 40 + hash(i * 8.3) * 600; k.strokeStyle = pc(p, "#6a6a40", "#0a1222"); k.lineWidth = 1.5; k.beginPath(); k.moveTo(x, y); k.lineTo(x + 3, y - 30); k.stroke(); k.fillStyle = pc(p, i % 2 ? "#f0e4cc" : "#e6c890", "#2a3456"); k.beginPath(); k.arc(x + 3, y - 32, 5, 0, TAU); k.fill(); if (L) { k.strokeStyle = p.ink; k.lineWidth = 0.8; k.stroke(); } }
-  for (let i = 0; i < 520; i++) { const x = -200 + hash(i * 4.7) * 4200, y = ROAD1 + 50 + Math.pow(hash(i * 8.9), 0.7) * 820, r = 40 + 80 * hash(i * 1.3);
-    k.fillStyle = shade(p, 0.11); k.beginPath(); k.ellipse(x, y, r * 1.6, r * 0.45, 0, 0, TAU); k.fill(); }
+  for (let i = 0; i < 380; i++) { const x = -200 + hash(i * 4.7) * 4200, y = ROAD1 + 50 + Math.pow(hash(i * 8.9), 0.7) * 820, r = 40 + 80 * hash(i * 1.3);
+    k.fillStyle = shade(p, 0.06); k.beginPath(); k.ellipse(x, y, r * 1.8, r * 0.35, 0, 0, TAU); k.fill(); }
   for (let i = 0; i < 160; i++) { const x = -190 + hash(i * 7.3) * 4180, y = ROAD1 + 20 + hash(i * 5.9) * 760; k.save(); k.translate(x, y); k.rotate(hash(i) * TAU); k.scale(1, 0.4); k.fillStyle = pc(p, hash(i * 2) > 0.5 ? "#8e7550" : "#a08a5a", "#0b1120"); k.beginPath(); k.ellipse(0, 0, 10 + 8 * hash(i * 3), 4, 0, 0, TAU); k.fill(); k.restore(); }
   // a fallen coconut husk, a dry coconut frond, a pale stone
   { const x = 1250, y = ROAD1 + 120; k.fillStyle = pc(p, "#8a6a40", "#0b1222"); k.beginPath(); k.ellipse(x, y, 34, 26, 0.3, 0, TAU); k.fill(); if (L) { k.strokeStyle = p.ink; k.lineWidth = 1.5; k.stroke(); for (let i = 0; i < 5; i++) { k.beginPath(); k.moveTo(x - 25 + i * 10, y - 20); k.lineTo(x - 22 + i * 10, y + 20); k.stroke(); } } }
@@ -645,7 +648,7 @@ function vNear(k: C2, p: Pal) {
 }
 /** green kampung road sign on two posts */
 function signboard(c: C2, p: Pal, x: number, y: number, s: number) {
-  const L = lit(p), bw = 1.25 * s, bh = 0.5 * s, by = y - 1.45 * s - bh;
+  const L = lit(p), bw = 1.2 * s, bh = 0.48 * s, by = y - 1.05 * s - bh;
   c.fillStyle = shade(p, 0.45); c.fillRect(x - bw * 0.36 + 4, y - 2, 0.05 * s, 6); c.beginPath(); c.ellipse(x, y + 3, bw * 0.45, 0.04 * s, 0, 0, TAU); c.fill();
   c.fillStyle = pc(p, "#8c8a80", "#121a2e"); for (const px of [-0.36, 0.36]) c.fillRect(x + px * bw - 0.025 * s, by + bh * 0.5, 0.05 * s, y - by - bh * 0.5);
   if (L) { c.strokeStyle = p.ink; c.lineWidth = 1.5; for (const px of [-0.36, 0.36]) c.strokeRect(x + px * bw - 0.025 * s, by + bh, 0.05 * s, y - by - bh); }
