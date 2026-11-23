@@ -256,7 +256,7 @@ const TitleCard: React.FC<{ t: number }> = ({ t }) => {
       fontFamily: STAMP, fontSize: 150, color: "#c4121a", letterSpacing: 30 - 22 * b, textShadow: "0 0 30px rgba(200,0,0,0.35)" }}>{txt}</div>;
   };
   const sub = easeOut((t - t0 - 0.9) / 0.8) * out;
-  return <AbsoluteFill style={{ background: `rgba(0,0,0,${bg})` }}>{a > 0 && <>{line("IKUT", 700, 0)}{line("BUDAK", 880, 0.42)}
+  return <AbsoluteFill style={{ background: `rgba(0,0,0,${bg * 0.62})` }}>{a > 0 && <>{line("IKUT", 700, 0)}{line("BUDAK", 880, 0.42)}
     <div style={{ position: "absolute", left: 0, right: 0, top: 1050, textAlign: "center", opacity: sub, fontFamily: TYPE, fontWeight: 700, fontSize: 32, letterSpacing: 6, color: "#efe6cf" }}>PONTIAN, JOHOR · MEI 2026</div>
     <div style={{ position: "absolute", left: 0, right: 0, top: 1100, textAlign: "center", opacity: sub * 0.8, fontFamily: TYPE, fontWeight: 700, fontSize: 24, letterSpacing: 4, color: "#a89c84" }}>KISAH BENAR · DARI LAPORAN MEDIA</div></>}</AbsoluteFill>;
 };

@@ -312,12 +312,23 @@ function hookShot(): Shot {
         c.save(); c.translate(N.x, N.y); c.transform(0.78, 0, 0.3, -0.2, 0, 0); c.globalAlpha = 0.3; nenek(c, p, 0, 0, N.h, shade(p, 1), { dir: 1, walk: N.ph + Math.PI / 2, stride: 0.45 }, { t, seed: 3 }); c.restore();
         c.save(); c.translate(N.x, 0); c.scale(0.8, 1); c.translate(-N.x, 0);
         const stopped = sm((t - HOOK_STOP) / 0.8);
+        { const rp = { dir: 1 as const, walk: N.ph + Math.PI / 2, stride: 0.45, head: 0.02 - 0.06 * stopped, idle: { t, seed: 3, amount: 0.25 + 0.55 * stopped } };
+          c.save(); c.globalAlpha = lit(p) ? 0.85 : 0.6; nenek(c, p, N.x + 3.5, N.y - 2.5, N.h, pc(p, "#e8ecf4", "#7f98c8"), rp, { t, seed: 3 }); c.restore(); }
         nenek(c, p, N.x, N.y, N.h, p.fig, { dir: 1, walk: N.ph + Math.PI / 2, stride: 0.45, head: 0.02 - 0.06 * stopped, idle: { t, seed: 3, amount: 0.25 + 0.55 * stopped } }, { t, seed: 3 });
         c.restore(); }
       // mist band low over the path + a cricket on a near fern (wings shiver while the crickets sing)
       fogBand(c, p, 1080, 110, lit(p) ? 0.14 : 0.2, t * 0.6, 8);
       { const x = 900, y = 1280; c.fillStyle = pc(p, "#2a2418", "#04070e"); c.save(); c.translate(x, y); c.rotate(-0.3); c.beginPath(); c.ellipse(0, 0, 13, 4.5, 0, 0, TAU); c.fill();
         c.strokeStyle = c.fillStyle as string; c.lineWidth = 1.2; c.beginPath(); c.moveTo(10, -2); c.quadraticCurveTo(30, -18 - 3 * cr * Math.sin(t * 40), 44, -12); c.moveTo(-4, 2); c.lineTo(-12, 12); c.lineTo(-18, 9); c.stroke(); c.restore(); }
+      // near ground at depth 1.6 (below the captions): fronds, fruitlets, a puddle with the moon in it
+      L(1.6); cached(c, p, "h4_hook_near", -200, 1360, 1480, 700, 0.6, (k) => {
+        deadFrond(k, p, -160, 1560, 820, -0.1, 301); deadFrond(k, p, 620, 1700, 700, -0.22, 303); deadFrond(k, p, 300, 1880, 760, 0.05, 305);
+        fruitlets(k, p, 120, 520, 1460, 1620, 40, 31, 9); fruitlets(k, p, 760, 1100, 1520, 1700, 26, 33, 10);
+        for (let i = 0; i < 160; i++) { const x = -190 + hash(i * 3.1) * 1460, y = 1400 + hash(i * 5.7) * 640; k.save(); k.translate(x, y); k.rotate((hash(i) - 0.5) * 1.4); k.fillStyle = pc(p, hash(i * 2) > 0.5 ? "#8e7550" : "#6e5c40", "#0b1120"); k.beginPath(); k.ellipse(0, 0, 18 + 14 * hash(i * 4), 5, 0, 0, TAU); k.fill(); k.restore(); }
+        k.fillStyle = pc(p, "#cfd2c8", "#1e2c48"); k.beginPath(); k.ellipse(820, 1500, 150, 26, 0, 0, TAU); k.fill(); if (lit(p)) { k.strokeStyle = p.ink; k.lineWidth = 2; k.stroke(); }
+        tandan(k, p, 150, 1500, 120, 41); });
+      { const tw = 0.6 + 0.4 * Math.sin(t * 1.2); c.fillStyle = pc(p, `rgba(255,252,236,${0.7 * tw})`, `rgba(190,210,250,${0.5 * tw})`); c.beginPath(); c.ellipse(860 + 3 * Math.sin(t * 0.7), 1496, 22, 6, 0, 0, TAU); c.fill();
+        c.strokeStyle = pc(p, "rgba(80,76,66,0.5)", "rgba(120,140,180,0.3)"); c.lineWidth = 1; const r = ((t * 0.5) % 1); c.beginPath(); c.ellipse(760, 1505, 20 + 60 * r, 4 + 10 * r, 0, 0, TAU); c.stroke(); }
       // foreground: blurred fronds hanging in from the top-right, grass at the bottom-left edge
       fg(c, p, L, () => {
         const sw = 10 * Math.sin(t * 0.6) * br; c.lineWidth = 7; c.lineCap = "round";
@@ -335,6 +346,7 @@ function hookShot(): Shot {
         { k: "spot", x: N.x + 30, y: N.y - 0.5 * N.h, r: 420, i: 0.22, col: MOON },
         { k: "spot", x: N.x + 60, y: N.y - 0.62 * N.h, r: 520, i: 0.3, col: MOON },
         { k: "spot", x: 930, y: 1000, r: 320, i: 0.16, col: MOON },
+        { k: "spot", x: 620, y: 1600, r: 560, i: 0.16, col: MOON },
         { k: "spot", x: 120, y: 700, r: 380, i: 0.12, col: MOON },
       ];
     },
