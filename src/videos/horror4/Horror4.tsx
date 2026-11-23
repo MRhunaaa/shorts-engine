@@ -297,7 +297,7 @@ const BEATS: { a: number; b: number; text: string; color?: string }[] = [
 ];
 const Beats: React.FC<{ t: number }> = ({ t }) => {
   const B = BEATS.find((l) => t >= l.a && t < l.b); if (!B) return null;
-  return <div style={{ opacity: 1 - ss(B.b - 0.25, B.b, t) }}><Stamp text={B.text} size={84} t0={B.a} t={t} top={470} color={B.color ?? "#d4141a"} /></div>;
+  return <div style={{ opacity: 1 - ss(B.b - 0.25, B.b, t) }}><Stamp text={B.text} size={B.text.length > 8 ? 64 : 84} t0={B.a} t={t} top={470} color={B.color ?? "#d4141a"} /></div>;
 };
 const EndCard: React.FC<{ t: number }> = ({ t }) => {
   if (t < SMASH) return null;
