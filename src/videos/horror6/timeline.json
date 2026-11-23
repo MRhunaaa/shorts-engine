@@ -1,0 +1,188 @@
+{
+ "_doc": "SINGLE SOURCE OF TRUTH for Horror6 'Suara dari Gaung' (Tinta Suluh 03). Read by audio-pipeline/horror6/audio/make_audio.py AND the shots/engine via types.ts. Voice = audio-pipeline/horror6/voice/voice.wav at 0.0. Cue times = word starts from words_global.json.",
+ "total": 56.0,
+ "voice": [
+  [
+   "narr",
+   0.0,
+   53.09,
+   0.0,
+   ""
+  ]
+ ],
+ "shots": [
+  [
+   "hook",
+   0,
+   4.2
+  ],
+  [
+   "title",
+   4.2,
+   6.1
+  ],
+  [
+   "climb",
+   6.1,
+   12.4
+  ],
+  [
+   "fall",
+   12.4,
+   16.6
+  ],
+  [
+   "lost",
+   16.6,
+   21.0
+  ],
+  [
+   "rim",
+   21.0,
+   29.0
+  ],
+  [
+   "bomba",
+   29.0,
+   36.0
+  ],
+  [
+   "silence",
+   36.0,
+   37.3
+  ],
+  [
+   "rope",
+   37.3,
+   41.2
+  ],
+  [
+   "found",
+   41.2,
+   44.3
+  ],
+  [
+   "haul",
+   44.3,
+   48.4
+  ],
+  [
+   "trail",
+   48.4,
+   53.05
+  ],
+  [
+   "end",
+   53.05,
+   56.0
+  ]
+ ],
+ "dissolves": [
+  6.1,
+  16.6,
+  21.0,
+  29.0,
+  44.3,
+  48.4
+ ],
+ "cues": {
+  "hookSiapa": 2.56,
+  "titleIn": 4.35,
+  "ahad": 6.16,
+  "empat": 7.16,
+  "lelaki": 8.38,
+  "mendaki": 10.22,
+  "seorangDiri": 11.26,
+  "tergelincir": 12.71,
+  "jatuh": 13.74,
+  "padang": 15.6,
+  "barang": 16.68,
+  "telefon": 18.06,
+  "hubungi": 19.2,
+  "selasa": 21.11,
+  "tigaPendaki": 22.25,
+  "tebing": 23.39,
+  "terdengar": 24.73,
+  "suara": 26.17,
+  "dariDalam": 27.76,
+  "tujuh": 29.1,
+  "bomba": 30.72,
+  "sampai": 32.27,
+  "memanggil": 33.77,
+  "tiada": 36.25,
+  "turun": 37.39,
+  "duaPuluh": 38.93,
+  "diSitu": 41.33,
+  "diaAda": 42.58,
+  "selamat": 43.55,
+  "sembilan": 44.46,
+  "ditarik": 46.71,
+  "kalau": 48.59,
+  "pastikan": 50.68,
+  "diMana": 52.25,
+  "smash": 53.05,
+  "stampEnd": 53.5
+ },
+ "walks": [
+  [
+   6.1,
+   12.4,
+   1.15
+  ],
+  [
+   21.0,
+   24.6,
+   1.2
+  ]
+ ],
+ "breath": {
+  "from": 16.6,
+  "to": 21.0,
+  "period": 3.6
+ },
+ "heart": {
+  "from": 36.2,
+  "to": 41.2,
+  "period": 0.95
+ },
+ "crickets": [
+  [
+   0,
+   4.2
+  ],
+  [
+   16.6,
+   21.0
+  ],
+  [
+   29.0,
+   36.25
+  ],
+  [
+   37.4,
+   53.0
+  ]
+ ],
+ "mist": [
+  [
+   0,
+   4.2,
+   0.5
+  ],
+  [
+   6.1,
+   16.6,
+   0.35
+  ],
+  [
+   16.6,
+   21.0,
+   0.6
+  ],
+  [
+   29.0,
+   53.05,
+   0.5
+  ]
+ ]
+}

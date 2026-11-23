@@ -1,0 +1,178 @@
+{
+ "_doc": "SINGLE SOURCE OF TRUTH for Horror5 'Pokok Terap' (Tinta Suluh 02). Read by audio-pipeline/horror5/audio/make_audio.py AND the shots/engine via types.ts. Voice = audio-pipeline/horror5/voice/voice.wav at 0.0. Cue times = word starts from words_global.json.",
+ "total": 60.5,
+ "voice": [
+  [
+   "narr",
+   0.0,
+   57.56,
+   0.0,
+   ""
+  ]
+ ],
+ "shots": [
+  [
+   "hook",
+   0,
+   4.85
+  ],
+  [
+   "title",
+   4.85,
+   9.4
+  ],
+  [
+   "semak",
+   9.4,
+   16.45
+  ],
+  [
+   "gone",
+   16.45,
+   17.85
+  ],
+  [
+   "search",
+   17.85,
+   23.6
+  ],
+  [
+   "tree",
+   23.6,
+   33.9
+  ],
+  [
+   "prayer",
+   33.9,
+   36.75
+  ],
+  [
+   "bridge",
+   36.75,
+   43.95
+  ],
+  [
+   "memory",
+   43.95,
+   48.95
+  ],
+  [
+   "leave",
+   48.95,
+   53.0
+  ],
+  [
+   "night",
+   53.0,
+   57.5
+  ],
+  [
+   "end",
+   57.5,
+   60.5
+  ]
+ ],
+ "dissolves": [
+  9.4,
+  17.85,
+  23.6,
+  36.75,
+  43.95,
+  48.95,
+  53.0
+ ],
+ "cues": {
+  "hookSejam": 3.12,
+  "titleIn": 5.0,
+  "remaja": 9.46,
+  "keluar": 11.22,
+  "kampung": 12.95,
+  "kecil": 14.65,
+  "tak": 16.5,
+  "orangKampung": 17.9,
+  "polis": 19.27,
+  "keluarga": 20.36,
+  "lapan": 21.43,
+  "kataMereka": 23.69,
+  "terap": 25.29,
+  "empatPuluh": 26.52,
+  "tinggi": 28.49,
+  "sudahAda": 30.09,
+  "sebelum": 32.04,
+  "quran": 34.16,
+  "azan": 35.48,
+  "petang": 36.84,
+  "penduduk": 38.36,
+  "jambatan": 40.0,
+  "km": 40.78,
+  "lemah": 42.39,
+  "bingung": 43.24,
+  "takIngat": 44.07,
+  "percaya": 46.44,
+  "disorok": 48.22,
+  "sekarang": 49.2,
+  "lagi": 51.57,
+  "kalau": 53.19,
+  "semak2": 54.78,
+  "tumpang": 55.73,
+  "smash": 57.5,
+  "stampEnd": 57.95
+ },
+ "walks": [
+  [
+   9.4,
+   15.6,
+   1.1
+  ]
+ ],
+ "breath": {
+  "from": 39.9,
+  "to": 43.95,
+  "period": 3.4
+ },
+ "heart": {
+  "from": 53.2,
+  "to": 57.4,
+  "period": 0.95
+ },
+ "crickets": [
+  [
+   0,
+   4.85
+  ],
+  [
+   9.4,
+   16.5
+  ],
+  [
+   17.85,
+   33.9
+  ],
+  [
+   53.0,
+   55.7
+  ]
+ ],
+ "mist": [
+  [
+   0,
+   4.85,
+   0.3
+  ],
+  [
+   17.85,
+   36.75,
+   0.45
+  ],
+  [
+   43.95,
+   48.95,
+   0.6
+  ],
+  [
+   53.0,
+   57.5,
+   0.5
+  ]
+ ]
+}
