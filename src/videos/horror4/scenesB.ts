@@ -181,9 +181,9 @@ function bootTrunk(c: C2, p: Pal, xc: number, yTop: number, yBot: number, w: num
   // boots: overlapping upward-cut stumps in a spiral pattern
   const rows = Math.max(3, Math.round((yBot - yTop) / (w * 0.32)));
   for (let r = 0; r < rows; r++) {
-    const y = yBot - (r + 0.5) * ((yBot - yTop) / rows), off = (r % 2) * 0.5;
+    const y = yBot - (r + 0.5) * ((yBot - yTop) / rows) + (hash(seed + r * 5.3) - 0.5) * w * 0.12, off = (r % 2) * 0.5 + (hash(seed + r * 2.9) - 0.5) * 0.3;
     for (let k = -1; k <= 2; k++) {
-      const bx = xc + (k - 0.5 + off) * w * 0.42, bw = w * 0.36, bh = w * 0.3, s = seed + r * 7 + k;
+      const s = seed + r * 7 + k, bx = xc + (k - 0.5 + off + (hash(s * 1.9) - 0.5) * 0.35) * w * 0.42, bw = w * (0.3 + 0.14 * hash(s * 2.3)), bh = w * (0.24 + 0.12 * hash(s * 3.7));
       if (bx < xc - w * 0.62 || bx > xc + w * 0.62) continue;
       c.fillStyle = K(p, ["#6a5034", "#5a4430", "#7a5e3c"][Math.floor(hash(s) * 3)], ["#070b15", "#060a12", "#080c17"][Math.floor(hash(s) * 3)]);
       c.beginPath(); c.moveTo(bx - bw * 0.5, y + bh * 0.4); c.lineTo(bx - bw * 0.35, y - bh * 0.5); c.lineTo(bx + bw * 0.35, y - bh * 0.65 - bh * 0.2 * hash(s * 2)); c.lineTo(bx + bw * 0.5, y + bh * 0.4); c.closePath(); c.fill();
@@ -365,19 +365,19 @@ function palmRow(g: C2, p: Pal, y: number, hp: number, x0: number, x1: number, o
 const [seA, seB] = SHOT_RANGE("search");
 const KEB = CUE("kebun"), SEK = CUE("sektor"), OKG = CUE("orangKampung"), MEN = CUE("mencari");
 const SE_YH = 800;
-const seH = (y: number) => (y - SE_YH) * 1.6;            // standing adult height at ground y (farther = smaller AND higher)
-const LO = { x0: -60, y: 925 }; const LO_H = seH(LO.y) * (3.1 / 1.7);
+const seH = (y: number) => (y - SE_YH) * 1.3;            // standing adult height at ground y (farther = smaller AND higher)
+const LO = { x0: -60, y: 925 }; const LO_H = 370;
 const LG = lorryGeom(LO.x0, LO.y, LO_H);
 const SE_LINES: [number, number, number][] = [[812, 0.55, 4], [826, 0.65, 3], [845, 0.75, 2], [866, 0.85, 1]]; // ground y, depth, fill index
 type SP = { id: string; kind: "b" | "k"; x0: number; y0: number; d0: 1 | -1; seed: number; g: 0 | 1 | 2 | 3; ws: number; D?: number };
 const SE_PEOPLE: SP[] = [
-  { id: "L", kind: "b", x0: 560, y0: 1040, d0: -1, seed: 1, g: 0, ws: 0 },
-  { id: "g1a", kind: "b", x0: 430, y0: 1062, d0: 1, seed: 2, g: 1, ws: SEK + 0.05 },
-  { id: "g1b", kind: "k", x0: 300, y0: 1046, d0: 1, seed: 3, g: 1, ws: SEK + 0.3 },
-  { id: "g1c", kind: "b", x0: 180, y0: 1074, d0: 1, seed: 4, g: 1, ws: SEK + 0.5 },
-  { id: "g2a", kind: "b", x0: 690, y0: 1056, d0: -1, seed: 5, g: 2, ws: SEK + 0.15 },
-  { id: "g2b", kind: "k", x0: 805, y0: 1034, d0: -1, seed: 6, g: 2, ws: SEK + 0.4 },
-  { id: "g2c", kind: "b", x0: 880, y0: 1072, d0: -1, seed: 7, g: 2, ws: SEK + 0.6 },
+  { id: "L", kind: "b", x0: 560, y0: 1052, d0: -1, seed: 1, g: 0, ws: 0 },
+  { id: "g1a", kind: "b", x0: 430, y0: 1082, d0: -1, seed: 2, g: 1, ws: SEK + 0.05 },
+  { id: "g1b", kind: "k", x0: 310, y0: 1012, d0: -1, seed: 3, g: 1, ws: SEK + 0.3 },
+  { id: "g1c", kind: "b", x0: 175, y0: 1048, d0: -1, seed: 4, g: 1, ws: SEK + 0.5 },
+  { id: "g2a", kind: "b", x0: 690, y0: 1030, d0: 1, seed: 5, g: 2, ws: SEK + 0.15 },
+  { id: "g2b", kind: "k", x0: 800, y0: 1078, d0: 1, seed: 6, g: 2, ws: SEK + 0.4 },
+  { id: "g2c", kind: "b", x0: 885, y0: 1012, d0: 1, seed: 7, g: 2, ws: SEK + 0.6 },
   { id: "g3a", kind: "k", x0: -140, y0: 1092, d0: 1, seed: 8, g: 3, ws: OKG + 0.1, D: 300 },
   { id: "g3b", kind: "k", x0: -260, y0: 1080, d0: 1, seed: 9, g: 3, ws: OKG + 0.5, D: 290 },
 ];
@@ -388,7 +388,7 @@ function sePerson(sp: SP, t: number) {
   if (sp.g === 1 || sp.g === 2) {
     const sgn = sp.g === 1 ? -1 : 1, disp = v * rampInt(t - sp.ws - 0.35, 0.8);
     x = sp.x0 + sgn * disp; y = sp.y0 - disp * (sp.g === 1 ? 0.2 : 0.16);
-    k = move(t, sp.ws - 0.1, sp.ws + 0.4, 1, -1); // turn toward the sector
+    // already facing their sector (no turn: a 2D flip reads as a sliver)
     if (disp > 0.5) walk = (TAU * disp) / stepLen + Math.PI / 2;
   } else if (sp.g === 3) {
     const D = sp.D ?? 300, f = move(t, sp.ws, sp.ws + 2.6, 0, 1), disp = D * f;
@@ -591,7 +591,7 @@ const searchShot: Shot = {
     }
     return ls;
   },
-  amb: (u) => 0.34 - 0.12 * u,
+  amb: (u) => 0.27 - 0.11 * u,
   cam: (u, t) => ({ z: move(t, seA, seB, 1.05, 1.1), cx: move(t, seA, seB, 540, 548), cy: move(t, seA, seB, 905, 900), rot: 0 }),
 };
 
@@ -791,7 +791,7 @@ function win(t: number, a: number, b: number, r = 0.35) { return Math.max(0, Mat
 // ======================================================================
 const [soA, soB] = SHOT_RANGE("sound");
 const TER = CUE("terdengar"), BUN = CUE("bunyi"), ANEH = CUE("aneh");
-const SO_GY = 1100, SO_H = SIZE.wide;                       // he is a standing adult at WIDE size
+const SO_GY = 1100, SO_H = SIZE.wide, SO_DY = 50; // SO_DY: whole set lowered (camera cy is clamped) so his head clears the labels                       // he is a standing adult at WIDE size
 const soH = (y: number) => (y - 850) * (SO_H / 250);         // person height at ground y (same perspective)
 const SO_X0 = 300;
 /** speed profile: full walk, eases to a hesitant pace at [terdengar], stops exactly at [bunyi] */
@@ -803,13 +803,16 @@ const SO_ST = 0.72, SO_STEP = 0.69 * SO_H * SO_ST;
 const SO_V = SO_STEP / 1.35;
 // choose the cycle count so that the walk ends with both knees straight (phase = π/2 + kπ), then he simply stands
 const SO_ITOT = soI(BUN), SO_K = Math.round((TAU * SO_V * SO_ITOT) / SO_STEP / Math.PI - 0.5), SO_PHK = (Math.PI / 2 + SO_K * Math.PI) / SO_ITOT;
-const soX = (t: number) => SO_X0 + SO_V * soI(t);
-const soPan = (t: number) => 0.86 * SO_V * soI(t);
-const soTurn = (t: number) => move(t, BUN + 0.08, BUN + 1.0, 1, -1);
+// he walks LEFT (egrek trailing up-right, clear of the labels); the camera eases with him and comes to rest at pan 0
+const SO_XS = 720 + 0.86 * SO_V * SO_ITOT;
+const soX = (t: number) => SO_XS - SO_V * soI(t);
+const soPan = (t: number) => 0.86 * SO_V * (SO_ITOT - Math.min(SO_ITOT, soI(t)));
+const soTurn = (_t: number) => 1;
+void SO_X0;
 function soPose(t: number): SidePose {
   const sp = soSpeed(t), moving = t < BUN - 0.02;
   const look = settle(t, BUN + 0.25, BUN + 1.25, 0, -0.12, 0.1) + 0.06 * move(t, TER, TER + 0.8, 0, 1) * (1 - move(t, BUN, BUN + 0.6, 0, 1));
-  return { dir: 1, walk: moving ? SO_PHK * soI(t) : undefined, stride: SO_ST * (0.25 + 0.75 * sp), lean: 0.05 * sp, head: 0.04 + look, idle: { t, seed: 5, amount: moving ? 0.3 : 0.55 } };
+  return { dir: -1, walk: moving ? SO_PHK * soI(t) : undefined, stride: SO_ST * (0.25 + 0.75 * sp), lean: 0.05 * sp, head: 0.04 + look, idle: { t, seed: 5, amount: moving ? 0.3 : 0.55 } };
 }
 const SO_LINES: [number, number, number, number][] = [[880, 0.42, 4, 0], [910, 0.58, 3, 0.4], [960, 0.74, 2, 0.15], [1022, 0.88, 1, 0.6]]; // ground y, depth, fill idx, offset
 function soRow(g: C2, p: Pal, i: number) {
@@ -824,7 +827,7 @@ function soRow(g: C2, p: Pal, i: number) {
   }
 }
 function soGround(g: C2, p: Pal) {
-  const x0 = -300, x1 = W + 1700;
+  const x0 = -300, x1 = W + 2000;
   const gr = g.createLinearGradient(0, 1020, 0, H + 100); gr.addColorStop(0, K(p, "#8a7a5e", "#0c1220")); gr.addColorStop(1, K(p, "#5e4e38", "#060a14"));
   g.fillStyle = gr; g.fillRect(x0, 1025, x1 - x0, H - 900);
   litter(g, p, x0, 1028, x1 - x0, 50, 520, 9, 0.8, 0.6);
@@ -850,9 +853,9 @@ function soGround(g: C2, p: Pal) {
   platform(g, p, 1950, 1076, 200, 71);
   for (let k = 0; k < 4; k++) tandan(g, p, 2120 + k * 36, 1082 + 4 * (k % 2), 46, 80 + k);
   wheelbarrow(g, p, 1830, 1084, 150, 1, 1, 91);
-  kapcai(g, p, 60, 1074, soH(1074), 1, 0.4, 0);
-  g.fillStyle = K(p, "#c8b880", "#1a2236"); g.beginPath(); g.arc(180, 1074 - 0.29 * soH(1074) / 1.7 * 2.45 - 10, 16, Math.PI, 0); g.fill(); // helmet on the seat
-  busut(g, p, 2400, 1060, 80, 5);
+  kapcai(g, p, 2240, 1074, soH(1074), 1, 0.4, 0);
+  g.fillStyle = K(p, "#c8b880", "#1a2236"); g.beginPath(); g.arc(2360, 1074 - 0.29 * soH(1074) / 1.7 * 2.45 - 10, 16, Math.PI, 0); g.fill(); // helmet on the seat
+  busut(g, p, 2600, 1060, 80, 5);
   // rotting frond stump with mushrooms by the path
   g.fillStyle = K(p, "#5a4630", "#05080f"); g.fillRect(1180, 1052, 70, 26); for (let k = 0; k < 4; k++) mushroom(g, p, 1190 + k * 16, 1054, 14 + 4 * hash(k), k + 40);
 }
@@ -860,7 +863,7 @@ const soundShot: Shot = {
   name: "sound", a: soA, b: soB, dust: 0.5,
   draw: (c, p, u, t, L) => {
     const br = breeze(t), pan = soPan(t), mi = mist(t), cr = cricketsOn(t), still = 1 - move(t, BUN, BUN + 0.5, 0, 1);
-    const PL = (d: number) => { L(d); c.translate(-pan * d, 0); };
+    const PL = (d: number) => { L(d); c.translate(-pan * d, SO_DY); };
     // dawn sky + sun disc in the mist
     PL(0.15);
     const sk = c.createLinearGradient(0, -200, 0, 900); sk.addColorStop(0, K(p, "#a9aaa2", "#141c30")); sk.addColorStop(0.6, K(p, "#e2d8c2", "#2a3450")); sk.addColorStop(1, K(p, "#f2e6cc", "#3c4660"));
@@ -870,7 +873,7 @@ const soundShot: Shot = {
     // birds crossing the pale sky (a pair of bulbuls / swiftlets); they wheel away after the sound
     for (let k = 0; k < 6; k++) { const ph = ((t - soA) * (0.07 + 0.01 * k) + k * 0.17) % 1, bx = lerp(-100, W + 300, ph), by = 160 + 50 * k + 40 * Math.sin(ph * 7 + k) - 60 * move(t, BUN, BUN + 1.5, 0, 1) * (k % 2); bird(c, p, bx, by, 9 + 2 * (k % 3), t * (6 + k) + k, K(p, "#3a3428", "#0a1020")); }
     SO_LINES.forEach(([y, d], i) => {
-      PL(d); const hp = soH(y), top = y - hp * 2.5 * 1.3 * 2.0;
+      PL(d); const hp = soH(y), top = Math.max(-420, y - hp * 2.5 * 1.3 * 2.0);
       cached(c, p, "so-row" + i, -300, top, W + 1500 * d + 900, y - top + 20, (g) => soRow(g, p, i));
       fogBand(c, p, y - hp * 0.6, 60 + 30 * i, (0.42 - 0.06 * i) * mi, t, 11 + i, -300, W + 1600);
       fogSheet(c, p, y - hp * 2.2, y + 20, 0.3 * mi * (1 - i * 0.18), -300, W + 1700, "232,226,210", "70,84,110");
@@ -879,7 +882,7 @@ const soundShot: Shot = {
     PL(0.88);
     for (let k = 0; k < 6; k++) { const x = 200 + k * 420 + 60 * hash(k), y = 860 + 60 * hash(k * 2); fern(c, x, y, 70 + 30 * hash(k * 3), -0.4 + 0.8 * hash(k * 4) + 0.06 * Math.sin(t * 0.8 + k) * br, 0.2, K(p, "#4e5a30", "#07101a"), k + 500, 2); drip(c, p, x + 20, y - 40, 1076, t, 2.4 + hash(k), k + 600, 1.2); }
     PL(1);
-    cached(c, p, "so-ground", -300, 1010, W + 2100, H - 900, (g) => soGround(g, p));
+    cached(c, p, "so-ground", -300, 1010, W + 2300, H - 900, (g) => soGround(g, p));
     // water: sky reflection + slow ripples; dragonfly over it; a water skater
     for (let k = 0; k < 28; k++) { const x = -200 + k * 95 + 10 * Math.sin(t * 0.6 + k), y = 1140 + (k % 5) * 12; c.strokeStyle = K(p, `rgba(255,252,240,${0.45 + 0.2 * Math.sin(t * 0.9 + k)})`, "rgba(130,146,180,0.3)"); c.lineWidth = 1.3; c.beginPath(); c.moveTo(x, y); c.lineTo(x + 30 + 20 * hash(k), y); c.stroke(); }
     { const x = 1250 + 120 * Math.sin(t * 0.4), y = 1120 + 20 * Math.sin(t * 0.9); c.strokeStyle = ink(p); c.lineWidth = 2; c.beginPath(); c.moveTo(x - 14, y); c.lineTo(x + 14, y); c.stroke(); c.strokeStyle = K(p, "rgba(255,255,250,0.6)", "rgba(150,170,210,0.4)"); c.lineWidth = 1; c.beginPath(); c.ellipse(x - 2, y - 3, 10, 2.5 + 2 * Math.abs(Math.sin(t * 30)), -0.2, 0, TAU); c.ellipse(x + 3, y - 3, 10, 2.5 + 2 * Math.abs(Math.sin(t * 30 + 1)), 0.2, 0, TAU); c.stroke(); }
@@ -897,7 +900,7 @@ const soundShot: Shot = {
     if (Math.abs(k) >= 0.35) drawW(k, 1);
     else { const f = (k + 0.35) / 0.7; drawW(0.35, f); drawW(-0.35, 1 - f); }
     // his faint reflection in the ditch water
-    c.save(); c.globalAlpha = lit(p) ? 0.18 : 0.25; c.translate(0, 2 * 1134); c.scale(1, -0.5); c.translate(0, 1134 * 0); flipAt(c, x, Math.abs(k) >= 0.35 ? k : (k < 0 ? -0.35 : 0.35), () => { pekerja(c, p, x, SO_GY + 1134 * 0, SO_H, fill, pose, { t, tool: "egrek", seed: 5 }); }); c.restore();
+    c.save(); c.beginPath(); c.rect(-400, 1133, W + 3000, 70); c.clip(); c.globalAlpha = lit(p) ? 0.18 : 0.25; c.translate(0, 1.5 * 1134); c.scale(1, -0.5); flipAt(c, x, Math.abs(k) >= 0.35 ? k : (k < 0 ? -0.35 : 0.35), () => { pekerja(c, p, x, SO_GY + 1134 * 0, SO_H, fill, pose, { t, tool: "egrek", seed: 5 }); }); c.restore();
     // cicada on the nearest trunk + ants on the path; insects stop at the sound
     for (let k2 = 0; k2 < 12; k2++) { const ax = 1000 + ((k2 * 23 + (t - soA) * 14 * still) % 260), ay = 1110 + 2 * Math.sin(k2); c.fillStyle = ink(p); c.fillRect(ax, ay, 3, 2); }
     beetle(c, p, 1320 + 20 * move(t, soA, BUN, 0, 1), 1300, 0.2, 9, t, still);
@@ -906,28 +909,28 @@ const soundShot: Shot = {
     // cicada body on the near trunk: wings shiver while the insects sing
     { const cx = 1640, cy = 880, vib = cr * Math.sin(t * 40) * 0.6; c.fillStyle = ink(p); c.beginPath(); c.ellipse(cx, cy, 5, 11, 0, 0, TAU); c.fill(); c.strokeStyle = K(p, "rgba(255,255,250,0.6)", "rgba(150,170,210,0.4)"); c.lineWidth = 1; c.beginPath(); c.ellipse(cx - 4, cy + 4, 4, 13 + vib, 0.25, 0, TAU); c.ellipse(cx + 4, cy + 4, 4, 13 - vib, -0.25, 0, TAU); c.stroke(); }
     // foreground (1.6): hanging frond across the top, ferns in the bottom corners
-    L(1.6); c.translate(-pan * 1.6, 0);
+    L(1.6); c.translate(-pan * 1.6, SO_DY);
     c.save(); c.filter = "blur(7px)"; c.fillStyle = p.fig; c.strokeStyle = p.fig;
     for (let k2 = 0; k2 < 4; k2++) { const bx = 200 + k2 * 900; c.lineWidth = 9; c.beginPath(); c.moveTo(bx - 260, -80); c.quadraticCurveTo(bx, 40 + 8 * Math.sin(t * 0.7 + k2) * br, bx + 200, 150 + 10 * Math.sin(t * 0.7 + k2) * br); c.stroke(); for (let j = 1; j < 12; j++) { const f = j / 12, xx = lerp(bx - 260, bx + 200, f), yy = lerp(-80, 150, f * f) + 8 * Math.sin(t * 0.7 + k2) * br * f; c.lineWidth = 4; c.beginPath(); c.moveTo(xx, yy); c.lineTo(xx + 12, yy + 70); c.moveTo(xx, yy); c.lineTo(xx + 40, yy - 34); c.stroke(); } }
     for (let k2 = 0; k2 < 4; k2++) fern(c, -40 + k2 * 1300, 1990, 300, 0.4 - (k2 % 2) * 0.8 + 0.03 * Math.sin(t * 0.6 + k2) * br, 0.25, p.fig, k2 + 700, 6);
     c.restore(); c.filter = "none";
     // morning mist drifting low over everything
-    L(1); fogBand(c, p, 1000, 120, 0.18 * mi, t, 17);
+    L(1); c.translate(0, SO_DY); fogBand(c, p, 1000, 120, 0.18 * mi, t, 17);
   },
   lights: (u, t) => {
     const pan = soPan(t);
     const ls: Light[] = [
-      { k: "spot", x: 900 - pan * 0.15, y: 640, r: 1700, i: 0.62, col: DAWN },
-      { k: "spot", x: 540, y: 1300, r: 1100, i: 0.22, col: DAWN },
+      { k: "spot", x: 900 - pan * 0.15, y: 640 + SO_DY, r: 1700, i: 0.62, col: DAWN },
+      { k: "spot", x: 540, y: 1300 + SO_DY, r: 1100, i: 0.22, col: DAWN },
     ];
     // shafts of dawn light slanting down through the canopy (move with the world at depth ≈ 0.8)
     for (const [ox, tx, w] of [[1250, 760, 200], [1900, 1420, 170], [2600, 2080, 220], [3300, 2800, 190]] as [number, number, number][]) {
-      ls.push({ k: "cone", ox: ox - pan * 0.8, oy: -120, tx: tx - pan * 0.8, ty: 1060, w, r: w * 1.2, i: 0.34, col: DAWN, beam: 0.55 });
+      ls.push({ k: "cone", ox: ox - pan * 0.8, oy: -120, tx: tx - pan * 0.8, ty: 1060 + SO_DY, w, r: w * 1.2, i: 0.34, col: DAWN, beam: 0.55 });
     }
     return ls;
   },
   amb: (u, t) => 0.44 - 0.04 * move(t, BUN, ANEH + 0.4, 0, 1),
-  cam: (u, t) => ({ z: move(t, soA, BUN, 1.05, 1.07) + 0.03 * move(t, BUN, soB, 0, 1), cx: 540, cy: move(t, soA, soB, 900, 880), rot: 0 }),
+  cam: (u, t) => ({ z: move(t, soA, BUN, 1.05, 1.07) + 0.03 * move(t, BUN, soB, 0, 1), cx: 540, cy: move(t, soA, soB, 860, 850), rot: 0 }),
 };
 
 // ======================================================================
@@ -938,7 +941,7 @@ const [foA, foB] = SHOT_RANGE("found");
 const JUM = CUE("jumpa"), LEM = CUE("lemah"), BIN = CUE("bingung"), KM = CUE("km");
 const FO_GY = 1270;                                         // ground under her hip (world). Head stays below the stamp band.
 const FO_NH = SIZE.medium * SIZE.nenek, FO_PH = SIZE.medium;
-const FO_NX = 690, FO_PX = 118;
+const FO_NX = 690, FO_PX = 30;
 const FO_TR = { x: 900, w: 330 };                           // the trunk she leans on
 function foPoseN(t: number): SidePose {
   const lift = settle(t, BIN - 0.1, BIN + 0.9, 0, 1, 0.05) * (1 - move(t, KM + 0.2, KM + 1.6, 0, 1));
@@ -949,7 +952,7 @@ function foPoseP(t: number, NJ: Joints | null): SidePose {
   const inK = settle(t, foA - 0.2, JUM + 0.9, 0, 1, 0.04);
   const reach: P2 | undefined = NJ ? [lerp(NJ.AF.el[0], NJ.AF.ha[0], 0.5) - 10, lerp(NJ.AF.el[1], NJ.AF.ha[1], 0.5) - 6] : undefined;
   const r = move(t, JUM + 0.2, LEM - 0.2, 0, 1);
-  return { dir: 1, sit: lerp(0.2, 0.12, inK) * FO_PH, lean: lerp(0.3, 0.48, inK), head: 0.25 + 0.05 * Math.sin(t * 0.5), reachF: r > 0.5 && reach ? reach : undefined, armF: [lerp(0.3, 1.1, r), lerp(0.4, 0.5, r)], gripF: "open", armB: [0.7, 1.6], gripB: "open", idle: { t, seed: 5, amount: 0.35 } };
+  return { dir: 1, sit: lerp(0.16, 0.08, inK) * FO_PH, lean: lerp(0.36, 0.6, inK), head: 0.25 + 0.05 * Math.sin(t * 0.5), reachF: r > 0.5 && reach ? reach : undefined, armF: [lerp(0.3, 1.1, r), lerp(0.4, 0.5, r)], gripF: "open", armB: [0.7, 1.6], gripB: "open", idle: { t, seed: 5, amount: 0.35 } };
 }
 function foBack(g: C2, p: Pal) {
   // canopy-shaded estate behind them: rows of trunks in mist at three depths, fronds overhead
@@ -1028,8 +1031,8 @@ const foundShot: Shot = {
     c.fillStyle = K(p, "#2a2018", "rgba(220,226,240,0.7)"); for (let k = 0; k < 18; k++) { const a = t * (0.6 + hash(k) * 0.6) + k; c.fillRect(640 + Math.cos(a * 1.3) * 70 + 20 * Math.sin(a * 2.7), 560 + Math.sin(a) * 50, 1.8, 1.8); }
     // foreground (1.6): blurred leaflets of a frond across the bottom corners + top edge
     fg(c, p, L, () => {
-      for (let k = 0; k < 8; k++) { c.lineWidth = 10; c.beginPath(); c.moveTo(-60, 1880 - k * 34); c.quadraticCurveTo(80 + k * 20, 1820 - k * 40 + 5 * Math.sin(t * 0.6 + k) * br, 180 + k * 30, 1900 - k * 20); c.stroke(); }
-      for (let k = 0; k < 6; k++) { c.lineWidth = 9; c.beginPath(); c.moveTo(1140, 1700 + k * 40); c.quadraticCurveTo(1020 - k * 15, 1660 + k * 40 + 5 * Math.sin(t * 0.5 + k) * br, 960 - k * 20, 1760 + k * 36); c.stroke(); }
+      for (let k = 0; k < 3; k++) { c.lineWidth = 10; c.beginPath(); c.moveTo(-60, 1880 - k * 34); c.quadraticCurveTo(80 + k * 20, 1820 - k * 40 + 5 * Math.sin(t * 0.6 + k) * br, 180 + k * 30, 1900 - k * 20); c.stroke(); }
+      for (let k = 0; k < 3; k++) { c.lineWidth = 9; c.beginPath(); c.moveTo(1140, 1700 + k * 40); c.quadraticCurveTo(1020 - k * 15, 1660 + k * 40 + 5 * Math.sin(t * 0.5 + k) * br, 960 - k * 20, 1760 + k * 36); c.stroke(); }
       c.lineWidth = 8; c.beginPath(); c.moveTo(-80, 40); c.quadraticCurveTo(200, 70 + 6 * Math.sin(t * 0.7) * br, 420, 170 + 8 * Math.sin(t * 0.7) * br); c.stroke();
       for (let k = 1; k < 12; k++) { const f = k / 12, x = lerp(-80, 420, f), y = lerp(40, 170, f * f) + 8 * Math.sin(t * 0.7) * br * f; c.lineWidth = 4; c.beginPath(); c.moveTo(x, y); c.lineTo(x + 14, y + 70); c.moveTo(x, y); c.lineTo(x + 40, y - 30); c.stroke(); }
     }, 8);
