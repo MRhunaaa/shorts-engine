@@ -70,14 +70,14 @@ function tussock(c: C2, x: number, y: number, h: number, n: number, sway: number
 /** fallen dry palm frond lying on the ground: rachis + drooping leaflets (s = length px) */
 function deadFrond(c: C2, p: Pal, x: number, y: number, s: number, ang: number, seed: number, fill?: string) {
   c.save(); c.translate(x, y); c.rotate(ang); const col = fill ?? pc(p, "#8f7a58", "#0b1220");
-  c.strokeStyle = col; c.lineWidth = Math.max(1.2, s * 0.022); c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(s * 0.5, -s * 0.06, s, s * 0.02); c.stroke();
-  c.lineWidth = Math.max(0.7, s * 0.007);
+  c.strokeStyle = col; c.lineWidth = clamp(s * 0.016, 1.2, 7); c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(s * 0.5, -s * 0.06, s, s * 0.02); c.stroke();
+  c.lineWidth = clamp(s * 0.004, 0.7, 2.6);
   c.beginPath();
   for (let i = 1; i < 26; i++) { const q = i / 26, bx = q * s, by = -s * 0.06 * 4 * q * (1 - q) + s * 0.02 * q * q, L = s * 0.16 * (1 - Math.abs(q - 0.45)) * (0.7 + 0.5 * hash(seed + i));
     for (const sd of [-1, 1]) { const a = sd * (0.9 + 0.4 * hash(seed * 2 + i + sd)); c.moveTo(bx, by); c.quadraticCurveTo(bx + L * 0.3, by + sd * L * 0.2, bx + Math.cos(a) * L * 0.6 + L * 0.3, by + Math.sin(Math.abs(a)) * L * 0.55 * (sd > 0 ? 1 : 0.35)); } }
   c.stroke();
   // the thorny petiole base
-  c.lineWidth = Math.max(1, s * 0.03); c.beginPath(); c.moveTo(-s * 0.12, s * 0.01); c.lineTo(0, 0); c.stroke();
+  c.lineWidth = clamp(s * 0.02, 1, 9); c.beginPath(); c.moveTo(-s * 0.12, s * 0.01); c.lineTo(0, 0); c.stroke();
   if (lit(p)) { c.strokeStyle = p.ink; c.lineWidth = 0.8; for (let i = 0; i < 4; i++) { c.beginPath(); c.moveTo(-s * 0.1 + i * s * 0.025, 0); c.lineTo(-s * 0.1 + i * s * 0.025 + 3, -4); c.stroke(); } }
   c.restore();
 }
@@ -118,7 +118,7 @@ function palmTrunk(c: C2, p: Pal, x: number, y0: number, y1: number, w: number, 
       if (L) { c.strokeStyle = p.ink; c.lineWidth = 1.6; c.stroke(); c.lineWidth = 0.9; c.globalAlpha = 0.6;
         for (let k = 1; k < 4; k++) { c.beginPath(); c.moveTo(bx - bw + k * bw * 0.5, yy - 2); c.lineTo(bx - bw * 0.4 + k * bw * 0.3 + q * bw, yy - bh * 0.85); c.stroke(); } c.globalAlpha = 1;
         // dark pocket inside the boot
-        c.fillStyle = "rgba(14,8,5,0.8)"; c.beginPath(); c.ellipse(bx + q * bw * 0.5, yy - bh * 0.2, bw * 0.55, bh * 0.14, 0, 0, TAU); c.fill(); }
+        c.strokeStyle = "rgba(14,8,5,0.75)"; c.lineWidth = 3; c.beginPath(); c.moveTo(bx - bw * 0.8, yy - 3); c.quadraticCurveTo(bx, yy + bh * 0.12, bx + bw * 0.8, yy - 3); c.stroke(); }
       const h1 = hash(seed + r * 7.1 + j * 1.7);
       if (h1 > 0.74) fern(c, bx, yy - bh * 0.15, w * (0.35 + 0.3 * hash(h1 * 9)), -1.2 + (q + 0.5) * 1.4, 0, pc(p, "#5f6a40", "#0d1828"));
       else if (h1 > 0.55) { c.fillStyle = pc(p, "#7f8058", "#132036"); for (let m = 0; m < 5; m++) { c.beginPath(); c.arc(bx + (hash(h1 + m) - 0.5) * bw * 1.4, yy - bh * 0.15 - hash(h1 * 3 + m) * 6, 2 + 3 * hash(m + h1), 0, TAU); c.fill(); } }
@@ -165,7 +165,7 @@ function stopPhase(period: number, ts: number, minDur: number) {
 const nPh = stopPhase(1.7, HOOK_STOP - 0.35, 0.9), cPh = stopPhase(1.3, HOOK_CHILD - 0.2, 0.7);
 const NPH_END = nPh(HB + 2), CPH_END = cPh(HB + 2);
 /** Nathiah in the hook: walks into depth along the path (slightly smaller + higher as she goes) */
-function hookNenek(t: number) { const k = nPh(t) / NPH_END; return { x: lerp(392, 452, k), y: lerp(1092, 1060, k), h: NH * lerp(1, 0.93, k), ph: nPh(t) }; }
+function hookNenek(t: number) { const k = nPh(t) / NPH_END; return { x: lerp(392, 450, k), y: lerp(1046, 1018, k), h: NH * lerp(1, 0.94, k), ph: nPh(t) }; }
 function hookChild(t: number) { const k = cPh(t) / CPH_END, P = proj(lerp(0.15, 0.32, k), lerp(12.6, 13.0, k)); return { x: P.x, y: P.y, h: SIZE.budak * 1.62 * P.s, ph: cPh(t) }; }
 // palm grid: rows either side of the path, staggered
 const HOOK_PALMS: { X: number; Z: number; seed: number }[] = (() => {
@@ -210,17 +210,17 @@ function hookGround(k: C2, p: Pal) {
   const g = k.createLinearGradient(0, 800, 0, 2000); g.addColorStop(0, pc(p, "#9f957d", "#141d30")); g.addColorStop(0.3, pc(p, "#8c7e62", "#0d1424")); g.addColorStop(1, pc(p, "#6e5f48", "#080c18"));
   k.fillStyle = g; k.fillRect(-200, 800, 1480, 1250);
   // harvesting path: worn, paler, converging on the vanishing point
-  const pL = (Z: number) => proj(-1.1, Z), pR = (Z: number) => proj(1.2, Z);
-  k.fillStyle = pc(p, "#b5a988", "#18233a"); k.beginPath(); k.moveTo(pL(1.2).x, pL(1.2).y);
-  for (let Z = 1.4; Z < 80; Z *= 1.15) { const a = pL(Z); k.lineTo(a.x + 6 * Math.sin(Z), a.y); } for (let Z = 80; Z > 1.2; Z /= 1.15) { const a = pR(Z); k.lineTo(a.x + 6 * Math.sin(Z * 1.3), a.y); } k.closePath(); k.fill();
+  const pL = (Z: number) => proj(-1.0, Z), pR = (Z: number) => proj(0.9, Z);
+  k.fillStyle = pc(p, "#b5a988", "#18233a"); k.beginPath(); k.moveTo(pL(0.4).x, pL(0.4).y);
+  for (let Z = 0.46; Z < 80; Z *= 1.15) { const a = pL(Z); k.lineTo(a.x + 6 * Math.sin(Z), a.y); } for (let Z = 80; Z > 0.4; Z /= 1.15) { const a = pR(Z); k.lineTo(a.x + 6 * Math.sin(Z * 1.3), a.y); } k.closePath(); k.fill();
   // wheelbarrow ruts in the path (two lines) + puddle in the near rut
   k.strokeStyle = pc(p, "rgba(60,48,32,0.6)", "rgba(4,6,12,0.7)");
-  for (const X of [-0.35, 0.25]) { k.lineWidth = 1; k.beginPath(); for (let Z = 1.5; Z < 70; Z *= 1.08) { const a = proj(X, Z); k.lineWidth = Math.max(0.6, 0.06 * a.s); Z === 1.5 ? k.moveTo(a.x, a.y) : k.lineTo(a.x, a.y); } k.stroke(); }
-  { const a = proj(0.25, 3.4); k.fillStyle = pc(p, "#d8d2bc", "#25344f"); k.beginPath(); k.ellipse(a.x, a.y, 0.55 * a.s, 0.08 * a.s, 0, 0, TAU); k.fill(); if (L) { k.strokeStyle = p.ink; k.lineWidth = 1.4; k.stroke(); } }
+  for (const X of [-0.35, 0.25]) { k.lineWidth = 1; k.beginPath(); for (let Z = 0.5; Z < 70; Z *= 1.08) { const a = proj(X, Z); k.lineWidth = Math.max(0.6, Math.min(5, 0.05 * a.s)); Z === 0.5 ? k.moveTo(a.x, a.y) : k.lineTo(a.x, a.y); } k.stroke(); }
+  { const a = proj(0.25, 3.4); k.fillStyle = pc(p, "#d8d2bc", "#25344f"); k.beginPath(); k.ellipse(a.x - 0.1 * a.s, a.y, 0.26 * a.s, 0.035 * a.s, 0, 0, TAU); k.fill(); if (L) { k.strokeStyle = p.ink; k.lineWidth = 1.4; k.stroke(); } }
   // litter: leaflets, fruitlets, twigs scattered with perspective
-  for (let i = 0; i < 520; i++) {
-    const Z = 1.3 * Math.pow(40, hash(i * 1.37)), X = (hash(i * 2.91) - 0.5) * 2.2 * Z * 0.75, a = proj(X, Z); if (a.y > 2000 || a.x < -200 || a.x > 1280) continue;
-    const s = 0.12 * a.s * (0.5 + hash(i * 5.3)); k.save(); k.translate(a.x, a.y); k.rotate(hash(i * 7.7) * TAU); k.scale(1, 0.35);
+  for (let i = 0; i < 700; i++) {
+    const Z = 0.5 * Math.pow(100, hash(i * 1.37)), X = (hash(i * 2.91) - 0.5) * 2.2 * Z * 0.75, a = proj(X, Z); if (a.y > 2000 || a.x < -200 || a.x > 1280) continue;
+    const s = Math.min(46, 0.12 * a.s * (0.5 + hash(i * 5.3))); k.save(); k.translate(a.x, a.y); k.rotate(hash(i * 7.7) * TAU); k.scale(1, 0.35);
     k.fillStyle = pc(p, hash(i) > 0.5 ? "#8e7550" : "#6e5c40", "#0b1120"); k.beginPath(); k.moveTo(-s, 0); k.quadraticCurveTo(0, -s * 0.3, s, 0); k.quadraticCurveTo(0, s * 0.3, -s, 0); k.fill(); k.restore();
   }
   // frond stacks along the rows (pruned fronds piled between palms)
@@ -241,7 +241,7 @@ function hookGround(k: C2, p: Pal) {
   { const a = proj(-3.1, 14); k.fillStyle = pc(p, "#5a5448", "#060a14"); k.beginPath(); k.moveTo(a.x - 0.6 * a.s, a.y - 0.55 * a.s); k.lineTo(a.x + 0.4 * a.s, a.y - 0.6 * a.s); k.lineTo(a.x + 0.25 * a.s, a.y - 0.25 * a.s); k.lineTo(a.x - 0.45 * a.s, a.y - 0.25 * a.s); k.closePath(); k.fill();
     k.beginPath(); k.arc(a.x + 0.42 * a.s, a.y - 0.15 * a.s, 0.15 * a.s, 0, TAU); k.fill(); k.strokeStyle = k.fillStyle as string; k.lineWidth = 0.05 * a.s; k.beginPath(); k.moveTo(a.x - 0.5 * a.s, a.y - 0.3 * a.s); k.lineTo(a.x - 1.0 * a.s, a.y - 0.4 * a.s); k.stroke(); }
   // fruit bunches waiting at the path edge
-  { const a = proj(-1.5, 5.2); tandan(k, p, a.x, a.y, 0.45 * a.s, 3); tandan(k, p, a.x + 0.5 * a.s, a.y + 3, 0.38 * a.s, 4); const b = proj(1.7, 9); tandan(k, p, b.x, b.y, 0.45 * b.s, 7); }
+  { const a = proj(-1.5, 5.2); tandan(k, p, a.x, a.y, 0.32 * a.s, 3); tandan(k, p, a.x + 0.4 * a.s, a.y + 3, 0.27 * a.s, 4); const b = proj(1.7, 9); tandan(k, p, b.x, b.y, 0.32 * b.s, 7); }
   // mid-row trunks' bases (Z 12-16): ferns, moss
   for (const q of HOOK_PALMS) if (LIVE_PALM(q)) { const P = proj(q.X, q.Z); for (let i = 0; i < 4; i++) fern(k, P.x + (i - 1.5) * 0.25 * P.s, P.y, 0.7 * P.s * (0.7 + 0.4 * hash(i + q.seed)), -0.6 + i * 0.35 + (q.X < 0 ? 0.2 : -0.6), 0, pc(p, "#5a6440", "#0a1222")); }
   // big near trunk at the left edge (Z 2.2) and a near trunk at the right edge (Z 2.4)
@@ -307,7 +307,7 @@ function hookShot(): Shot {
       // Nathiah: back 3/4 (profile compressed), slow shuffle that stops at "seorang diri"; her moon shadow falls toward camera
       { const N = hookNenek(t);
         c.fillStyle = shade(p, 0.5); c.beginPath(); c.ellipse(N.x - 6, N.y + 6, 0.11 * N.h, 0.018 * N.h, 0, 0, TAU); c.fill();
-        c.save(); c.translate(N.x, N.y); c.transform(0.78, 0, 0.22, -0.28, 0, 0); c.globalAlpha = 0.45; nenek(c, p, 0, 0, N.h, shade(p, 1), { dir: 1, walk: N.ph + Math.PI / 2, stride: 0.45 }, { t, seed: 3 }); c.restore();
+        c.save(); c.translate(N.x, N.y); c.transform(0.78, 0, 0.3, -0.2, 0, 0); c.globalAlpha = 0.3; nenek(c, p, 0, 0, N.h, shade(p, 1), { dir: 1, walk: N.ph + Math.PI / 2, stride: 0.45 }, { t, seed: 3 }); c.restore();
         c.save(); c.translate(N.x, 0); c.scale(0.8, 1); c.translate(-N.x, 0);
         const stopped = sm((t - HOOK_STOP) / 0.8);
         nenek(c, p, N.x, N.y, N.h, p.fig, { dir: 1, walk: N.ph + Math.PI / 2, stride: 0.45, head: 0.02 - 0.06 * stopped, idle: { t, seed: 3, amount: 0.25 + 0.55 * stopped } }, { t, seed: 3 });
@@ -338,7 +338,7 @@ function hookShot(): Shot {
     amb: () => 0.07,
     cam: (u, t) => {
       const k = move(t, HOOK_CHILD, HOOK_CHILD + 1.7, 0, 1);
-      return { z: move(t, HA, HOOK_CHILD, 1.06, 1.09) + 0.12 * k, cx: lerp(560, 600, k), cy: move(t, HA, HOOK_CHILD, 940, 925) - 70 * k, rot: 0 };
+      return { z: move(t, HA, HOOK_CHILD, 1.06, 1.08) + 0.09 * k, cx: lerp(560, 610, k), cy: move(t, HA, HOOK_CHILD, 930, 922) - 4 * k, rot: 0 };
     },
   };
 }
@@ -564,6 +564,18 @@ function vHouses(k: C2, p: Pal) {
   for (const px of POLES) { k.fillStyle = pc(p, "#6a6458", "#0a1020"); k.fillRect(px - 0.12 * s, y - 9 * s, 0.24 * s, 9 * s); k.fillRect(px - 0.8 * s, y - 5.6 * s, 1.6 * s, 0.14 * s); k.fillStyle = shade(p, 0.4); k.fillRect(px + 0.12 * s, y - 9 * s, 0.06 * s, 9 * s);
     // street lamp on the pole
     k.strokeStyle = pc(p, "#6a6458", "#0a1020"); k.lineWidth = 0.1 * s; k.beginPath(); k.moveTo(px, y - 6.6 * s); k.quadraticCurveTo(px - 0.8 * s, y - 7.4 * s, px - 1.6 * s, y - 7.0 * s); k.stroke(); k.fillStyle = pc(p, "#d8d2c0", "#1a2238"); k.beginPath(); k.ellipse(px - 1.6 * s, y - 6.92 * s, 0.35 * s, 0.1 * s, 0, 0, TAU); k.fill(); }
+  // big shade tree (pokok rambutan) over the houses: dark canopy keeps the top-left calm behind the header + labels
+  { const tx = 600, cx = 330, cy = 250, L = lit(p);
+    k.strokeStyle = pc(p, "#4a3c2c", "#060a14"); k.lineCap = "round";
+    for (const [x1, y1, w] of [[tx, y - 1, 30], [tx - 20, 420, 22], [tx - 70, 330, 16], [tx + 40, 300, 12]] as [number, number, number][]) { k.lineWidth = w; k.beginPath(); k.moveTo(tx, y); k.quadraticCurveTo(tx - 10, (y + y1) / 2, x1, y1); k.stroke(); }
+    k.lineWidth = 14; k.beginPath(); k.moveTo(tx - 20, 430); k.quadraticCurveTo(400, 380, 180, 330); k.stroke(); k.lineWidth = 10; k.beginPath(); k.moveTo(tx - 10, 380); k.quadraticCurveTo(760, 330, 880, 300); k.stroke();
+    for (let i = 0; i < 70; i++) { const a = hash(i * 2.3) * TAU, r = Math.sqrt(hash(i * 5.1)), x = cx + Math.cos(a) * r * 560, yy = cy + Math.sin(a) * r * 190 + 20 * hash(i), R = 50 + 50 * hash(i * 7);
+      k.fillStyle = pc(p, hash(i) > 0.5 ? "#4e5634" : "#5a6440", "#060c18"); k.beginPath(); k.arc(x, yy, R, 0, TAU); k.fill();
+      if (L) { k.strokeStyle = "rgba(20,24,10,0.55)"; k.lineWidth = 1; for (let j = 0; j < 9; j++) { const lx = x + (hash(i * 13 + j) - 0.5) * R * 1.4, ly = yy + (hash(i * 17 + j) - 0.3) * R; k.beginPath(); k.moveTo(lx, ly); k.lineTo(lx + 7, ly + 4); k.stroke(); } } }
+    // a few red rambutan clusters (muted) + sun flecks on the top of the crown
+    for (let i = 0; i < 12; i++) { const x = cx - 380 + hash(i * 3.7) * 760, yy = cy + 60 + hash(i * 4.9) * 110; k.fillStyle = pc(p, "#8a4a36", "#0a1020"); for (let j = 0; j < 4; j++) { k.beginPath(); k.arc(x + (j % 2) * 8, yy + Math.floor(j / 2) * 8, 4.5, 0, TAU); k.fill(); } }
+    if (L) for (let i = 0; i < 40; i++) { const x = cx - 500 + hash(i * 9.1) * 1000, yy = cy - 160 + hash(i * 6.3) * 90; k.fillStyle = "rgba(236,232,200,0.55)"; k.beginPath(); k.ellipse(x, yy, 9, 4, 0, 0, TAU); k.fill(); }
+  }
   // fruit-collection platform by the estate edge, with bunches stacked
   { const x = ESTATE0 + 40; k.fillStyle = pc(p, "#8a7458", "#0b1222"); k.fillRect(x, y - 0.6 * s, 3.2 * s, 0.12 * s); for (let i = 0; i < 4; i++) k.fillRect(x + i * 1.0 * s, y - 0.6 * s, 0.1 * s, 0.6 * s); for (let i = 0; i < 6; i++) tandan(k, p, x + 0.4 * s + i * 0.48 * s, y - 0.6 * s, 0.55 * s, 600 + i); }
 }
@@ -578,6 +590,7 @@ function vYard(k: C2, p: Pal) {
     k.fillStyle = pc(p, "#e8d2d8", "#2a3050"); for (let j = 0; j < 9; j++) { k.beginPath(); k.arc(x + (hash(i * 9 + j) - 0.5) * 70, y - 26 + (hash(i * 3 + j) - 0.5) * 36, 3.5, 0, TAU); k.fill(); }
     if (L) { k.strokeStyle = p.ink; k.lineWidth = 1; k.beginPath(); k.ellipse(x, y - 22, 42, 26, 0, Math.PI, TAU); k.stroke(); } }
   { const x = 980, y = y0 + 60; for (let i = 0; i < 6; i++) { k.fillStyle = pc(p, "#8a6a48", "#0b1222"); k.fillRect(x + (i % 3) * 8, y - 12 - Math.floor(i / 3) * 12, 80, 11); if (L) { k.strokeStyle = p.ink; k.lineWidth = 1; k.strokeRect(x + (i % 3) * 8, y - 12 - Math.floor(i / 3) * 12, 80, 11); k.beginPath(); k.arc(x + 80 + (i % 3) * 8, y - 6.5 - Math.floor(i / 3) * 12, 5, 0, TAU); k.stroke(); } } }
+  for (let i = 0; i < 90; i++) { const x = -150 + hash(i * 3.9) * 900, y = y0 + 4 + hash(i * 6.1) * 60; k.fillStyle = shade(p, 0.13); k.beginPath(); k.ellipse(x, y, 40 + 50 * hash(i), 8 + 6 * hash(i * 2), 0, 0, TAU); k.fill(); }
   kapcai(k, p, 1230, y0 + 70, 0.35 * PXM);
   // clothesline posts (the cloths sway live)
   k.strokeStyle = pc(p, "#6a5a44", "#0a1020"); k.lineWidth = 6; for (const px of CLOTHES) { k.beginPath(); k.moveTo(px, y0 + 70); k.lineTo(px, y0 + 70 - 1.9 * PXM * F.yard); k.stroke(); }
@@ -622,6 +635,9 @@ function vNear(k: C2, p: Pal) {
   for (let i = 0; i < 420; i++) { const y = ROAD1 + 10 + Math.pow(hash(i * 1.9), 0.9) * 780, x = -190 + hash(i * 3.7) * 4180, sc = 0.6 + (y - ROAD1) / 500; tussock(k, x, y, 26 * sc, 6, (hash(i) - 0.5) * 0.3, 2000 + i, pc(p, i % 3 ? "#7e7a4c" : "#6a6a40", "#0a1222"), 2.2 * sc); }
   // wildflowers (kemunting / tahi ayam) as dotted heads
   for (let i = 0; i < 60; i++) { const x = -150 + hash(i * 6.1) * 4100, y = ROAD1 + 40 + hash(i * 8.3) * 600; k.strokeStyle = pc(p, "#6a6a40", "#0a1222"); k.lineWidth = 1.5; k.beginPath(); k.moveTo(x, y); k.lineTo(x + 3, y - 30); k.stroke(); k.fillStyle = pc(p, i % 2 ? "#f0e4cc" : "#e6c890", "#2a3456"); k.beginPath(); k.arc(x + 3, y - 32, 5, 0, TAU); k.fill(); if (L) { k.strokeStyle = p.ink; k.lineWidth = 0.8; k.stroke(); } }
+  for (let i = 0; i < 520; i++) { const x = -200 + hash(i * 4.7) * 4200, y = ROAD1 + 50 + Math.pow(hash(i * 8.9), 0.7) * 820, r = 40 + 80 * hash(i * 1.3);
+    k.fillStyle = shade(p, 0.11); k.beginPath(); k.ellipse(x, y, r * 1.6, r * 0.45, 0, 0, TAU); k.fill(); }
+  for (let i = 0; i < 160; i++) { const x = -190 + hash(i * 7.3) * 4180, y = ROAD1 + 20 + hash(i * 5.9) * 760; k.save(); k.translate(x, y); k.rotate(hash(i) * TAU); k.scale(1, 0.4); k.fillStyle = pc(p, hash(i * 2) > 0.5 ? "#8e7550" : "#a08a5a", "#0b1120"); k.beginPath(); k.ellipse(0, 0, 10 + 8 * hash(i * 3), 4, 0, 0, TAU); k.fill(); k.restore(); }
   // a fallen coconut husk, a dry coconut frond, a pale stone
   { const x = 1250, y = ROAD1 + 120; k.fillStyle = pc(p, "#8a6a40", "#0b1222"); k.beginPath(); k.ellipse(x, y, 34, 26, 0.3, 0, TAU); k.fill(); if (L) { k.strokeStyle = p.ink; k.lineWidth = 1.5; k.stroke(); for (let i = 0; i < 5; i++) { k.beginPath(); k.moveTo(x - 25 + i * 10, y - 20); k.lineTo(x - 22 + i * 10, y + 20); k.stroke(); } } }
   deadFrond(k, p, 2300, ROAD1 + 90, 520, 0.05, 77, pc(p, "#9a8458", "#0b1220"));
@@ -696,7 +712,7 @@ function kampung(c: C2, p: Pal, t: number, L: (d: number) => void, camX: number,
     const x = herX(t), ph = vPh(t), pose = { dir: 1 as const, walk: ph, stride: STRIDE, idle: { t, seed: 3, amount: 0.3 } };
     // hard noon shadow: short, pooled under her, thrown slightly right (sun high, a little left)
     c.fillStyle = shade(p, 0.45); c.beginPath(); c.ellipse(x + 10, FEET + 3, 0.1 * NH, 0.016 * NH, 0, 0, TAU); c.fill();
-    c.save(); c.translate(x, FEET); c.transform(1, 0, 0.9, -0.16, 0, 0); nenek(c, p, 0, 0, NH, shade(p, 0.5), pose, { t, seed: 3 }); c.restore();
+    c.save(); c.translate(x, FEET); c.transform(1, 0, -0.14, 0.09, 0, 0); nenek(c, p, 0, 0, NH, shade(p, 0.5), pose, { t, seed: 3 }); c.restore();
     nenek(c, p, x, FEET, NH, p.fig, pose, { t, seed: 3 });
   }
   lay(1.3, F.near); cached(c, p, "h4_v_near", -200, ROAD1 - 6, 4200, 2000 - ROAD1 + 10, 0.5, (k) => vNear(k, p));
