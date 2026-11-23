@@ -381,7 +381,7 @@ function drawMemory(c: C2, p: Pal, t: number, L: (d: number) => void) {
   for (let i = 0; i < 4; i++) { const d = wrap(i * 8 + 3, 32), v = i % 2 ? 1.6 : -1.7; if (d < 1.2) continue; const [x, y, k] = prM(d, v); fallenFrond(c, p, x - 0.9 * k, y, 1.8 * k, -0.08, 40 + i); }
   // her selipar prints on the path behind her (none from the child)
   c.fillStyle = pick(p, "rgba(60,44,26,0.6)", "rgba(4,6,12,0.6)");
-  STEPS.forEach((ts, k) => { if (ts > t) return; const d = D_N + scrollM(ts) + 0.25 - S.s; if (d < 0.9) return; const [x, y, kk] = prM(d, k % 2 ? 0.1 : -0.1); c.beginPath(); c.ellipse(x, y, 0.12 * kk, 0.035 * kk, 0, 0, TAU); c.fill(); });
+  STEPS.forEach((ts, k) => { if (ts > t) return; const d = D_N + scrollM(ts) + 0.25 - S.s; if (d < D_N - 1.0) return; const [x, y, kk] = prM(d, k % 2 ? 0.1 : -0.1); c.globalAlpha = 0.55; c.beginPath(); c.ellipse(x, y, 0.08 * kk, 0.025 * kk, 0, 0, TAU); c.fill(); c.globalAlpha = 1; });
   // depth-sorted: palms, the child, Nathiah; mist between the depths (it thins at "tanpa henti" and shows the same trunk repeating)
   type It = { d: number; f: () => void };
   const its: It[] = [];

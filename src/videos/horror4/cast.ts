@@ -383,7 +383,7 @@ function childHead(c: C2, lk: number, seed: number) {
   if (lk > 0.02) for (const ex of [-0.55, 0.45]) { c.beginPath(); c.ellipse(ex, 0.02, 0.07 * lk, 0.12, 0, 0, TAU); c.fill(); }
   // short hair: a soft cap over the crown with a few small rounded bumps (no spikes)
   c.beginPath(); c.moveTo(0.36, -0.42); c.quadraticCurveTo(0.0, -0.78, -0.48, -0.5); c.quadraticCurveTo(-0.66, -0.2, -0.56, 0.06); c.lineTo(-0.5, 0.0); c.quadraticCurveTo(-0.2, -0.5, 0.36, -0.42); c.fill();
-  for (let i = 0; i < 5; i++) { const a = -2.5 + i * 0.32 + (hash(seed + i) - 0.5) * 0.15; c.beginPath(); c.arc(-0.06 + Math.cos(a) * 0.62, -0.1 + Math.sin(a) * 0.62, 0.045 + 0.02 * hash(seed * 2 + i), 0, TAU); c.fill(); }
+  c.beginPath(); c.moveTo(-0.5, -0.36); c.quadraticCurveTo(-0.7 - 0.03 * hash(seed), -0.3, -0.66, -0.16); c.quadraticCurveTo(-0.6, -0.24, -0.56, -0.2); c.quadraticCurveTo(-0.7, -0.08, -0.62, 0.02); c.lineTo(-0.52, -0.06); c.closePath(); c.fill(); // two strands at the back, merged
 }
 /** THE CHILD ("budak kecil") as Nathiah described it: a small barefoot child (~6-7 years), seen ONLY as a silhouette, never a face.
  *  Child proportions (head ≈ 0.17 of the child's height — anatomically a child, NOT an oversized head), loose shirt, shorts.
