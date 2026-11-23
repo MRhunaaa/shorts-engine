@@ -5,9 +5,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 FR=out/frames_horror4; MIX=audio-pipeline/horror4/audio/mix.wav; OUT=out/IkutBudak
-n=$(ls $FR/*.jpeg | wc -l); echo "frames: $n"
-first=$(ls $FR/*.jpeg | sort | head -1); base=$(basename "$first"); digits=$(echo "$base" | grep -oE '[0-9]+\.jpeg$' | grep -oE '[0-9]+' | awk '{print length}')
-prefix=${base%%[0-9]*.jpeg}; pat="$FR/${prefix}%0${digits}d.jpeg"; start=$(echo "$base" | grep -oE '[0-9]+\.jpeg$' | grep -oE '[0-9]+' | sed 's/^0*//'); start=${start:-0}
+n=$(find $FR -name "element-*.jpeg" | wc -l); echo "frames: $n"
+pat="$FR/element-%04d.jpeg"; start=0
 I=$(ffmpeg -hide_banner -i $MIX -af loudnorm=I=-14:TP=-1:print_format=json -f null - 2>&1 | grep '"input_i"' | grep -oE '\-?[0-9.]+')
 gain=$(python3 -c "print(round(-14 - ($I), 2))"); echo "mix $I LUFS -> gain $gain dB"
 ffmpeg -hide_banner -loglevel error -y -framerate 30 -start_number $start -i "$pat" -i $MIX -map 0:v:0 -map 1:a:0 \
