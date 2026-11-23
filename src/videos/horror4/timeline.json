@@ -1,0 +1,42 @@
+{
+  "_doc": "SINGLE SOURCE OF TRUTH for Horror4 'Ikut Budak' (Tinta Suluh 01; true story: Nathiah Selamat, 77, Kampung Seri Bunian, Pontian, Johor, 26-28 May 2026). Read by audio-pipeline/horror4/audio/make_audio.py AND by the shots/engine via types.ts. Voice = audio-pipeline/horror4/voice/voice.wav placed at 0.0 (already contains the 0.4 s lead and the silences). Cue times = word starts from words_global.json.",
+  "total": 70.5,
+  "voice": [["narr", 0.0, 67.47, 0.0, ""]],
+  "shots": [
+    ["hook", 0.0, 5.45],
+    ["title", 5.45, 8.6],
+    ["village", 8.6, 16.9],
+    ["empty", 16.9, 18.45],
+    ["search", 18.45, 25.85],
+    ["nights", 25.85, 29.4],
+    ["sound", 29.4, 35.9],
+    ["found", 35.9, 41.6],
+    ["water", 41.6, 45.2],
+    ["memory", 45.2, 50.95],
+    ["route", 50.95, 54.65],
+    ["doubt", 54.65, 61.9],
+    ["dusk", 61.9, 67.45],
+    ["end", 67.45, 70.5]
+  ],
+  "dissolves": [8.6, 18.45, 25.85, 29.4, 35.9, 45.2, 50.95, 54.65, 61.9],
+  "cues": {
+    "hookChild": 3.0, "seorangDiri": 4.52,
+    "titleIn": 5.6, "pontian": 5.62, "mei": 7.3,
+    "wargaEmas1": 8.76, "nameTag": 10.26, "umur": 11.38, "perjalanan": 12.79, "rumah": 13.87, "kampungSign": 15.06,
+    "sampai": 17.07,
+    "petang": 18.55, "bomba": 19.83, "panggilan": 20.41, "kebun": 21.28, "sektor": 22.75, "orangKampung": 23.84, "mencari": 25.0,
+    "malam1": 25.96, "malam2": 27.15, "jejak": 28.35,
+    "pagi": 29.53, "pekerja": 30.86, "paritWakaf": 32.4, "terdengar": 33.07, "bunyi": 34.57, "aneh": 35.3,
+    "jumpa": 36.0, "lemah": 37.37, "bingung": 38.17, "km": 39.0,
+    "air": 41.82, "beritahu": 43.27,
+    "berjalan": 45.3, "budak": 46.4, "tanpaHenti": 47.34, "letih": 48.51, "tertidur": 50.12,
+    "laluan": 51.09, "tigaKebun": 52.77,
+    "wargaEmas2": 54.81, "arah": 56.39, "tapi": 57.15, "kataNathiah": 57.94, "tiadaOrang": 59.41, "nampakBudak": 60.33,
+    "kalau": 62.4, "budakKecil": 63.11, "senja": 64.84, "jangan": 66.18, "ikut": 66.53,
+    "smash": 67.45, "stampEnd": 67.9
+  },
+  "walks": [[8.6, 16.9, 1.25], [45.2, 50.0, 1.4]],
+  "breath": { "from": 35.9, "to": 45.2, "period": 3.4 },
+  "heart": { "from": 62.4, "to": 67.3, "period": 0.95 },
+  "crickets": [[0.0, 5.45], [25.85, 34.57], [45.2, 50.95], [61.9, 66.18]]
+}

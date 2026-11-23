@@ -8,8 +8,10 @@ import { bundle } from "@remotion/bundler";
 import { renderStill, selectComposition } from "@remotion/renderer";
 import path from "node:path";
 const [prefix, frames, scale = "0.5"] = process.argv.slice(2);
-const browserExecutable = "C:/Program Files/Google/Chrome/Application/chrome.exe";
-const chromiumOptions = { gl: "angle" };
+// cross-platform: BROWSER env > Windows Chrome > Remotion's own headless shell
+const winChrome = "C:/Program Files/Google/Chrome/Application/chrome.exe";
+const browserExecutable = process.env.BROWSER || (fs.existsSync(winChrome) ? winChrome : null);
+const chromiumOptions = { gl: process.env.GL || (process.platform === "win32" ? "angle" : "swangle") };
 const serveUrl = await bundle({ entryPoint: path.resolve(process.env.BRIDGE_ENTRY || "src/index.tsx"), publicDir: path.resolve("public") });
 const composition = await selectComposition({ serveUrl, id: process.env.COMP || "BridgeShort", browserExecutable, chromiumOptions });
 const onBrowserLog = (l) => { if (l.type === "error" || l.type === "warning") console.log(`[${l.type}]`, l.text.slice(0, 300)); };

@@ -1,0 +1,177 @@
+"""Horror 04 'Ikut Budak' (Tinta Suluh 01): voice + synthesized ambience/SFX, all placed from src/videos/horror4/timeline.json.
+Calm horror: bed -12 dB vs voice, SFX <= -6 dB (peak <= 0.7x voice), one sting only (final smash).
+Key beats: crickets follow TL.crickets (they stop dead on "satu bunyi" and on "jangan"); footsteps follow TL.walks; breath follows TL.breath.
+Usage: python3 -I make_audio.py audio-pipeline/horror4 src/videos/horror4/timeline.json"""
+import sys, subprocess, wave, json
+import numpy as np
+
+SR = 48000
+P, TLF = sys.argv[1], sys.argv[2]
+TL = json.load(open(TLF, encoding="utf-8")); C = TL["cues"]
+TOTAL = TL["total"]; N = int(TOTAL * SR); t = np.arange(N) / SR
+rng = np.random.default_rng(7)
+SH = {s[0]: (s[1], s[2]) for s in TL["shots"]}
+
+
+def add(buf, x, t0, g=1.0):
+    i = int(round(t0 * SR))
+    if i >= len(buf) or i + len(x) <= 0: return
+    if i < 0: x = x[-i:]; i = 0
+    x = x[: len(buf) - i]; buf[i: i + len(x)] += g * x
+def filt(x, lp=None, hp=None, bp=None):
+    n = len(x); X = np.fft.rfft(x); fr = np.fft.rfftfreq(n, 1 / SR)
+    if lp: X *= 1 / (1 + (fr / lp) ** 4)
+    if hp: X *= 1 / (1 + (hp / np.maximum(fr, 1)) ** 4)
+    if bp: X *= np.exp(-((np.log(np.maximum(fr, 1)) - np.log(bp[0])) ** 2) / (2 * bp[1] ** 2))
+    return np.fft.irfft(X, n)
+def noise(dur, **k): return filt(rng.standard_normal(max(1, int(dur * SR))), **k)
+def fade(x, a=0.01, r=0.05):
+    n = len(x); e = np.ones(n); na, nr = max(1, min(n, int(a * SR))), max(1, min(n, int(r * SR)))
+    e[:na] = np.linspace(0, 1, na); e[-nr:] *= np.linspace(1, 0, nr); return x * e
+def reverb(x, rt=1.2, wet=0.4):
+    n = int(rt * SR); tt = np.arange(n) / SR
+    ir = rng.standard_normal(n) * np.exp(-6.9 * tt / rt); ir = filt(ir, lp=3000); ir /= np.sqrt(np.sum(ir ** 2))
+    L = len(x) + n; F = 1 << int(np.ceil(np.log2(L)))
+    y = np.fft.irfft(np.fft.rfft(x, F) * np.fft.rfft(ir, F), F)[:L]; dry = np.zeros(L); dry[: len(x)] = x
+    return (1 - wet) * dry + wet * y * 0.6
+def gate(ranges, ramp=0.6):
+    g = np.zeros(N)
+    for a, b in ranges: g[int(max(0, a) * SR): int(min(TOTAL, b) * SR)] = 1.0
+    K = max(2, int(ramp * SR)); cs = np.concatenate([[0.0], np.cumsum(g)])
+    return (cs[np.clip(np.arange(N) + K // 2, 0, N)] - cs[np.clip(np.arange(N) - K // 2, 0, N)]) / K
+def pad(*xs):
+    n = max(len(x) for x in xs); out = np.zeros(n)
+    for x in xs: out[: len(x)] += x
+    return out
+
+# ---------------- voice (already on the video timeline: lead + silences baked in)
+with wave.open(f"{P}/voice/voice.wav", "rb") as w:
+    vsr = w.getframerate(); v = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float64) / 32768
+if vsr != SR: v = np.interp(np.arange(int(len(v) * SR / vsr)) * vsr / SR, np.arange(len(v)), v)
+voice = np.zeros(N); add(voice, fade(v, 0.005, 0.1), TL["voice"][0][3])
+
+# ---------------- bed
+smash = C["smash"]
+drone = (np.sin(2 * np.pi * 41.2 * t) + 0.5 * np.sin(2 * np.pi * 61.7 * t + 0.4 * np.sin(2 * np.pi * 0.05 * t)))
+drone *= 0.35 + 0.65 * np.clip((t - 4) / (smash - 4), 0, 1) ** 1.5
+drone *= 1 - 0.6 * gate([SH["village"]], 1.0)                                   # bright noon: the drone almost leaves
+drone += 0.25 * (np.sin(2 * np.pi * 110 * t) + np.sin(2 * np.pi * 155.6 * t)) * gate([SH["memory"], (SH["dusk"][0], smash)], 1.5)
+fronds = noise(TOTAL, bp=(1800, 0.7)) * (0.5 + 0.5 * np.sin(2 * np.pi * t / 6.1) ** 2) * 0.35            # wind through palm fronds
+fronds *= gate([SH["village"], SH["empty"], SH["search"], SH["sound"], SH["doubt"], SH["dusk"]], 0.6)
+room = noise(TOTAL, lp=200) * 0.25
+# crickets: dense, stop dead with TL.crickets
+cr = np.zeros(N)
+for k in range(int(TOTAL * 4)):
+    t0 = rng.uniform(0, TOTAL); dur = 0.05; tt = np.arange(int(dur * SR)) / SR
+    add(cr, np.sin(2 * np.pi * rng.uniform(4000, 4700) * tt) * (np.sin(2 * np.pi * 30 * tt) > 0) * np.sin(np.pi * tt / dur), t0, rng.uniform(0.1, 0.28))
+crick = cr * 0.3 * gate([tuple(r) for r in TL["crickets"]], 0.12)
+frogs = np.zeros(N)
+for k in range(40):
+    t0 = rng.uniform(*SH["nights"]) if k < 26 else rng.uniform(*SH["search"]); f = rng.uniform(180, 320); tt = np.arange(int(0.16 * SR)) / SR
+    add(frogs, np.sin(2 * np.pi * f * tt) * (np.sin(2 * np.pi * 45 * tt) > -0.2) * np.sin(np.pi * tt / 0.16), t0, rng.uniform(0.15, 0.35))
+diesel = (np.sin(2 * np.pi * 31 * t) * 0.5 + noise(TOTAL, lp=140) * 0.6) * (0.8 + 0.2 * np.sin(2 * np.pi * 7.5 * t)) * gate([SH["search"]], 0.8) * 0.5   # bomba lorry idling
+crowd = np.zeros(N)
+def murmur2(dur):
+    out = np.zeros(int(dur * SR))
+    for k in range(int(dur * 4)):
+        s = fade(noise(0.18, bp=(rng.uniform(450, 900), 0.25)), 0.04, 0.08) + 0.5 * fade(noise(0.18, bp=(rng.uniform(1500, 2400), 0.2)), 0.04, 0.08)
+        add(out, s, k * 0.24 + rng.uniform(0, 0.06), rng.uniform(0.4, 1.0))
+    return filt(reverb(out, 1.2, 0.5), lp=1800)
+add(crowd, murmur2(SH["search"][1] - C["orangKampung"] + 0.5), C["orangKampung"] - 0.3, 0.35)
+bed = drone + fronds + room + crick + frogs * 0.6 + diesel + crowd
+bed[int(smash * SR):] = 0
+hum = 0.5 * np.sin(2 * np.pi * 36.7 * np.arange(int((TOTAL - smash - 0.6) * SR)) / SR); hum *= np.linspace(1, 0, len(hum)); add(bed, hum, smash + 0.6)
+bed *= np.clip(t / 0.8, 0, 1)
+
+# ---------------- SFX
+sfx = np.zeros(N)
+def thud(f=50, dur=0.8, d=0.22): tt = np.arange(int(dur * SR)) / SR; return np.sin(2 * np.pi * f * tt * (1 - 0.25 * tt)) * np.exp(-tt / d)
+def click(): return fade(noise(0.035, hp=1500), 0.001, 0.025)
+def gravel(): return pad(fade(noise(0.12, bp=(900, 0.7)), 0.004, 0.09), 0.5 * fade(noise(0.08, bp=(3000, 0.5)), 0.002, 0.06))
+def grass(): return fade(noise(0.18, bp=(2600, 0.6)), 0.02, 0.12) * 0.7
+def pole(): tt = np.arange(int(0.12 * SR)) / SR; return pad(np.sin(2 * np.pi * 1900 * tt) * np.exp(-tt / 0.02) * 0.5, fade(noise(0.05, bp=(1200, 0.5)), 0.001, 0.04))
+def air(dur=1.0): return fade(noise(dur, lp=600), dur * 0.45, dur * 0.5)
+def heart(): return thud(48, 0.35, 0.09)
+def breath_in(dur=1.1): return fade(noise(dur, bp=(1100, 0.5)), dur * 0.4, dur * 0.4) * 0.5
+def breath_out(dur=1.3): return fade(noise(dur, bp=(700, 0.5)), dur * 0.2, dur * 0.6) * 0.45
+def bird(): tt = np.arange(int(0.18 * SR)) / SR; return np.sin(2 * np.pi * np.cumsum(3200 + 1500 * np.sin(2 * np.pi * 9 * tt)) / SR) * np.sin(np.pi * tt / 0.18)
+def rooster():
+    tt = np.arange(int(1.3 * SR)) / SR; f = np.where(tt < 0.25, 500 + 900 * tt / 0.25, 1400 - 500 * np.clip((tt - 0.25) / 1.0, 0, 1))
+    return np.sin(2 * np.pi * np.cumsum(f) / SR) * (0.6 + 0.4 * np.sin(2 * np.pi * 30 * tt)) * np.sin(np.pi * tt / 1.3)
+def drip(): tt = np.arange(int(0.15 * SR)) / SR; return np.sin(2 * np.pi * np.cumsum(1400 + 1800 * tt / 0.15) / SR) * np.exp(-tt / 0.03)
+def murmur(dur=1.6):  # far-off indistinct voices (formant-filtered noise syllables)
+    out = np.zeros(int(dur * SR))
+    for k in range(int(dur * 4)):
+        s = fade(noise(0.18, bp=(rng.uniform(450, 900), 0.25)), 0.04, 0.08) + 0.5 * fade(noise(0.18, bp=(rng.uniform(1500, 2400), 0.2)), 0.04, 0.08)
+        add(out, s, k * 0.24 + rng.uniform(0, 0.06), rng.uniform(0.4, 1.0))
+    return filt(reverb(out, 1.5, 0.6), lp=1800)
+def tick(): tt = np.arange(int(0.03 * SR)) / SR; return np.sin(2 * np.pi * 3300 * tt) * np.exp(-tt / 0.006)
+def rope(): return fade(noise(1.2, bp=(1800, 0.7)), 0.05, 0.4) * (0.6 + 0.4 * np.sin(2 * np.pi * 14 * np.arange(int(1.2 * SR)) / SR))
+def steam(dur=2.0): return fade(noise(dur, bp=(5000, 0.5)), 0.5, 0.8) * 0.25
+def sting():
+    tt = np.arange(int(2.2 * SR)) / SR
+    return pad(sum(np.sin(2 * np.pi * f * tt) for f in (196, 207.7, 293.7, 311.1, 622.3)) * np.exp(-tt / 0.7) / 3, noise(2.2, lp=2500)[: len(tt)] * np.exp(-tt / 0.15))
+
+def sandal(): return pad(fade(noise(0.07, bp=(1400, 0.6)), 0.002, 0.05), 0.6 * fade(noise(0.1, bp=(600, 0.6)), 0.003, 0.08))
+def leaves(): return pad(fade(noise(0.16, bp=(3000, 0.7)), 0.01, 0.12) * 0.8, 0.4 * fade(noise(0.1, bp=(900, 0.5)), 0.004, 0.08))
+def radio(): return pad(fade(noise(0.25, bp=(2500, 0.3)), 0.002, 0.05) * 0.7, fade(noise(0.6, bp=(1200, 0.25)), 0.02, 0.2) * 0.35)
+def chicken(): tt = np.arange(int(0.22 * SR)) / SR; return np.sin(2 * np.pi * np.cumsum(900 + 500 * np.sin(2 * np.pi * 14 * tt)) / SR) * np.sin(np.pi * tt / 0.22)
+def moto(dur=3.0): tt = np.arange(int(dur * SR)) / SR; f = 90 + 30 * np.sin(np.pi * tt / dur); return filt(np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR)) * np.sin(np.pi * tt / dur) ** 2, lp=900) * 0.4
+def cap(): return pad(fade(noise(0.06, hp=2500), 0.001, 0.05), 0.6 * fade(noise(0.05, hp=3500), 0.001, 0.04))
+def gulp(): tt = np.arange(int(0.18 * SR)) / SR; return np.sin(2 * np.pi * np.cumsum(260 - 120 * tt / 0.18) / SR) * np.sin(np.pi * tt / 0.18) * 0.7
+def pen(dur): return fade(noise(dur, bp=(4200, 0.4)), 0.05, 0.1) * (0.5 + 0.5 * np.abs(np.sin(2 * np.pi * 3.3 * np.arange(int(dur * SR)) / SR))) * 0.45
+def strange():   # the reported "bunyi yang agak aneh": kept indistinct (low, muffled, short), nothing more is known
+    tt = np.arange(int(1.1 * SR)) / SR; f = 170 + 25 * np.sin(2 * np.pi * 1.3 * tt)
+    return filt(reverb(np.sin(2 * np.pi * np.cumsum(f) / SR) * np.sin(np.pi * tt / 1.1) ** 2 * 0.6 + noise(1.1, bp=(500, 0.4))[:len(tt)] * 0.3, 1.0, 0.5)[: len(tt)], lp=700)
+
+add(sfx, thud(34, 2.0, 0.6), 0.0, 0.3)
+for k in range(3): add(sfx, thud(70 - k * 8, 0.6, 0.12), C["titleIn"] + k * 0.42, 0.45)   # title: three low knocks
+for d in TL["dissolves"]: add(sfx, air(), d - 0.5, 0.3)
+# footsteps from TL.walks: village = selipar on laterite; memory = dry leaf litter (+ a lighter, offset second set, very faint)
+for wi, (a, b, per) in enumerate(TL["walks"]):
+    k = 0
+    while a + k * per / 2 < b:
+        ts = a + k * per / 2
+        if wi == 0: add(sfx, sandal(), ts, 0.3)
+        else: add(sfx, leaves(), ts, 0.34); add(sfx, leaves(), ts + per * 0.27, 0.08)
+        k += 1
+for k in range(5): add(sfx, chicken(), SH["village"][0] + 0.8 + k * 1.6 + rng.uniform(0, 0.4), 0.12)
+add(sfx, moto(3.5), SH["village"][0] + 2.0, 0.35)
+for k in range(8): add(sfx, bird(), SH["village"][0] + 0.4 + k * 0.95 + rng.uniform(0, 0.3), 0.1)
+add(sfx, radio(), C["bomba"] + 0.2, 0.35); add(sfx, radio(), C["sektor"] + 0.4, 0.3)
+add(sfx, click(), C["petang"] + 1.2, 0.3); add(sfx, click(), C["petang"] + 1.9, 0.25)     # torches on
+add(sfx, moto(4.0), C["orangKampung"] + 0.2, 0.3)
+add(sfx, click(), C["jejak"] - 0.3, 0.25)
+for k in range(12): add(sfx, bird(), SH["sound"][0] + 0.3 + k * 0.32 + rng.uniform(0, 0.15), 0.13)   # dawn birds, they stop before 'terdengar'
+add(sfx, rooster(), SH["sound"][0] + 0.8, 0.15)
+k = 0
+while SH["sound"][0] + 0.4 + k * 0.6 < C["terdengar"]: add(sfx, leaves(), SH["sound"][0] + 0.4 + k * 0.6, 0.3); k += 1
+add(sfx, strange(), C["bunyi"] + 0.15, 0.5)
+add(sfx, thud(60, 0.4, 0.08), SH["found"][0] + 0.7, 0.25)          # egrek laid down
+bp = TL["breath"]; k = 0
+while bp["from"] + k * bp["period"] < bp["to"]:
+    ts = bp["from"] + k * bp["period"]; add(sfx, breath_in(), ts, 0.3); add(sfx, breath_out(), ts + bp["period"] * 0.45, 0.28); k += 1
+add(sfx, cap(), C["air"] - 0.4, 0.4); add(sfx, gulp(), C["air"] + 0.6, 0.35); add(sfx, gulp(), C["air"] + 1.1, 0.3)
+add(sfx, breath_out(2.2), C["tertidur"] + 0.3, 0.3)
+add(sfx, pen(C["tigaKebun"] - C["laluan"] + 0.8), C["laluan"], 0.5)
+add(sfx, click(), SH["doubt"][0] + 0.3, 0.35)                      # the torch in the empty row
+add(sfx, heart(), C["nampakBudak"], 0.4)
+hp = TL["heart"]; k = 0
+while hp["from"] + k * hp["period"] < hp["to"]:
+    ts = hp["from"] + k * hp["period"]; add(sfx, heart(), ts, 0.5); add(sfx, heart(), ts + 0.22, 0.3); k += 1
+add(sfx, sting(), smash - 0.05, 0.9); add(sfx, thud(36, 1.4), smash, 1.0); add(sfx, thud(45, 0.8), C["stampEnd"], 0.6)
+
+# ---------------- level lock
+def grms(x):
+    fr = int(0.4 * SR); r = np.array([np.sqrt(np.mean(x[i:i + fr] ** 2)) for i in range(0, len(x) - fr, fr // 2)])
+    thr = 10 ** (-40 / 20) * np.max(r); return np.sqrt(np.mean(r[r > thr] ** 2))
+gv = grms(voice)
+bed *= (gv * 10 ** (-12 / 20)) / grms(bed)
+sfx *= (gv * 10 ** (-6 / 20)) / grms(sfx)
+pk = np.max(np.abs(voice)); sp = np.max(np.abs(sfx))
+if sp > 0.7 * pk: sfx *= 0.7 * pk / sp
+mix = voice + bed + sfx; mix /= max(1.0, np.max(np.abs(mix)) / 0.98)
+with wave.open(f"{P}/audio/mix.wav", "wb") as w:
+    w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((np.clip(mix, -1, 1) * 32767).astype(np.int16).tobytes())
+print("bed dB:", round(20 * np.log10(grms(bed) / gv), 2), "| sfx dB:", round(20 * np.log10(grms(sfx) / gv), 2),
+      "| sfx peak x voice:", round(np.max(np.abs(sfx)) / pk, 2), "| dur:", TOTAL)
