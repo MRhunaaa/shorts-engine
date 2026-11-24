@@ -469,11 +469,11 @@ function treeLights(t: number): Light[] {
 // =================================================================================================
 const [PRA, PRB] = SHOT_RANGE("prayer");
 const P_AZ = CUE("azan"), P_QR = CUE("quran");
-const PR_H = 0.4 * H, PR_GY = 1170;
-const PR_READ = [{ x: 205, dir: 1 as const, seed: 11 }, { x: 345, dir: 1 as const, seed: 12 }, { x: 745, dir: -1 as const, seed: 13 }, { x: 885, dir: -1 as const, seed: 14 }];
-const PR_BACK = [{ x: 470, seed: 21 }, { x: 640, seed: 22 }, { x: 1000, seed: 23 }];
-const PR_CALL = { x: 70, y: 1110, seed: 15 };
-const PR_LANT: P2[] = [[545, 1178], [140, 1196], [960, 1192]];
+const PR_H = SIZE.wide, PR_GY = 1240;
+const PR_READ = [{ x: 100, y: 1220, dir: 1 as const, seed: 11 }, { x: 285, y: 1250, dir: 1 as const, seed: 12 }, { x: 625, y: 1250, dir: -1 as const, seed: 13 }, { x: 790, y: 1222, dir: -1 as const, seed: 14 }];
+const PR_BACK = [{ x: 175, seed: 21 }, { x: 455, seed: 22 }, { x: 640, seed: 23 }];
+const PR_CALL = { x: 880, y: 1190, seed: 15 };
+const PR_LANT: P2[] = [[455, 1266], [20, 1236], [960, 1214]];
 function prBack(g: C2, p: Pal) {
   const sk = g.createLinearGradient(0, -PAD, 0, 1000); sk.addColorStop(0, K(p, "#8c8a80", "#060a16")); sk.addColorStop(1, K(p, "#b8b2a0", "#18223e"));
   g.fillStyle = sk; g.fillRect(-PAD, -PAD, W + 2 * PAD, 1200);
@@ -488,7 +488,7 @@ function prBack(g: C2, p: Pal) {
 }
 function prMats(g: C2, p: Pal) {
   // two tikar mengkuang (woven pandan mats), overlapping, in perspective
-  for (const [x0, x1, y0, y1, sd] of [[40, 600, 1130, 1250, 1], [480, 1040, 1135, 1260, 2]] as [number, number, number, number, number][]) {
+  for (const [x0, x1, y0, y1, sd] of [[-60, 470, 1195, 1305, 1], [410, 940, 1198, 1310, 2]] as [number, number, number, number, number][]) {
     g.fillStyle = K(p, sd === 1 ? "#d6c59a" : "#cdb88a", "#141c30"); g.beginPath(); g.moveTo(x0 + 30, y0); g.lineTo(x1 - 30, y0); g.lineTo(x1, y1); g.lineTo(x0, y1); g.closePath(); g.fill();
     if (lit(p)) {
       g.strokeStyle = "rgba(120,80,40,0.35)"; g.lineWidth = 1; for (let k = 0; k < 24; k++) { const f = k / 24; g.beginPath(); g.moveTo(lerp(x0 + 30, x1 - 30, f), y0); g.lineTo(lerp(x0, x1, f), y1); g.stroke(); }
@@ -497,11 +497,11 @@ function prMats(g: C2, p: Pal) {
     g.strokeStyle = ink(p); g.lineWidth = 1.5; g.beginPath(); g.moveTo(x0 + 30, y0); g.lineTo(x1 - 30, y0); g.lineTo(x1, y1); g.lineTo(x0, y1); g.closePath(); g.stroke();
   }
   // slippers left neatly at the mat edge, a kettle + cups, a cloth bag, a folded sejadah, a torch lying down
-  for (let k = 0; k < 6; k++) { const x = 120 + k * 150 + 20 * hs(k, 1), y = 1282 + 6 * hs(k, 2); for (const d of [-9, 9]) { g.fillStyle = K(p, ["#3a5a7a", "#2a2a2a", "#7a3a2a"][k % 3], "#0a0f1b"); g.beginPath(); g.ellipse(x + d, y, 8, 20, 0, 0, TAU); g.fill(); g.strokeStyle = K(p, "#d8d0c0", "#1a2236"); g.lineWidth = 1.5; g.beginPath(); g.moveTo(x + d - 6, y - 6); g.lineTo(x + d, y - 12); g.lineTo(x + d + 6, y - 6); g.stroke(); } }
-  { const kx = 560, ky = 1236; g.fillStyle = K(p, "#b8b0a0", "#1a2236"); g.beginPath(); g.ellipse(kx, ky - 22, 24, 22, 0, 0, TAU); g.fill(); g.fillRect(kx - 20, ky - 22, 40, 22); g.strokeStyle = ink(p); g.lineWidth = 1.5; g.stroke(); g.beginPath(); g.moveTo(kx + 20, ky - 24); g.quadraticCurveTo(kx + 40, ky - 30, kx + 46, ky - 44); g.moveTo(kx - 14, ky - 40); g.quadraticCurveTo(kx, ky - 64, kx + 14, ky - 40); g.stroke();
+  for (let k = 0; k < 6; k++) { const x = 60 + k * 150 + 20 * hs(k, 1), y = 1336 + 6 * hs(k, 2); for (const d of [-9, 9]) { g.fillStyle = K(p, ["#3a5a7a", "#2a2a2a", "#7a3a2a"][k % 3], "#0a0f1b"); g.beginPath(); g.ellipse(x + d, y, 8, 20, 0, 0, TAU); g.fill(); g.strokeStyle = K(p, "#d8d0c0", "#1a2236"); g.lineWidth = 1.5; g.beginPath(); g.moveTo(x + d - 6, y - 6); g.lineTo(x + d, y - 12); g.lineTo(x + d + 6, y - 6); g.stroke(); } }
+  { const kx = 395, ky = 1298; g.fillStyle = K(p, "#b8b0a0", "#1a2236"); g.beginPath(); g.ellipse(kx, ky - 22, 24, 22, 0, 0, TAU); g.fill(); g.fillRect(kx - 20, ky - 22, 40, 22); g.strokeStyle = ink(p); g.lineWidth = 1.5; g.stroke(); g.beginPath(); g.moveTo(kx + 20, ky - 24); g.quadraticCurveTo(kx + 40, ky - 30, kx + 46, ky - 44); g.moveTo(kx - 14, ky - 40); g.quadraticCurveTo(kx, ky - 64, kx + 14, ky - 40); g.stroke();
     for (let k = 0; k < 3; k++) { g.fillStyle = K(p, "#e8e2d0", "#222b40"); g.fillRect(kx + 56 + k * 20, ky - 18, 13, 18); g.strokeStyle = ink(p); g.lineWidth = 1; g.strokeRect(kx + 56 + k * 20, ky - 18, 13, 18); } }
-  g.fillStyle = K(p, "#6a5a7a", "#0d1424"); g.beginPath(); g.ellipse(430, 1238, 34, 16, 0, 0, TAU); g.fill();
-  g.fillStyle = K(p, "#7a2a2a", "#120a14"); g.fillRect(820, 1238, 70, 14); g.fillStyle = K(p, "#2a2a2a", "#04060c"); g.fillRect(250, 1240, 46, 9);
+  g.fillStyle = K(p, "#6a5a7a", "#0d1424"); g.beginPath(); g.ellipse(200, 1296, 34, 16, 0, 0, TAU); g.fill();
+  g.fillStyle = K(p, "#7a2a2a", "#120a14"); g.fillRect(700, 1292, 70, 14); g.fillStyle = K(p, "#2a2a2a", "#04060c"); g.fillRect(560, 1296, 46, 9);
 }
 function prNear(g: C2, p: Pal) {
   const gg = g.createLinearGradient(0, 1300, 0, 2000); gg.addColorStop(0, K(p, "rgba(110,92,64,0)", "rgba(10,14,26,0)")); gg.addColorStop(0.15, K(p, "#6a5838", "#080c18")); gg.addColorStop(1, K(p, "#4a3c28", "#04070d")); g.fillStyle = gg; g.fillRect(-PAD, 1300, W + 2 * PAD, 700);
@@ -517,9 +517,9 @@ function prNear(g: C2, p: Pal) {
 }
 function prPoseCall(t: number): { pose: SidePose; act: "stand" | "azan" } {
   const r = settle(t, P_AZ - 0.15, P_AZ + 0.85, 0, 1, 0.04), x = PR_CALL.x, y = PR_CALL.y, h = PR_H * 0.97;
-  const rest = (dx: number): P2 => [x + dx * h, y - 0.47 * h], ear = (dx: number): P2 => [x + dx * h, y - 0.86 * h];
+  const rest = (dx: number): P2 => [x - dx * h, y - 0.47 * h], ear = (dx: number): P2 => [x - dx * h, y - 0.86 * h];
   const fF = rest(0.07), eF = ear(0.075), fB = rest(0.02), eB = ear(0.0);
-  return { act: r > 0.97 ? "azan" : "stand", pose: { dir: 1, head: 0.18 - 0.28 * r, reachF: [lerp(fF[0], eF[0], r), lerp(fF[1], eF[1], r)], reachB: [lerp(fB[0], eB[0], r), lerp(fB[1], eB[1], r)], gripF: "open", gripB: "open", jaw: r * (0.25 + 0.08 * Math.sin(t * 2.1)), idle: { t, seed: PR_CALL.seed, amount: 0.35 } } };
+  return { act: r > 0.97 ? "azan" : "stand", pose: { dir: -1, head: 0.18 - 0.28 * r, reachF: [lerp(fF[0], eF[0], r), lerp(fF[1], eF[1], r)], reachB: [lerp(fB[0], eB[0], r), lerp(fB[1], eB[1], r)], gripF: "open", gripB: "open", jaw: r * (0.25 + 0.08 * Math.sin(t * 2.1)), idle: { t, seed: PR_CALL.seed, amount: 0.35 } } };
 }
 function drawPrayer(c: C2, p: Pal, t: number, L: LayerFn) {
   const mi = mist(t), bz = breeze(t), lf = (k: number) => 0.96 + 0.04 * Math.sin(t * 1.1 + k * 2);
@@ -527,11 +527,11 @@ function drawPrayer(c: C2, p: Pal, t: number, L: LayerFn) {
   for (let k = 0; k < 2; k++) { const q = ((t - PRA) * 0.06 + k * 0.5) % 1; bird(c, p, lerp(-40, 500, q), 300 + 60 * k + 10 * Math.sin(t + k), 7, t * 5 + k, K(p, "#3a3428", "#0a1020")); }
   fogBand(c, p, 1000, 90, 0.45 * mi, t, 3);
   // THE TREE base behind them: the buttresses as dark walls (9 m tree; an adult ≈ 0.18 of it)
-  L(0.85); terap(c, p, 760, 1012, PR_H / 0.18, DF(p, 1), { t, seed: 5, sway: bz * 0.3 });
+  L(0.85); terap(c, p, 470, 1150, PR_H / 0.18, DF(p, 1), { t, seed: 5, sway: bz * 0.3 });
   fogBand(c, p, 1040, 60, 0.3 * mi, t, 5);
   // healers standing at the back with lanterns, heads bowed (smaller + higher = farther)
   PR_BACK.forEach((B, i) => {
-    const hb = PR_H * 0.74, J = ustaz(c, p, B.x, 1020, hb, DF(p, 0), { dir: i === 1 ? -1 : 1, head: 0.32, armF: [0.35, 0.7], gripF: "fist", idle: { t, seed: B.seed, amount: 0.4 } }, { t, seed: B.seed, act: "stand" });
+    const hb = PR_H * 0.88, J = ustaz(c, p, B.x, 1150, hb, DF(p, 0), { dir: i === 1 ? -1 : 1, head: 0.32, armF: [0.35, 0.7], gripF: "fist", idle: { t, seed: B.seed, amount: 0.4 } }, { t, seed: B.seed, act: "stand" });
     const a = handAnchor(J, "F"); lantern(c, p, a.x, a.y + 26, 0.75, lf(i + 5));
   });
   L(1);
@@ -540,13 +540,13 @@ function drawPrayer(c: C2, p: Pal, t: number, L: LayerFn) {
   { const { pose, act } = prPoseCall(t); c.fillStyle = K(p, "rgba(40,24,12,0.3)", "rgba(0,0,0,0.4)"); c.beginPath(); c.ellipse(PR_CALL.x, PR_CALL.y + 2, 60, 9, 0, 0, TAU); c.fill(); ustaz(c, p, PR_CALL.x, PR_CALL.y, PR_H * 0.97, p.fig, pose, { t, seed: PR_CALL.seed, act }); }
   // readers in a circle around the lanterns (head nods gently with the recitation, staggered)
   PR_READ.forEach((R, i) => {
-    c.fillStyle = K(p, "rgba(40,24,12,0.3)", "rgba(0,0,0,0.4)"); c.beginPath(); c.ellipse(R.x, PR_GY + 2, 80, 10, 0, 0, TAU); c.fill();
-    ustaz(c, p, R.x, PR_GY, PR_H * (0.96 + 0.06 * hs(i, 7)), p.fig, { dir: R.dir, head: 0.32 + 0.035 * Math.sin((t - P_QR) * 1.6 + i * 1.3), idle: { t, seed: R.seed, amount: 0.3 } }, { t, seed: R.seed, act: "read" });
+    c.fillStyle = K(p, "rgba(40,24,12,0.3)", "rgba(0,0,0,0.4)"); c.beginPath(); c.ellipse(R.x + R.dir * 30, R.y + 2, 80, 10, 0, 0, TAU); c.fill();
+    ustaz(c, p, R.x, R.y, PR_H * (0.96 + 0.06 * hs(i, 7)), p.fig, { dir: R.dir, head: 0.32 + 0.035 * Math.sin((t - P_QR) * 1.6 + i * 1.3), idle: { t, seed: R.seed, amount: 0.3 } }, { t, seed: R.seed, act: "read" });
   });
   PR_LANT.forEach(([x, y], i) => lantern(c, p, x, y, 1.15, lf(i)));
   // moths circling the lanterns, gnats; steam from the kettle; a gecko (cicak) on a buttress; fireflies resting in the roots
   PR_LANT.forEach(([x, y], i) => { for (let k = 0; k < 2; k++) { const a = t * (1.1 + 0.2 * k) + i * 2 + k * 3; moth(c, p, x + Math.cos(a) * (40 + 10 * k), y - 70 + Math.sin(a * 1.3) * 22, 0.8, t, i * 3 + k); } });
-  for (let k = 0; k < 4; k++) { const q = ((t - PRA) * 0.3 + k / 4) % 1; c.fillStyle = K(p, `rgba(240,236,226,${0.3 * (1 - q)})`, `rgba(90,100,130,${0.25 * (1 - q)})`); c.beginPath(); c.arc(606 + 8 * Math.sin(q * 5 + k) + q * 10, 1172 - q * 90, 4 + q * 14, 0, TAU); c.fill(); }
+  for (let k = 0; k < 4; k++) { const q = ((t - PRA) * 0.3 + k / 4) % 1; c.fillStyle = K(p, `rgba(240,236,226,${0.3 * (1 - q)})`, `rgba(90,100,130,${0.25 * (1 - q)})`); c.beginPath(); c.arc(441 + 8 * Math.sin(q * 5 + k) + q * 10, 1234 - q * 90, 4 + q * 14, 0, TAU); c.fill(); }
   { const gx = 980, gy = 860 + 4 * Math.sin((t - PRA) * 0.8); c.fillStyle = ink(p); c.beginPath(); c.ellipse(gx, gy, 4, 13, 0.2, 0, TAU); c.fill(); c.beginPath(); c.arc(gx + 3, gy - 14, 4, 0, TAU); c.fill(); c.lineWidth = 2; c.strokeStyle = ink(p); c.beginPath(); c.moveTo(gx - 2, gy + 12); c.quadraticCurveTo(gx - 8, gy + 24, gx - 3 + 3 * Math.sin(t), gy + 32); c.stroke(); }
   for (let k = 0; k < 6; k++) firefly(c, p, 600 + hs(k, 31) * 380, 980 + hs(k, 32) * 60, t, k + 50, 0.5);
   fogBand(c, p, 1300, 60, 0.15 * mi, t, 7);
@@ -560,7 +560,7 @@ function prayerLights(t: number): Light[] {
     { k: "spot", x: 540, y: 1000, r: 700, i: 0.15, col: MOON },
   ];
   PR_LANT.forEach(([x, y], i) => ls.push({ k: "spot", x, y: y - 20, r: 330, i: 0.62 * (0.97 + 0.03 * Math.sin(t * 1.1 + i * 2)), col: WARM }));
-  PR_BACK.forEach((B, i) => ls.push({ k: "spot", x: B.x + 40, y: 860, r: 200, i: 0.35, col: WARM }));
+  PR_BACK.forEach((B, i) => ls.push({ k: "spot", x: B.x + 40, y: 980, r: 220, i: 0.35, col: WARM }));
   ls.push({ k: "spot", x: PR_CALL.x + 30, y: PR_CALL.y - 0.8 * PR_H, r: 300, i: 0.18 + 0.12 * move(t, P_AZ - 0.2, P_AZ + 1, 0, 1), col: WARM });
   return ls;
 }
@@ -984,7 +984,7 @@ export const SHOTS_B: Shot[] = [
     draw: (c, p, _u, t, L) => drawPrayer(c, p, t, L),
     lights: (_u, t) => prayerLights(t),
     amb: () => 0.22,
-    cam: (_u, t) => ({ z: move(t, PRA, PRB, 1.06, 1.1), cx: move(t, PRA, PRB, 530, 545), cy: move(t, PRA, PRB, 960, 940), rot: 0 }),
+    cam: (_u, t) => ({ z: move(t, PRA, PRB, 1.05, 1.08), cx: move(t, PRA, PRB, 535, 545), cy: move(t, PRA, PRB, 965, 955), rot: 0 }),
   },
   {
     name: "bridge", a: BRA, b: BRB, dust: 0.45,

@@ -191,16 +191,14 @@ function kopiah(c: C2, p: Pal, F: Fr, fill: string) {
 }
 
 // ---------------------------------------------------------------- REMAJA
-/** short boy hair with a small fringe and a crown tuft (head frame) */
+/** short boy hair: ONE smooth cap merged into the head silhouette (no tufts/dots/spikes), two soft strands merged at the nape (head frame) */
 function boyHair(c: C2, p: Pal, F: Fr, fill: string, mess: number) {
   hd(c, F, (k) => {
     const w = Math.max(0.6, 0.0026 * F.u) * k; c.fillStyle = fill;
-    c.beginPath(); c.moveTo(-0.52, 0.1); c.bezierCurveTo(-0.72, -0.5, -0.12, -0.86, 0.36, -0.56); c.quadraticCurveTo(0.48, -0.46, 0.47, -0.36);
-    c.quadraticCurveTo(0.42, -0.3, 0.38, -0.33); c.quadraticCurveTo(0.34, -0.26, 0.28, -0.31); c.quadraticCurveTo(0.2, -0.27, 0.16, -0.33); // fringe tips
-    c.bezierCurveTo(0.04, -0.36, -0.02, -0.3, -0.06, -0.2); c.lineTo(-0.02, -0.02); c.lineTo(-0.12, 0.02); c.lineTo(-0.42, 0.16); c.closePath(); c.fill();
-    c.beginPath(); c.moveTo(-0.3, -0.7); c.quadraticCurveTo(-0.34 - 0.06 * mess, -0.84 - 0.05 * mess, -0.2, -0.78 - 0.04 * mess); c.quadraticCurveTo(-0.24, -0.74, -0.18, -0.7); c.closePath(); c.fill(); // crown tuft
-    sk(c, cv(p, 0.55), w, () => { for (let i = 0; i < 7; i++) { const f = i / 6; c.moveTo(0.34 - f * 0.22, -0.52 + f * 0.04); c.quadraticCurveTo(-0.1 - f * 0.12, -0.74 + f * 0.1, -0.5 - f * 0.06, -0.2 + f * 0.26); } });
-    sk(c, cv(p, 0.75), w, () => { c.moveTo(-0.04, -0.2); c.quadraticCurveTo(0.0, -0.1, -0.03, -0.02); }); // sideburn edge
+    c.beginPath(); c.moveTo(0.4, -0.4); c.quadraticCurveTo(0.06, -0.8, -0.46, -0.54); c.quadraticCurveTo(-0.68, -0.24, -0.58, 0.08); c.lineTo(-0.48, 0.04);
+    c.quadraticCurveTo(-0.3, -0.38, 0.06, -0.38); c.quadraticCurveTo(0.26, -0.37, 0.4, -0.4); c.closePath(); c.fill();
+    c.beginPath(); c.moveTo(-0.52, -0.3); c.quadraticCurveTo(-0.7 - 0.03 * mess, -0.18, -0.64, 0.02); c.quadraticCurveTo(-0.6, -0.08, -0.56, -0.06); c.quadraticCurveTo(-0.66, 0.06, -0.6, 0.14); c.lineTo(-0.5, 0.04); c.closePath(); c.fill(); // nape strands, merged
+    sk(c, cv(p, 0.45), w, () => { for (let i = 0; i < 4; i++) { const f = i / 3; c.moveTo(0.3 - f * 0.18, -0.46 + f * 0.02); c.quadraticCurveTo(-0.12 - f * 0.1, -0.66 + f * 0.08, -0.5 - f * 0.04, -0.24 + f * 0.24); } });
   });
 }
 /** THE TEEN (13, never named on screen, never a readable face: side silhouette only): slim boy, t-shirt, track pants (seed%3==1: shorts),
@@ -261,8 +259,8 @@ export function remaja(c: C2, p: Pal, x: number, y: number, H: number, fill: str
   boyHair(c, p, F, fill, wk);
   face(c, p, F, { eye: false });
   if (wk > 0.4) hd(c, F, (k) => { // a dry leaf caught in his hair
-    c.fillStyle = fill; c.beginPath(); c.moveTo(-0.2, -0.74); c.quadraticCurveTo(-0.02, -0.96, 0.08, -0.82); c.quadraticCurveTo(-0.06, -0.72, -0.2, -0.74); c.fill();
-    sk(c, cv(p, 0.9 * wk), Math.max(0.6, 0.0026 * F.u) * k, () => { c.moveTo(-0.2, -0.74); c.quadraticCurveTo(-0.05, -0.84, 0.08, -0.82); });
+    c.fillStyle = cv(p, 0.5 * wk); c.beginPath(); c.moveTo(-0.36, -0.42); c.quadraticCurveTo(-0.2, -0.56, -0.06, -0.5); c.quadraticCurveTo(-0.2, -0.4, -0.36, -0.42); c.fill();
+    sk(c, cv(p, 0.9 * wk), Math.max(0.6, 0.0026 * F.u) * k, () => { c.moveTo(-0.36, -0.42); c.quadraticCurveTo(-0.2, -0.48, -0.06, -0.5); });
   });
   c.restore();
   return J;
