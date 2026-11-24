@@ -282,11 +282,11 @@ const JC = new Map<string, { t: number; J: Joints }>();
 // =================================================================================================
 const [TRA, TRB] = SHOT_RANGE("tree");
 const T_40 = CUE("empatPuluh"), T_TING = CUE("tinggi"), T_SEB = CUE("sebelum"), T_KM = CUE("kataMereka");
-const TR = { x: 730, y: 1110, h: 960 }, TR_P = 0.18 * TR.h;
+const TR = { x: 760, y: 1110, h: 960 }, TR_P = 0.18 * TR.h;
 const TR_HOUSE = { x: -60, y: 1078, s: 24 };
 function trView(t: number): View {
   const tilt = move(t, TRA + 0.25, T_40 - 0.05, 0, 1), pull = move(t, T_40 - 0.2, T_TING + 0.3, 0, 1), push = move(t, T_TING + 0.3, TRB, 0, 1);
-  return { k: lerp(1.75, 1.0, pull) + 0.05 * push, fx: lerp(690, 548, pull), fy: lerp(lerp(1065, 650, tilt), 960, pull) - 20 * push };
+  return { k: lerp(1.75, 1.0, pull) + 0.05 * push, fx: lerp(690, 548, pull), fy: lerp(lerp(1005, 640, tilt), 960, pull) - 20 * push };
 }
 const trOld = (t: number) => move(t, T_SEB - 0.2, T_SEB + 1.5, 0, 1);
 const TR_PPL = [
@@ -346,6 +346,21 @@ function trOldGround(g: C2, p: Pal) { // "before": jungle undergrowth, ferns, ta
   g.fillStyle = K(p, "#4a3a28", "#05080f"); g.beginPath(); g.ellipse(250, 1200, 170, 22, -0.05, 0, TAU); g.fill();
   g.fillStyle = K(p, "rgba(96,112,60,0.85)", "rgba(9,16,28,0.9)"); for (let k = 0; k < 16; k++) { g.beginPath(); g.arc(110 + k * 18, 1184 + 4 * hs(k, 8), 6 + 4 * hs(k, 9), 0, TAU); g.fill(); }
   mushrooms(g, p, 210, 1182, 1.3, 11);
+}
+function trNear(g: C2, p: Pal) {
+  const gg = g.createLinearGradient(0, 1250, 0, 1970); gg.addColorStop(0, K(p, "rgba(110,92,64,0)", "rgba(10,14,26,0)")); gg.addColorStop(0.2, K(p, "#6a5838", "#080c18")); gg.addColorStop(1, K(p, "#4a3c28", "#04070d")); g.fillStyle = gg; g.fillRect(-PAD, 1250, W + 2 * PAD, 720);
+  litter(g, p, -PAD, W + PAD, 1320, 1960, 500, 1.6, 3.2, 41);
+  for (let i = 0; i < 26; i++) terapLeaf(g, p, hs(i, 1) * (W + 200) - 100, 1340 + hs(i, 2) * 560, 2 + 1.4 * hs(i, 3), hs(i, 4) * TAU, i + 500);
+  // moonlit puddle (sky + the crown's dark reflection)
+  g.fillStyle = K(p, "#d8d2be", "#26324e"); g.beginPath(); g.ellipse(700, 1560, 150, 26, 0, 0, TAU); g.fill();
+  g.fillStyle = K(p, "#3a3024", "#060a14"); g.beginPath(); g.ellipse(740, 1560, 60, 12, 0, 0, TAU); g.fill(); g.strokeStyle = ink(p); g.lineWidth = 2; g.beginPath(); g.ellipse(700, 1560, 150, 26, 0, 0, TAU); g.stroke();
+  // a surface root of the terap snaking toward us, a fallen branch with lichen, ferns, a rock
+  g.strokeStyle = K(p, "#5a4a36", "#05080f"); g.lineCap = "round"; g.lineWidth = 34; g.beginPath(); g.moveTo(560, 1280); g.quadraticCurveTo(420, 1470, 160, 1560); g.quadraticCurveTo(0, 1600, -PAD, 1700); g.stroke();
+  if (lit(p)) { g.strokeStyle = "rgba(240,230,206,0.45)"; g.lineWidth = 3; g.beginPath(); g.moveTo(560, 1268); g.quadraticCurveTo(420, 1456, 160, 1545); g.stroke(); }
+  g.strokeStyle = K(p, "#4a3a28", "#05080f"); g.lineWidth = 16; g.beginPath(); g.moveTo(820, 1700); g.lineTo(1180, 1640); g.moveTo(960, 1676); g.lineTo(1010, 1610); g.stroke();
+  g.fillStyle = K(p, "rgba(210,206,170,0.6)", "rgba(30,40,60,0.6)"); for (let k = 0; k < 10; k++) { g.beginPath(); g.ellipse(840 + k * 32, 1695 - k * 5, 6, 4, 0, 0, TAU); g.fill(); }
+  for (let k = 0; k < 5; k++) fern(g, 60 + k * 230 + 60 * hs(k, 5), 1460 + 120 * hs(k, 6), 120 + 60 * hs(k, 7), 0, 600 + k, K(p, "#3b4224", "#060b14"));
+  rock(g, p, 980, 1470, 30, 3); mushrooms(g, p, 330, 1530, 2, 21);
 }
 /** vines hanging from the crown (old look, live sway) */
 function trVines(c: C2, p: Pal, t: number, a: number) {
@@ -415,6 +430,11 @@ function drawTree(c: C2, p: Pal, t: number, L: LayerFn) {
   for (let k = 0; k < 14; k++) firefly(c, p, TR.x - 300 + hs(k, 21) * 620 + 20 * Math.sin(t * 0.4 + k), TR.y - 40 - hs(k, 22) * 260 + 14 * Math.sin(t * 0.6 + k * 2), t, k + 7, 0.4 + 0.6 * cr);
   c.fillStyle = ink(p); for (let k = 0; k < 10; k++) { const a = t * (0.8 + hs(k, 1)) + k; c.fillRect(300 + Math.cos(a * 1.3) * 26, 1160 + Math.sin(a) * 14, 1.5, 1.5); }
   fogBand(c, p, 1150, 70, 0.3 * mi + 0.1 * old, t, 7);
+  // near ground (1.3): a surface root running to us, ferns, big leaves, a moonlit puddle with the crown reflected, a fallen branch
+  LV(c, L, 1.25, V, 1.12); layer(c, p, "tr-near", -PAD, 1250, W + 2 * PAD, 720, 1.4, (g) => trNear(g, p));
+  { const q = (t * 0.4) % 1; c.strokeStyle = K(p, `rgba(250,246,232,${0.5 * (1 - q)})`, `rgba(140,160,200,${0.3 * (1 - q)})`); c.lineWidth = 1.2; c.beginPath(); c.ellipse(700, 1560, 20 + q * 90, 3 + q * 12, 0, 0, TAU); c.stroke(); }
+  frog(c, p, 860, 1548, 0.9, t, 9, cr);
+  for (let k = 0; k < 6; k++) firefly(c, p, 120 + hs(k, 91) * 840 + 20 * Math.sin(t * 0.4 + k), 1300 + hs(k, 92) * 220, t, k + 30, cr);
   // foreground (1.6): blurred tall grass at the bottom corners, a leafy branch tip top-right
   LV(c, L, 1.6, V, 1.25);
   c.save(); c.filter = "blur(7px)"; const fcol = K(p, "#120b08", "#03050a");
@@ -429,6 +449,7 @@ function treeLights(t: number): Light[] {
     { k: "spot", x: mx, y: my, r: 700 * k, i: 0.3 + 0.08 * old, col: MOON },
     { k: "spot", x: tx, y: ty, r: 520 * k, i: 0.2 + 0.12 * old, col: MOON },
     { k: "spot", x: 540, y: 1500, r: 700, i: 0.12, col: MOON },
+    { ...(() => { const [x, y] = toV(V, 700, 1520); return { x, y }; })(), k: "spot", r: 520 * k, i: 0.28, col: MOON },
   ];
   const hon = (0.55 + 0.45 * move(t, T_40 - 0.2, T_40 + 0.9, 0, 1)) * now, [hx, hy] = toV(V, TR_HOUSE.x + 4 * TR_HOUSE.s, TR_HOUSE.y - 3.5 * TR_HOUSE.s);
   ls.push({ k: "spot", x: hx, y: hy, r: 260 * k, i: 0.45 * hon, col: WARM });
@@ -448,11 +469,11 @@ function treeLights(t: number): Light[] {
 // =================================================================================================
 const [PRA, PRB] = SHOT_RANGE("prayer");
 const P_AZ = CUE("azan"), P_QR = CUE("quran");
-const PR_H = 0.4 * H, PR_GY = 1125;
-const PR_READ = [{ x: 175, dir: 1 as const, seed: 11 }, { x: 375, dir: 1 as const, seed: 12 }, { x: 700, dir: -1 as const, seed: 13 }, { x: 890, dir: -1 as const, seed: 14 }];
-const PR_BACK = [{ x: 290, seed: 21 }, { x: 560, seed: 22 }, { x: 820, seed: 23 }];
-const PR_CALL = { x: 100, y: 1075, seed: 15 };
-const PR_LANT: P2[] = [[540, 1120], [270, 1130], [800, 1128]];
+const PR_H = 0.4 * H, PR_GY = 1170;
+const PR_READ = [{ x: 205, dir: 1 as const, seed: 11 }, { x: 345, dir: 1 as const, seed: 12 }, { x: 745, dir: -1 as const, seed: 13 }, { x: 885, dir: -1 as const, seed: 14 }];
+const PR_BACK = [{ x: 470, seed: 21 }, { x: 640, seed: 22 }, { x: 1000, seed: 23 }];
+const PR_CALL = { x: 70, y: 1110, seed: 15 };
+const PR_LANT: P2[] = [[545, 1178], [140, 1196], [960, 1192]];
 function prBack(g: C2, p: Pal) {
   const sk = g.createLinearGradient(0, -PAD, 0, 1000); sk.addColorStop(0, K(p, "#8c8a80", "#060a16")); sk.addColorStop(1, K(p, "#b8b2a0", "#18223e"));
   g.fillStyle = sk; g.fillRect(-PAD, -PAD, W + 2 * PAD, 1200);
@@ -467,7 +488,7 @@ function prBack(g: C2, p: Pal) {
 }
 function prMats(g: C2, p: Pal) {
   // two tikar mengkuang (woven pandan mats), overlapping, in perspective
-  for (const [x0, x1, y0, y1, sd] of [[60, 600, 1090, 1190, 1], [470, 1010, 1095, 1200, 2]] as [number, number, number, number, number][]) {
+  for (const [x0, x1, y0, y1, sd] of [[40, 600, 1130, 1250, 1], [480, 1040, 1135, 1260, 2]] as [number, number, number, number, number][]) {
     g.fillStyle = K(p, sd === 1 ? "#d6c59a" : "#cdb88a", "#141c30"); g.beginPath(); g.moveTo(x0 + 30, y0); g.lineTo(x1 - 30, y0); g.lineTo(x1, y1); g.lineTo(x0, y1); g.closePath(); g.fill();
     if (lit(p)) {
       g.strokeStyle = "rgba(120,80,40,0.35)"; g.lineWidth = 1; for (let k = 0; k < 24; k++) { const f = k / 24; g.beginPath(); g.moveTo(lerp(x0 + 30, x1 - 30, f), y0); g.lineTo(lerp(x0, x1, f), y1); g.stroke(); }
@@ -476,11 +497,23 @@ function prMats(g: C2, p: Pal) {
     g.strokeStyle = ink(p); g.lineWidth = 1.5; g.beginPath(); g.moveTo(x0 + 30, y0); g.lineTo(x1 - 30, y0); g.lineTo(x1, y1); g.lineTo(x0, y1); g.closePath(); g.stroke();
   }
   // slippers left neatly at the mat edge, a kettle + cups, a cloth bag, a folded sejadah, a torch lying down
-  for (let k = 0; k < 6; k++) { const x = 120 + k * 150 + 20 * hs(k, 1), y = 1212 + 6 * hs(k, 2); for (const d of [-9, 9]) { g.fillStyle = K(p, ["#3a5a7a", "#2a2a2a", "#7a3a2a"][k % 3], "#0a0f1b"); g.beginPath(); g.ellipse(x + d, y, 8, 20, 0, 0, TAU); g.fill(); g.strokeStyle = K(p, "#d8d0c0", "#1a2236"); g.lineWidth = 1.5; g.beginPath(); g.moveTo(x + d - 6, y - 6); g.lineTo(x + d, y - 12); g.lineTo(x + d + 6, y - 6); g.stroke(); } }
-  { const kx = 620, ky = 1150; g.fillStyle = K(p, "#b8b0a0", "#1a2236"); g.beginPath(); g.ellipse(kx, ky - 22, 24, 22, 0, 0, TAU); g.fill(); g.fillRect(kx - 20, ky - 22, 40, 22); g.strokeStyle = ink(p); g.lineWidth = 1.5; g.stroke(); g.beginPath(); g.moveTo(kx + 20, ky - 24); g.quadraticCurveTo(kx + 40, ky - 30, kx + 46, ky - 44); g.moveTo(kx - 14, ky - 40); g.quadraticCurveTo(kx, ky - 64, kx + 14, ky - 40); g.stroke();
+  for (let k = 0; k < 6; k++) { const x = 120 + k * 150 + 20 * hs(k, 1), y = 1282 + 6 * hs(k, 2); for (const d of [-9, 9]) { g.fillStyle = K(p, ["#3a5a7a", "#2a2a2a", "#7a3a2a"][k % 3], "#0a0f1b"); g.beginPath(); g.ellipse(x + d, y, 8, 20, 0, 0, TAU); g.fill(); g.strokeStyle = K(p, "#d8d0c0", "#1a2236"); g.lineWidth = 1.5; g.beginPath(); g.moveTo(x + d - 6, y - 6); g.lineTo(x + d, y - 12); g.lineTo(x + d + 6, y - 6); g.stroke(); } }
+  { const kx = 560, ky = 1236; g.fillStyle = K(p, "#b8b0a0", "#1a2236"); g.beginPath(); g.ellipse(kx, ky - 22, 24, 22, 0, 0, TAU); g.fill(); g.fillRect(kx - 20, ky - 22, 40, 22); g.strokeStyle = ink(p); g.lineWidth = 1.5; g.stroke(); g.beginPath(); g.moveTo(kx + 20, ky - 24); g.quadraticCurveTo(kx + 40, ky - 30, kx + 46, ky - 44); g.moveTo(kx - 14, ky - 40); g.quadraticCurveTo(kx, ky - 64, kx + 14, ky - 40); g.stroke();
     for (let k = 0; k < 3; k++) { g.fillStyle = K(p, "#e8e2d0", "#222b40"); g.fillRect(kx + 56 + k * 20, ky - 18, 13, 18); g.strokeStyle = ink(p); g.lineWidth = 1; g.strokeRect(kx + 56 + k * 20, ky - 18, 13, 18); } }
-  g.fillStyle = K(p, "#6a5a7a", "#0d1424"); g.beginPath(); g.ellipse(470, 1176, 34, 16, 0, 0, TAU); g.fill();
-  g.fillStyle = K(p, "#7a2a2a", "#120a14"); g.fillRect(820, 1170, 70, 14); g.fillStyle = K(p, "#2a2a2a", "#04060c"); g.fillRect(140, 1172, 46, 9);
+  g.fillStyle = K(p, "#6a5a7a", "#0d1424"); g.beginPath(); g.ellipse(430, 1238, 34, 16, 0, 0, TAU); g.fill();
+  g.fillStyle = K(p, "#7a2a2a", "#120a14"); g.fillRect(820, 1238, 70, 14); g.fillStyle = K(p, "#2a2a2a", "#04060c"); g.fillRect(250, 1240, 46, 9);
+}
+function prNear(g: C2, p: Pal) {
+  const gg = g.createLinearGradient(0, 1300, 0, 2000); gg.addColorStop(0, K(p, "rgba(110,92,64,0)", "rgba(10,14,26,0)")); gg.addColorStop(0.15, K(p, "#6a5838", "#080c18")); gg.addColorStop(1, K(p, "#4a3c28", "#04070d")); g.fillStyle = gg; g.fillRect(-PAD, 1300, W + 2 * PAD, 700);
+  litter(g, p, -PAD, W + PAD, 1340, 1980, 420, 1.6, 3, 61);
+  for (let i = 0; i < 24; i++) terapLeaf(g, p, hs(i, 1) * (W + 200) - 100, 1360 + hs(i, 2) * 560, 2 + 1.4 * hs(i, 3), hs(i, 4) * TAU, i + 700);
+  const col = K(p, "#5e5040", "#05080f");
+  g.fillStyle = col; g.beginPath(); g.moveTo(-PAD, 1560); g.quadraticCurveTo(300, 1500, 640, 1640); g.quadraticCurveTo(900, 1740, W + PAD, 1700); g.lineTo(W + PAD, 1780); g.quadraticCurveTo(700, 1800, -PAD, 1700); g.closePath(); g.fill();
+  g.strokeStyle = ink(p); g.lineWidth = 3; g.stroke();
+  if (lit(p)) { g.strokeStyle = "rgba(240,230,206,0.45)"; g.lineWidth = 2.5; g.beginPath(); g.moveTo(-PAD, 1572); g.quadraticCurveTo(300, 1514, 640, 1652); g.quadraticCurveTo(900, 1752, W + PAD, 1712); g.stroke(); }
+  g.fillStyle = K(p, "rgba(96,112,60,0.8)", "rgba(9,16,28,0.9)"); for (let k = 0; k < 30; k++) { const x = hs(k, 5) * W, y = 1560 + (x / W) * 140 + 20 * hs(k, 6); g.beginPath(); g.arc(x, y, 5 + 6 * hs(k, 7), 0, TAU); g.fill(); }
+  for (let k = 0; k < 4; k++) fern(g, 100 + k * 280, 1590 + k * 30, 110 + 40 * hs(k, 8), 0, 800 + k, K(p, "#3b4224", "#060b14"));
+  mushrooms(g, p, 780, 1676, 2, 31);
 }
 function prPoseCall(t: number): { pose: SidePose; act: "stand" | "azan" } {
   const r = settle(t, P_AZ - 0.15, P_AZ + 0.85, 0, 1, 0.04), x = PR_CALL.x, y = PR_CALL.y, h = PR_H * 0.97;
@@ -498,7 +531,7 @@ function drawPrayer(c: C2, p: Pal, t: number, L: LayerFn) {
   fogBand(c, p, 1040, 60, 0.3 * mi, t, 5);
   // healers standing at the back with lanterns, heads bowed (smaller + higher = farther)
   PR_BACK.forEach((B, i) => {
-    const hb = PR_H * 0.8, J = ustaz(c, p, B.x, 1015, hb, DF(p, 0), { dir: i === 1 ? -1 : 1, head: 0.32, armF: [0.35, 0.7], gripF: "fist", idle: { t, seed: B.seed, amount: 0.4 } }, { t, seed: B.seed, act: "stand" });
+    const hb = PR_H * 0.74, J = ustaz(c, p, B.x, 1020, hb, DF(p, 0), { dir: i === 1 ? -1 : 1, head: 0.32, armF: [0.35, 0.7], gripF: "fist", idle: { t, seed: B.seed, amount: 0.4 } }, { t, seed: B.seed, act: "stand" });
     const a = handAnchor(J, "F"); lantern(c, p, a.x, a.y + 26, 0.75, lf(i + 5));
   });
   L(1);
@@ -513,10 +546,12 @@ function drawPrayer(c: C2, p: Pal, t: number, L: LayerFn) {
   PR_LANT.forEach(([x, y], i) => lantern(c, p, x, y, 1.15, lf(i)));
   // moths circling the lanterns, gnats; steam from the kettle; a gecko (cicak) on a buttress; fireflies resting in the roots
   PR_LANT.forEach(([x, y], i) => { for (let k = 0; k < 2; k++) { const a = t * (1.1 + 0.2 * k) + i * 2 + k * 3; moth(c, p, x + Math.cos(a) * (40 + 10 * k), y - 70 + Math.sin(a * 1.3) * 22, 0.8, t, i * 3 + k); } });
-  for (let k = 0; k < 4; k++) { const q = ((t - PRA) * 0.3 + k / 4) % 1; c.fillStyle = K(p, `rgba(240,236,226,${0.3 * (1 - q)})`, `rgba(90,100,130,${0.25 * (1 - q)})`); c.beginPath(); c.arc(666 + 8 * Math.sin(q * 5 + k) + q * 10, 1086 - q * 90, 4 + q * 14, 0, TAU); c.fill(); }
+  for (let k = 0; k < 4; k++) { const q = ((t - PRA) * 0.3 + k / 4) % 1; c.fillStyle = K(p, `rgba(240,236,226,${0.3 * (1 - q)})`, `rgba(90,100,130,${0.25 * (1 - q)})`); c.beginPath(); c.arc(606 + 8 * Math.sin(q * 5 + k) + q * 10, 1172 - q * 90, 4 + q * 14, 0, TAU); c.fill(); }
   { const gx = 980, gy = 860 + 4 * Math.sin((t - PRA) * 0.8); c.fillStyle = ink(p); c.beginPath(); c.ellipse(gx, gy, 4, 13, 0.2, 0, TAU); c.fill(); c.beginPath(); c.arc(gx + 3, gy - 14, 4, 0, TAU); c.fill(); c.lineWidth = 2; c.strokeStyle = ink(p); c.beginPath(); c.moveTo(gx - 2, gy + 12); c.quadraticCurveTo(gx - 8, gy + 24, gx - 3 + 3 * Math.sin(t), gy + 32); c.stroke(); }
   for (let k = 0; k < 6; k++) firefly(c, p, 600 + hs(k, 31) * 380, 980 + hs(k, 32) * 60, t, k + 50, 0.5);
   fogBand(c, p, 1300, 60, 0.15 * mi, t, 7);
+  // near (1.3): a great buttress root sweeping across the bottom, moss + ferns, leaves lit by the lanterns
+  L(1.3); layer(c, p, "pr-near", -PAD, 1300, W + 2 * PAD, 700, 1.3, (g) => prNear(g, p));
   fg(c, p, L, () => { for (let k = 0; k < 7; k++) tuft(c, -20 + k * 16, 1990, 220 + 40 * hs(k, 3), 5, 0.04 * Math.sin(t * 0.6 + k) * bz, c.fillStyle as string, k + 700, 6); for (let k = 0; k < 4; k++) tuft(c, 1060 + k * 14, 1990, 180, 5, 0.04 * Math.sin(t * 0.5 + k) * bz, c.fillStyle as string, k + 760, 6); }, 7);
 }
 function prayerLights(t: number): Light[] {
@@ -538,11 +573,11 @@ function prayerLights(t: number): Light[] {
 const [BRA, BRB] = SHOT_RANGE("bridge");
 const B_PEN = CUE("penduduk"), B_JAM = CUE("jambatan"), B_LEM = CUE("lemah"), B_BIN = CUE("bingung");
 const BR_GY = 1000, BR_H = SIZE.wide, BR_TH = SIZE.remaja * SIZE.wide;
-const BR_TEEN = { x: 420 }, BR_VILL = { xs: 1230, xe: 700, seed: 6 };
+const BR_TEEN = { x: 400 }, BR_VILL = { xs: 1230, xe: 800, seed: 6 };
 const BR_STEP = 0.69 * BR_H * 0.85;
-const brView = (t: number): View => t < B_JAM ? { k: move(t, BRA, B_JAM, 1.0, 1.035), fx: 540, fy: 960 } : { k: move(t, B_JAM, BRB, 1.3, 1.36), fx: move(t, B_JAM, BRB, 560, 552), fy: 862 };
+const brView = (t: number): View => t < B_JAM ? { k: move(t, BRA, B_JAM, 1.0, 1.035), fx: 540, fy: 960 } : { k: move(t, B_JAM, BRB, 1.3, 1.36), fx: move(t, B_JAM, BRB, 600, 592), fy: 815 };
 function brVillager(t: number): { x: number; walk?: number; pose: SidePose } {
-  if (t >= B_JAM) return { x: BR_VILL.xe - 10, pose: { dir: -1, sit: 0.14 * BR_H, lean: 0.5, head: 0.3 + 0.04 * Math.sin(t * 0.6), reachF: [BR_TEEN.x + 120, BR_GY - 0.17 * BR_H], gripF: "open", armB: [0.5, 1.4], idle: { t, seed: BR_VILL.seed, amount: 0.3 } } };
+  if (t >= B_JAM) return { x: BR_VILL.xe - 10, pose: { dir: -1, sit: 0.2 * BR_H, lean: 0.42, head: 0.3 + 0.04 * Math.sin(t * 0.6), reachF: [BR_TEEN.x + 190, BR_GY - 0.2 * BR_H], gripF: "open", armB: [0.5, 1.4], idle: { t, seed: BR_VILL.seed, amount: 0.3 } } };
   const T = 1.5, D = BR_VILL.xs - BR_VILL.xe, dist = Math.min(D, (D / (B_JAM - 0.25 - B_PEN - T / 2)) * rampInt(t - B_PEN, T));
   const v = D / (B_JAM - 0.25 - B_PEN - T / 2), slow = 1 - move(t, B_JAM - 0.9, B_JAM - 0.25, 0, 1);
   const x = BR_VILL.xs - Math.min(D, v * rampInt(t - B_PEN, T)) * 1;
@@ -586,14 +621,14 @@ function brDeck(g: C2, p: Pal) {
   g.fillStyle = conc2; g.fillRect(-PAD, BR_GY + 48, W + 2 * PAD, 34);
   for (let k = 0; k < 6; k++) { const x = 60 + k * 200; g.fillStyle = dk; g.fillRect(x, BR_GY + 44, 10, 18); if (lit(p)) { g.fillStyle = "rgba(130,70,30,0.35)"; g.fillRect(x - 2, BR_GY + 60, 14, 26); } }
   // under the deck: deep shadow, two piers into the water, swallow mud nests
-  g.fillStyle = K(p, "#3a3226", "#03050a"); g.fillRect(-PAD, BR_GY + 82, W + 2 * PAD, 40);
+  g.fillStyle = K(p, "#6a5a46", "#05080f"); g.fillRect(-PAD, BR_GY + 82, W + 2 * PAD, 24);
   for (const px of [170, 910]) { g.fillStyle = conc2; g.fillRect(px - 34, BR_GY + 82, 68, 200); g.strokeStyle = ink(p); g.lineWidth = 2; g.strokeRect(px - 34, BR_GY + 82, 68, 200); if (lit(p)) { g.fillStyle = "rgba(70,90,50,0.45)"; g.fillRect(px - 34, BR_GY + 230, 68, 52); } }
   for (let k = 0; k < 4; k++) { g.fillStyle = K(p, "#7a6448", "#0a0f1b"); g.beginPath(); g.ellipse(330 + k * 110, BR_GY + 92, 14, 9, 0, 0, Math.PI); g.fill(); }
   // banks + water (water painted here; glints live)
   g.fillStyle = K(p, "#8e7c58", "#0d1324"); g.beginPath(); g.moveTo(-PAD, BR_GY + 120); g.quadraticCurveTo(80, BR_GY + 180, 200, BR_GY + 260); g.lineTo(-PAD, BR_GY + 300); g.closePath(); g.fill();
   g.beginPath(); g.moveTo(W + PAD, BR_GY + 120); g.quadraticCurveTo(1000, BR_GY + 190, 880, BR_GY + 270); g.lineTo(W + PAD, BR_GY + 300); g.closePath(); g.fill();
   const wg = g.createLinearGradient(0, BR_GY + 250, 0, 1700); wg.addColorStop(0, K(p, "#e6cfa0", "#3a3450")); wg.addColorStop(1, K(p, "#a89070", "#141a2c")); g.fillStyle = wg; g.fillRect(-PAD, BR_GY + 260, W + 2 * PAD, 600);
-  g.fillStyle = K(p, "rgba(60,44,30,0.5)", "rgba(2,3,8,0.6)"); g.fillRect(-PAD, BR_GY + 260, W + 2 * PAD, 70); // the bridge's reflection/shadow on the water
+  g.fillStyle = K(p, "rgba(60,44,30,0.22)", "rgba(2,3,8,0.35)"); g.fillRect(-PAD, BR_GY + 260, W + 2 * PAD, 50); // the bridge's reflection/shadow on the water
   for (let k = 0; k < 9; k++) rock(g, p, 20 + k * 130 + 30 * hs(k, 5), BR_GY + 285 + 30 * hs(k, 6), 10 + 14 * hs(k, 7), k + 40);
   for (let k = 0; k < 30; k++) tuft(g, -PAD + k * 22, BR_GY + 150 + k * 4, 30 + 20 * hs(k, 8), 6, 0.08, K(p, "#4e5a30", "#06101a"), k + 60, 1.6);
   for (let k = 0; k < 22; k++) tuft(g, W + PAD - k * 20, BR_GY + 150 + k * 5, 30 + 20 * hs(k, 9), 6, -0.08, K(p, "#4e5a30", "#06101a"), k + 90, 1.6);
@@ -601,7 +636,7 @@ function brDeck(g: C2, p: Pal) {
   g.fillStyle = K(p, "#7a6a48", "#0a0f1c"); g.beginPath(); g.moveTo(-PAD, 1620); g.quadraticCurveTo(540, 1580, W + PAD, 1630); g.lineTo(W + PAD, H + PAD); g.lineTo(-PAD, H + PAD); g.closePath(); g.fill();
   for (let k = 0; k < 60; k++) tuft(g, hs(k, 11) * (W + 2 * PAD) - PAD, 1610 + hs(k, 12) * 300, 40 + 40 * hs(k, 13), 7, 0.05, K(p, "#56502e", "#070c18"), k + 130, 2);
   // the villager's bicycle leaned on the far rail at the right end, a chevron sign at the end of the bridge
-  { const bx = 960, by = BR_GY - 8, r = 0.17 * BR_H; g.strokeStyle = dk; g.lineWidth = 4; for (const wx of [bx - 0.5 * BR_H * 0.5, bx + 0.5 * BR_H * 0.5]) { g.beginPath(); g.arc(wx, by - r, r, 0, TAU); g.stroke(); }
+  { const bx = 40, by = BR_GY - 8, r = 0.17 * BR_H; g.strokeStyle = dk; g.lineWidth = 4; for (const wx of [bx - 0.5 * BR_H * 0.5, bx + 0.5 * BR_H * 0.5]) { g.beginPath(); g.arc(wx, by - r, r, 0, TAU); g.stroke(); }
     g.lineWidth = 5; g.beginPath(); g.moveTo(bx - 0.125 * BR_H, by - r); g.lineTo(bx, by - r - 0.15 * BR_H); g.lineTo(bx + 0.125 * BR_H, by - r); g.moveTo(bx, by - r - 0.15 * BR_H); g.lineTo(bx - 0.03 * BR_H, by - r - 0.24 * BR_H); g.moveTo(bx + 0.1 * BR_H, by - r - 0.27 * BR_H); g.lineTo(bx + 0.125 * BR_H, by - r); g.stroke();
     g.fillStyle = dk; g.fillRect(bx - 0.06 * BR_H, by - r - 0.25 * BR_H, 0.07 * BR_H, 10); g.fillRect(bx + 0.08 * BR_H, by - r - 0.28 * BR_H, 0.07 * BR_H, 6);
     g.strokeStyle = K(p, "#6a5a3c", "#0a0f1b"); g.lineWidth = 2; g.strokeRect(bx + 0.13 * BR_H, by - r - 0.3 * BR_H, 0.08 * BR_H, 0.06 * BR_H); }

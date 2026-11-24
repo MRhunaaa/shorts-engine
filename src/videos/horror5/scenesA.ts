@@ -132,6 +132,7 @@ function thicket(k: C2, p: Pal, x0: number, x1: number, yb: number, topY: (x: nu
   k.lineTo(x1, yb + 6); k.closePath(); k.fill();
   const N = Math.floor((x1 - x0) / 9);
   for (let i = 0; i < N; i++) { const x = x0 + hash(i * 1.37 + seed) * (x1 - x0), ty = topY(x), yy = ty + 10 + Math.pow(hash(i * 2.9 + seed), 0.8) * (yb - ty), r = 14 + 26 * hash(i * 4.4); k.fillStyle = col; k.beginPath(); k.arc(x, yy - r * 0.4, r, 0, TAU); k.fill(); }
+  for (let x = x0; x < x1; x += 46) { const ty = topY(x), r = Math.min(yb - ty, 44 + 56 * hash(x * 0.37 + seed)) * 0.9; if (r < 8) continue; k.beginPath(); k.arc(x + 20 * hash(x + seed), ty + r * 0.75, r, 0, TAU); k.fill(); } // big leafy lobes
   // edge bumps + leaves sticking out of the top silhouette
   for (let x = x0; x < x1; x += 22) { const ty = topY(x); for (let j = 0; j < 3; j++) { const a = -Math.PI / 2 + (hash(x * 0.1 + j + seed) - 0.5) * 2.2, L = 16 + 18 * hash(x + j * 3); k.save(); k.translate(x + j * 7, ty + 12); k.rotate(a + Math.PI / 2); k.beginPath(); k.moveTo(0, 0); k.quadraticCurveTo(-L * 0.4, -L * 0.5, 0, -L); k.quadraticCurveTo(L * 0.4, -L * 0.5, 0, 0); k.fill(); k.restore(); } }
   for (let i = 0; i < 14; i++) { const x = x0 + hash(i * 6.6 + seed) * (x1 - x0); fern(k, x, topY(x) + 30, 90 + 70 * hash(i * 2.2), -2.2 + 2.6 * hash(i * 8.8), 0, col); }
@@ -185,7 +186,7 @@ function houseBack(k: C2, p: Pal, x: number, y: number, s: number, w: number) {
   return { door: [dx + dw / 2, fy - 1.0 * s] as P2, sill: [dx + dw / 2, fy] as P2, win: [wx + ww / 2, wy + wh / 2] as P2, stairs0: [sx0, y] as P2, perch: [x + w * 0.05, fy + 0.55 * s, x + w * 0.4] as number[] };
 }
 function roostHens(c: C2, p: Pal, x0: number, x1: number, y: number, s: number, t: number) {
-  for (let i = 0; i < 3; i++) { const x = lerp(x0, x1, 0.2 + i * 0.3), br = 0.02 * s * Math.sin(t * 1.6 + i * 2); c.fillStyle = pc(p, i === 1 ? "#7a4a2a" : "#a88456", "#0a1020");
+  s *= 0.6; for (let i = 0; i < 3; i++) { const x = lerp(x0, x1, 0.2 + i * 0.3), br = 0.02 * s * Math.sin(t * 1.6 + i * 2); c.fillStyle = pc(p, i === 1 ? "#4a2e1c" : "#6a5236", "#0a1020");
     c.beginPath(); c.ellipse(x, y - 0.17 * s - br, 0.2 * s, 0.15 * s + br, 0, 0, TAU); c.fill(); c.beginPath(); c.moveTo(x - 0.15 * s, y - 0.22 * s); c.quadraticCurveTo(x - 0.32 * s, y - 0.42 * s, x - 0.26 * s, y - 0.16 * s); c.fill();
     c.beginPath(); c.arc(x + 0.14 * s, y - 0.28 * s - br, 0.065 * s, 0, TAU); c.fill(); c.fillStyle = pc(p, "#8a2a1a", "#0c1428"); c.beginPath(); c.ellipse(x + 0.14 * s, y - 0.35 * s - br, 0.03 * s, 0.022 * s, 0, 0, TAU); c.fill(); }
 }
@@ -235,8 +236,8 @@ function surau(k: C2, p: Pal, x: number, y: number, s: number) {
 
 // ================================================================== 1 HOOK (night, behind the stilt house: the teen at the edge of the bushes, the terap beyond)
 const HOOK_SEJAM = CUE("hookSejam");
-const HK = { teenX: 640, feet: 1092, treeX: 380, treeY: 846, treeH: 770, houseX: 820, houseY: 1004, hs: 250 };
-const thicketTop = (x: number) => 960 - 200 * clamp(Math.abs(x - 380) / 520) - 60 * Math.max(0, (x - 800) / 300) + 80 * clamp((x - 700) / 200);
+const HK = { teenX: 600, feet: 1092, treeX: 380, treeY: 846, treeH: 770, houseX: 760, houseY: 1004, hs: 250, hw: 620 };
+const thicketTop = (x: number) => 890 - 250 * clamp((Math.abs(x - 380) - 150) / 280) + 170 * clamp((x - 640) / 160);
 function hookBack(k: C2, p: Pal) {
   moonSky(k, p, -200, -200, 1480, 1100, 860, 300, 40, 3);
   treeline(k, p, -200, 1300, 800, 120, 7, pc(p, "#57513f", "#0a1222"));
@@ -256,9 +257,9 @@ function hookGround(k: C2, p: Pal) {
   // longkang (drain) along the right with dark water
   k.fillStyle = pc(p, "#c4bcaa", "#18223a"); k.fillRect(-200, 1500, 1480, 8); k.fillStyle = pc(p, "#4a4a42", "#03060c"); k.fillRect(-200, 1508, 1480, 24); k.fillStyle = pc(p, "#c4bcaa", "#18223a"); k.fillRect(-200, 1532, 1480, 8);
 }
-function hookHouse(k: C2, p: Pal) { houseBack(k, p, HK.houseX, HK.houseY, HK.hs, 2000); }
+const DUMMY = { mode: "dark" } as Pal, dummyCtx = () => document.createElement("canvas").getContext("2d")!;
+const HKP = houseBack(dummyCtx(), DUMMY, HK.houseX, HK.houseY, HK.hs, HK.hw);
 function hookShot(): Shot {
-  let HP: ReturnType<typeof houseBack> | null = null;
   return {
     name: "hook", a: HA, b: HB, dust: 0.3,
     draw: (c, p, u, t, L) => {
@@ -277,9 +278,8 @@ function hookShot(): Shot {
       L(0.9); cached(c, p, "h5_hook_thicket", -200, 560, 1480, 560, 0.7, (k) => thicket(k, p, -200, 1280, 1060, thicketTop, 21, pc(p, "#3a3424", "#050a16")));
       fireflies(c, t, 9, 0, 900, 700, 980, 5, 0.4 + 0.6 * cr);
       L(1); cached(c, p, "h5_hook_gnd", -200, 960, 1480, 1080, 0.6, (k) => hookGround(k, p));
-      cached(c, p, "h5_hook_house", 560, -200, 720, 1240, 0.8, (k) => { HP = hookHouse(k, p) as ReturnType<typeof houseBack>; });
-      if (!HP) HP = houseBack(document.createElement("canvas").getContext("2d")!, p, HK.houseX, HK.houseY, HK.hs, 2000);
-      { const H0 = HP!; // live: moths at the door light, a cicak on the wall stalking one, curtain, hens roosting, the cat on the stairs
+      cached(c, p, "h5_hook_house", 560, -200, 720, 1240, 0.8, (k) => { houseBack(k, p, HK.houseX, HK.houseY, HK.hs, HK.hw); });
+      { const H0 = HKP; // live: moths at the door light, a cicak on the wall stalking one, curtain, hens roosting, the cat on the stairs
         for (let m = 0; m < 4; m++) { const a = t * (1 + 0.3 * m) + m * 2.1; moth(c, p, H0.door[0] + Math.cos(a) * 50 + m * 8, H0.door[1] - 160 + Math.sin(a * 1.3) * 40 + m * 20, 5, 0.5 + 0.5 * Math.sin(t * 20 + m), Math.sin(a) * 0.5); }
         cicak(c, p, H0.door[0] - 120 + 10 * Math.sin(t * 0.3), H0.door[1] - 120, 26, -1.3, t);
         c.fillStyle = pc(p, "#d8b8a0", "#2a2030"); { const X = H0.win[0] - 0.45 * HK.hs, Y = H0.win[1] - 0.5 * HK.hs, sw = 4 * Math.sin(t * 0.8) * br; c.beginPath(); c.moveTo(X, Y); c.lineTo(X + 0.35 * HK.hs, Y); c.quadraticCurveTo(X + 0.25 * HK.hs + sw, Y + 0.5 * HK.hs, X + 0.3 * HK.hs + sw * 1.5, Y + HK.hs); c.lineTo(X, Y + HK.hs); c.closePath(); c.fill(); }
@@ -302,8 +302,8 @@ function hookShot(): Shot {
       return [
         { k: "spot", x: 860, y: 300, r: 260, i: 0.55, col: MOON }, { k: "spot", x: 600, y: 650, r: 1100, i: 0.1, col: MOON },
         { k: "spot", x: HK.treeX + 60, y: HK.treeY - 150, r: 420, i: 0.3, col: MOON }, { k: "spot", x: 700, y: 840, r: 500, i: 0.2, col: MOON },
-        { k: "cone", ox: 1080, oy: 380, tx: 760, ty: 1080, w: 260, r: 330, i: 0.45 * flick(t * 0.2), col: WARM, beam: 0.25 },
-        { k: "spot", x: 1080, y: 420, r: 300, i: 0.5, col: WARM },
+        { k: "cone", ox: HKP.door[0], oy: HKP.door[1] - 60, tx: HK.teenX + 60, ty: HK.feet - 40, w: 280, r: 360, i: 0.45 * flick(t * 0.2), col: WARM, beam: 0.25 },
+        { k: "spot", x: HKP.door[0], y: HKP.door[1], r: 300, i: 0.5, col: WARM }, { k: "spot", x: HKP.win[0], y: HKP.win[1], r: 240, i: 0.35, col: WARM },
         { k: "spot", x: HK.teenX + 40, y: HK.feet - 0.6 * TEEN, r: 420, i: 0.18 - 0.04 * tilt, col: MOON },
         { k: "spot", x: 500, y: 1500, r: 600, i: 0.1, col: MOON },
       ];
@@ -356,14 +356,14 @@ const KECIL = CUE("kecil"), WEND = TL.walks[0][1];
 const SFEET = 1092, SPX = SIZE.wide / 1.65; // px per metre at his plane
 const STR = 0.62, KST = (0.345 * STR * TEEN) / Math.PI;
 const sPh = (t: number) => (walkPhase(Math.min(t, WEND - 1e-3)) ?? 0) + Math.PI / 2;
-const X0 = 780;
+const SHX = 700, SHW = 900, X0 = SHX + 0.42 * SHW - 1.2 * SPX - 10;
 const herX = (t: number) => X0 - KST * (sPh(t) - sPh(SA));
 const BE = herX(KECIL) + 40; // bush front edge (his plane)
-const camS = (t: number) => { const tt = Math.min(t, KECIL); return herX(tt) - move(tt, SA, KECIL, 640, 470) - 40 * move(t, KECIL, SB, 0, 1); };
+const camS = (t: number) => { const tt = Math.min(t, KECIL); return herX(tt) - move(tt, SA, KECIL, 520, 470) - 40 * move(t, KECIL, SB, 0, 1); };
 const CAMS_END = camS(SB);
 const FS = { sky: 0.03, far: 0.15, yard: 0.55, main: 1, near: 1.3 };
 const SY = { far: 830, yard: 1000 };
-const bushTop = (x: number) => 260 + 140 * Math.sin(x * 0.004 + 1) * 0.5 + 90 * clamp((x - (BE - 260)) / 260);
+const bushTop = (x: number) => { const e = Math.pow(clamp((BE - x) / 340), 0.55); return SFEET + 20 - (130 + 690 * e) + 70 * Math.sin(x * 0.011 + 1) * e + 50 * Math.sin(x * 0.027) * e; };
 function sBack(k: C2, p: Pal) { moonSky(k, p, -200, -200, 1480, 1300, 900, 260, 30, 17); }
 function sFar(k: C2, p: Pal) {
   treeline(k, p, -500, 1500, SY.far, 150, 23, pc(p, "#56503e", "#09111f"));
@@ -391,19 +391,20 @@ function sMainBack(k: C2, p: Pal) {
   k.fillStyle = pc(p, "#9a7a52", "#0e1424"); k.fillRect(300, 1556, 140, 50); if (lit(p)) { k.strokeStyle = p.ink; k.lineWidth = 1.5; k.strokeRect(300, 1556, 140, 50); }
   k.fillStyle = pc(p, "#8a6a40", "#0b1222"); k.beginPath(); k.ellipse(-300, 1250, 34, 26, 0.3, 0, TAU); k.fill();
   k.fillStyle = pc(p, "#7c8e9a", "#0e1830"); k.beginPath(); k.ellipse(1230, 1120, 60, 16, 0, 0, TAU); k.fill(); if (lit(p)) { k.strokeStyle = p.ink; k.lineWidth = 1.5; k.stroke(); }
-  houseBack(k, p, 900, SFEET, SPX, 1100);
+  houseBack(k, p, SHX, SFEET, SPX, SHW);
   // banana clump at the bush corner (static trunk; leaves live)
 }
-const SH = houseBack(document.createElement("canvas").getContext("2d")!, { mode: "dark" } as Pal, 900, SFEET, SPX, 1100);
+const SH = houseBack(dummyCtx(), DUMMY, SHX, SFEET, SPX, SHW);
 function sBush(k: C2, p: Pal) { thicket(k, p, -1500, BE, SFEET + 26, bushTop, 31, pc(p, "#332e20", "#040914")); }
 function semakSet(c: C2, p: Pal, t: number, L: (d: number) => void, camX: number, who: boolean) {
   const br = breeze(t), cr = cricketsOn(t), lay = (d: number, f: number) => { L(d); c.translate(-camX * f, 0); };
   lay(0.5, FS.sky); cached(c, p, "h5_s_sky", -200, -200, 1480, 1300, 0.5, (k) => sBack(k, p));
   { const q = ((t - SA) * 0.05) % 1; flyer(c, 200 + q * 700, 380 + 40 * Math.sin(q * 6), 12, 0.5 + 0.5 * Math.sin(t * 8), pc(p, "#2a2018", "#03050a")); }
   lay(0.6, FS.far); cached(c, p, "h5_s_far", -500, 400, 2000, 760, 0.6, (k) => sFar(k, p));
+  coconut(c, p, 560, SY.far + 6, 560, 0.08, t, br, 7, pc(p, "#4a4234", "#070b16")); coconut(c, p, 1240, SY.far + 4, 480, -0.1, t, br, 9, pc(p, "#4a4234", "#070b16"));
   veilV(c, p, 560, SY.far + 60, 0, 0.32 * mist(t) / 0.15 * 0.6, -500, 2000);
   lay(0.8, FS.yard); cached(c, p, "h5_s_yard", -900, 480, 2600, 900, 0.6, (k) => sYard(k, p));
-  { const s = SPX * 0.55; coconut(c, p, 200, SY.yard - 10, 9 * s, 0.08, t, br, 7, pc(p, "#4a4234", "#070b16")); banana(c, p, -260, SY.yard, 3.4 * s, t, br, 3); banana(c, p, 620, SY.yard + 6, 3.0 * s, t, br, 6);
+  { const s = SPX * 0.55; banana(c, p, -260, SY.yard, 3.4 * s, t, br, 3); banana(c, p, 620, SY.yard + 6, 3.0 * s, t, br, 6);
     clothes(c, p, 330, 760, SY.yard - 1.8 * s, SY.yard + 10, t, br, who ? 1 : 0.4);
     for (let i = 0; i < 3; i++) { const x = -640 + 1.5 * s + Math.cos(t * 1.4 + i * 2) * 20, y = SY.yard - 6.7 * s + Math.sin(t * 1.9 + i) * 14; moth(c, p, x, y, 3, 0.5 + 0.5 * Math.sin(t * 25 + i)); }
     const ox = -640, oy = SY.yard - 7.5 * s; c.fillStyle = pc(p, "#2a2018", "#04070e"); c.beginPath(); c.ellipse(ox, oy - 12, 8, 12, 0, 0, TAU); c.fill(); c.beginPath(); c.ellipse(ox + 1, oy - 27, 7, 6, 0, 0, TAU); c.fill(); } // owl on the pole
@@ -426,7 +427,7 @@ function semakSet(c: C2, p: Pal, t: number, L: (d: number) => void, camX: number
   cached(c, p, "h5_s_bush", -1500, 0, BE + 60 + 1500, SFEET + 140, 0.6, (k) => sBush(k, p));
   // the bush closes behind him: sprigs at the edge part while he pushes through, then swing back and settle (eased)
   { const push = who ? clamp(1 - Math.abs(herX(t) - BE + 40) / 160) : 0, after = who ? Math.max(0, t - KECIL - 0.4) : 9, ring = who ? Math.exp(-after / 0.9) * Math.sin(after * 4.2) * (t > KECIL + 0.4 ? 1 : 0) : 0;
-    for (let i = 0; i < 7; i++) { const y = SFEET - 60 - i * 90, x = BE - 10 + 14 * hash(i), ang = -0.5 - 0.9 * push * (1 - i * 0.08) + 0.35 * ring + 0.05 * Math.sin(t * 0.8 + i) * br;
+    for (let i = 0; i < 7; i++) { const x = BE - 30 - i * 48 + 14 * hash(i), y = bushTop(x) + 50, ang = -0.4 - 0.15 * i - 0.9 * push * (1 - i * 0.08) + 0.35 * ring + 0.05 * Math.sin(t * 0.8 + i) * br;
       c.save(); c.translate(x, y); c.rotate(ang); c.fillStyle = pc(p, "#332e20", "#040914"); c.strokeStyle = c.fillStyle as string; c.lineWidth = 4; c.beginPath(); c.moveTo(0, 0); c.lineTo(70, -10); c.stroke();
       for (let j = 0; j < 6; j++) { c.save(); c.translate(15 + j * 11, -2 - j * 1.6); c.rotate((j % 2 ? 1 : -1) * 0.9); c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(-7, -11, 0, -22); c.quadraticCurveTo(7, -11, 0, 0); c.fill(); if (lit(p)) { c.strokeStyle = carve(p, 0.7); c.lineWidth = 1; c.beginPath(); c.moveTo(0, -2); c.lineTo(0, -20); c.stroke(); } c.restore(); }
       c.restore(); }
@@ -441,7 +442,7 @@ const sLights = (t: number, camX: number, who: boolean): Light[] => {
     { k: "spot", x: 900 - camX * FS.sky, y: 260, r: 300, i: 0.45, col: MOON }, { k: "spot", x: 540, y: 800, r: 1300, i: 0.1, col: MOON },
     { k: "cone", ox: SH.door[0] + ox, oy: SH.door[1] - 150, tx: SH.stairs0[0] + ox - 120, ty: SFEET + 40, w: 330, r: 420, i: 0.55, col: WARM, beam: 0.2 },
     { k: "spot", x: SH.door[0] + ox, y: SH.door[1] - 200, r: 420, i: 0.5, col: WARM }, { k: "spot", x: SH.win[0] + ox, y: SH.win[1], r: 300, i: 0.35, col: WARM },
-    { k: "spot", x: BE + ox - 200, y: 700, r: 600, i: 0.16, col: MOON }, { k: "spot", x: -640 * FS.yard - camX * FS.yard + 60, y: SY.yard - 400, r: 260, i: 0.3, col: WARM },
+    { k: "spot", x: BE + ox - 260, y: 560, r: 700, i: 0.3, col: MOON }, { k: "spot", x: -640 + 1.5 * SPX * 0.55 - camX * FS.yard, y: SY.yard - 6.5 * SPX * 0.55, r: 260, i: 0.3, col: WARM },
   ];
   if (who) ls.push({ k: "spot", x: hx + 30, y: SFEET - 0.55 * TEEN, r: 440, i: 0.2 * (1 - move(t, KECIL, KECIL + 0.8, 0, 1)), col: MOON });
   return ls;
@@ -457,7 +458,7 @@ function goneShot(): Shot {
 
 // ================================================================== 5 SEARCH (torches at the bush + riverbank, police car beacon, 8 healers with lanterns)
 const KEL = CUE("keluarga"), POL = CUE("polis");
-const RP = { carX: 60, carY: 820, cs: 150, bankY: 900, hs: 0.58 * ADULT, mainY: 1080, ms: 0.85 * ADULT };
+const RP = { carX: 60, carY: 820, cs: 150, bankY: 900, hs: 0.56 * ADULT, mainY: 1050, ms: 0.72 * ADULT };
 function patrolCar(k: C2, p: Pal, x: number, y: number, s: number) {
   const L = lit(p), w = 4.5 * s, r = 0.32 * s;
   k.fillStyle = shade(p, 0.5); k.beginPath(); k.ellipse(x + w / 2, y + 3, w * 0.55, 0.1 * s, 0, 0, TAU); k.fill();
@@ -493,11 +494,11 @@ function rMain(k: C2, p: Pal) {
   for (let i = 0; i < 18; i++) { const x = 100 + i * 50 + 20 * hash(i), y = 1110 + 30 * hash(i * 2); k.fillStyle = shade(p, 0.3); k.beginPath(); k.ellipse(x, y, 16, 6, 0, 0, TAU); k.fill(); } // trampled footprints
   k.strokeStyle = pc(p, "#8a6a48", "#0b1222"); k.lineWidth = 3; for (let i = 0; i < 6; i++) { k.beginPath(); k.moveTo(600 + i * 60, 1140 + 30 * hash(i)); k.lineTo(640 + i * 60, 1130 + 30 * hash(i * 3)); k.stroke(); } // broken twigs
 }
-const healerX = (i: number, t: number) => { const ph = Math.max(0, t - KEL) * (TAU / 1.15); return { x: 1180 + i * 72 - ph * ((0.345 * 0.72 * RP.hs) / Math.PI), ph }; };
+const healerX = (i: number, t: number) => { const ph = Math.max(0, t - KEL) * (TAU / 1.15); return { x: 1100 + i * 92 - ph * ((0.345 * 0.85 * RP.hs) / Math.PI), ph }; };
 const villager = (t: number) => [
-  { x: 170, d: 1 as const, seed: 3, sweep: 0.5 + 0.25 * Math.sin(t * 0.55), ph: 0 },
-  { x: 330, d: -1 as const, seed: 5, sweep: 0.6 + 0.2 * Math.sin(t * 0.47 + 2), ph: 1 },
-  { x: 520, d: -1 as const, seed: 8, sweep: 0.45 + 0.25 * Math.sin(t * 0.4 + 4), ph: 2 },
+  { x: 250, d: -1 as const, seed: 3, sweep: 0.5 + 0.5 * Math.sin(t * 0.55), ph: 0 },
+  { x: 430, d: -1 as const, seed: 5, sweep: 0.5 + 0.5 * Math.sin(t * 0.47 + 2), ph: 1 },
+  { x: 600, d: -1 as const, seed: 8, sweep: 0.5 + 0.5 * Math.sin(t * 0.4 + 4), ph: 2 },
 ];
 const searchJ = new Map<string, ReturnType<typeof orangKampung>>();
 function searchShot(): Shot {
@@ -520,7 +521,7 @@ function searchShot(): Shot {
       // 8 healers walk in along the riverbank path, lanterns swinging gently
       L(0.85);
       for (let i = 7; i >= 0; i--) { const { x, ph } = healerX(i, t); if (x > 1320 || x < -200) continue;
-        const walking = t > KEL - 0.3, pose = { dir: -1 as const, ...(walking ? { walk: ph + i * 0.7 } : {}), ...(i % 2 === 0 ? { armF: [0.5 + 0.06 * Math.sin(ph + i), 0.95] as [number, number], gripF: "fist" as const } : {}), head: 0.06 };
+        const walking = t > KEL - 0.3, pose = { dir: -1 as const, ...(walking ? { walk: ph + i * 0.7, stride: 0.85 } : {}), ...(i % 2 === 0 ? { armF: [0.5 + 0.06 * Math.sin(ph + i), 0.95] as [number, number], gripF: "fist" as const } : {}), head: 0.06 };
         const J = ustaz(c, p, x, RP.bankY + 6, RP.hs, p.fig, pose, { t, seed: 11 + i });
         if (i % 2 === 0) { const sw = 0.12 * Math.sin(ph * 2 + i); c.save(); c.translate(J.AF.ha[0], J.AF.ha[1] + 4); c.rotate(sw); lantern(c, p, 0, 0, 0.17 * RP.hs, p.fig, 1, t + i); c.restore(); } }
       fogBand(c, p, 930, 60, (lit(p) ? 0.18 : 0.24) * ms / 0.45, t * 0.7, 9);
@@ -529,8 +530,8 @@ function searchShot(): Shot {
       for (let i = 0; i < 5; i++) { const x = 60 + i * 120, y = 720 + 60 * hash(i), sh = 0.12 * Math.sin(t * 1.1 + i * 1.7); c.save(); c.translate(x, y); c.rotate(sh); c.fillStyle = pc(p, "#332e20", "#040914"); for (let j = 0; j < 5; j++) { c.beginPath(); c.ellipse(j * 12 - 24, -j * 6, 16, 7, -0.6 + j * 0.3, 0, TAU); c.fill(); } c.restore(); }
       // villagers + the first officer, torches sweeping slowly into the bush
       const vs = villager(t);
-      for (const v of vs) { const J = orangKampung(c, p, v.x, RP.mainY, RP.ms * (0.96 + 0.04 * v.ph), p.fig, { dir: v.d, armF: [v.d > 0 ? 1.3 * v.sweep + 0.4 : 1.3 * v.sweep + 0.4, 0.2], head: -0.12 + 0.08 * Math.sin(t * 0.5 + v.ph), jaw: v.ph === 1 ? 0.35 * Math.pow(Math.max(0, Math.sin((t - RA) * 1.6)), 3) : 0 }, { t, seed: v.seed, torch: true }); searchJ.set("v" + v.ph, J); }
-      { const J = polis(c, p, 760, RP.mainY + 6, RP.ms, p.fig, { dir: -1, armF: [1.1 + 0.25 * Math.sin(t * 0.45 + 1), 0.25], head: -0.05 }, { t, seed: 1, torch: true }); searchJ.set("p", J); }
+      for (const v of vs) { const J = orangKampung(c, p, v.x, RP.mainY, RP.ms * (0.96 + 0.04 * v.ph), p.fig, { dir: v.d, armF: [0.75 + 0.2 * v.sweep, -(0.85 + 0.15 * v.sweep)], head: -0.12 + 0.08 * Math.sin(t * 0.5 + v.ph), jaw: v.ph === 1 ? 0.35 * Math.pow(Math.max(0, Math.sin((t - RA) * 1.6)), 3) : 0 }, { t, seed: v.seed, torch: true }); searchJ.set("v" + v.ph, J); }
+      { const J = polis(c, p, 800, RP.mainY + 6, RP.ms, p.fig, { dir: -1, armF: [0.8 + 0.1 * Math.sin(t * 0.45 + 1), -0.9 - 0.1 * Math.sin(t * 0.45 + 1)], head: -0.05 }, { t, seed: 1, torch: true }); searchJ.set("p", J); }
       for (let m = 0; m < 5; m++) { const a = t * (1.1 + 0.2 * m) + m * 1.7; moth(c, p, 380 + Math.cos(a) * 60 + m * 30, 700 + Math.sin(a * 1.3) * 50 - m * 10, 4, 0.5 + 0.5 * Math.sin(t * 22 + m), Math.sin(a) * 0.5); }
       frog(c, p, 960, 1200, 34, cr * Math.pow(Math.max(0, Math.sin(t * 7.1)), 2), -1);
       fg(c, p, L, () => { tussock(c, -10, 1990, 330, 16, 0.1 * Math.sin(t * 0.8) * br, 720, p.fig, 8); tussock(c, 1110, 2000, 280, 14, 0.12 * Math.sin(t * 0.7 + 1) * br, 730, p.fig, 8); }, 8);
@@ -541,7 +542,7 @@ function searchShot(): Shot {
         { k: "spot", x: RP.carX + 2.3 * RP.cs, y: RP.carY - 1.4 * RP.cs, r: 520 + 120 * b, i: 0.12 + 0.3 * b, col: BLUE },
         { k: "cone", ox: RP.carX + 4.5 * RP.cs, oy: RP.carY - 0.7 * RP.cs, tx: RP.carX + 9 * RP.cs, ty: RP.carY + 40, w: 140, r: 200, i: 0.3, col: TORCH, beam: 0.3 },
       ];
-      for (const key of ["v0", "v1", "v2", "p"]) { const J = searchJ.get(key); if (!J) continue; const L0 = torchConeOf(J, 520, 150, 0.85 * flick(t + key.length), TORCH, 0.8); if (L0) ls.push(L0); }
+      for (const key of ["v0", "v1", "v2", "p"]) { const J = searchJ.get(key); if (!J) continue; const L0 = torchConeOf(J, 420, 130, 0.85 * flick(t + key.length), TORCH, 0.8); if (L0) ls.push(L0); }
       for (let i = 0; i < 8; i += 2) { const { x } = healerX(i, t); if (x < 1250) ls.push({ k: "spot", x: x - 30, y: RP.bankY - 0.45 * RP.hs, r: 170, i: 0.55 * flick(t + i), col: WARM }); }
       return ls;
     },
