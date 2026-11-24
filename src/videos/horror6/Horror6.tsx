@@ -253,7 +253,7 @@ const TitleCard: React.FC<{ t: number }> = ({ t }) => {
   const line = (txt: string, top: number, delay: number) => {
     const b = easeOut((t - t0 - delay) / 0.8);
     return <div style={{ position: "absolute", left: 0, right: 0, top, textAlign: "center", opacity: b * out, transform: `scale(${1.04 - 0.04 * b})`,
-      fontFamily: STAMP, fontSize: 150, color: "#c4121a", letterSpacing: 30 - 22 * b, textShadow: "0 0 30px rgba(200,0,0,0.35)" }}>{txt}</div>;
+      fontFamily: STAMP, fontSize: txt.length > 6 ? 112 : 150, color: "#c4121a", letterSpacing: (txt.length > 6 ? 14 : 30) - (txt.length > 6 ? 10 : 22) * b, textShadow: "0 0 30px rgba(200,0,0,0.35)" }}>{txt}</div>;
   };
   const sub = easeOut((t - t0 - 0.9) / 0.8) * out;
   return <AbsoluteFill style={{ background: `rgba(0,0,0,${bg * 0.62})` }}>{a > 0 && <>{line("SUARA", 700, 0)}{line("DARI GAUNG", 880, 0.42)}
