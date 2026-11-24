@@ -256,10 +256,10 @@ const TEEN = sizeFor("teen", "wide"), ADULT = sizeFor("adult", "wide");
 const BAMBOO: V3 = [4.6, 0, 27];
 /** rider path in world metres: lateral along the house road (Z=5) then bending away into the bamboo path */
 function riderAt(t: number) {
-  const tt = t - HA, s = 2.4 * tt + 2.6 * tt * tt; // distance travelled (m), gentle acceleration
+  const tt = t - HA, s = 1.8 * tt + 2.8 * tt * tt; // distance travelled (m), gentle acceleration
   const lat0 = -1.3, lat1 = 1.6, Ll = lat1 - lat0;
   if (s <= Ll) return { X: lat0 + s, Z: 5, s, away: 0 };
-  const q = clamp((s - Ll) / 23), e = q; // cubic bezier from (lat1,5) to the bamboo mouth
+  const q = clamp((s - Ll) / 16), e = q; // cubic bezier from (lat1,5) to the bamboo mouth
   const P0: P2 = [lat1, 5], P1: P2 = [lat1 + 1.6, 5.2], P2_: P2 = [BAMBOO[0] - 0.6, 14], P3: P2 = [BAMBOO[0] - 0.4, BAMBOO[2] - 1.5];
   const b = (a: number, b1: number, c1: number, d1: number) => (1 - e) ** 3 * a + 3 * (1 - e) ** 2 * e * b1 + 3 * (1 - e) * e * e * c1 + e ** 3 * d1;
   return { X: b(P0[0], P1[0], P2_[0], P3[0]), Z: b(P0[1], P1[1], P2_[1], P3[1]), s, away: sst(0.02, 0.16, q) };
@@ -373,7 +373,7 @@ function hookShot(): Shot {
       { const y0 = PJ(HJ, 0, 0, 40)[1]; for (let i = 0; i < 14; i++) { const x = -100 + i * 90 + ((t * 9 + i * 37) % 90), tw = 0.5 + 0.5 * Math.sin(t * 1.4 + i * 2.1); c.fillStyle = pc(p, `rgba(255,226,170,${0.35 + 0.5 * tw})`, `rgba(140,110,120,${0.25 + 0.3 * tw})`); c.fillRect(x, y0 + 4 + (i % 4) * 4, 16 + 14 * tw, 1.6); } } // river glints
       fogBand(c, p, PJ(HJ, 0, 0, 30)[1], 40, (lit(p) ? 0.28 : 0.32) * (0.6 + mist(t)), t, 3);
       // THE BAMBOO CLUMP at the end of the path (dark), swaying
-      { const [bx, by] = PJ(HJ, ...BAMBOO), s = SC(HJ, BAMBOO[2]); buluh(c, p, bx, by, 13 * s, pc(p, "#1e1420", "#020308"), { t, seed: 7, sway: 0.8 * br });
+      { const [bx, by] = PJ(HJ, ...BAMBOO), s = SC(HJ, BAMBOO[2]); buluh(c, p, bx, by, 11 * s, pc(p, "#1e1420", "#020308"), { t, seed: 7, sway: 0.8 * br });
         const sg = c.createRadialGradient(bx - 0.6 * s, by - 2 * s, 0, bx - 0.6 * s, by - 2 * s, 5 * s); sg.addColorStop(0, "rgba(0,0,0,0.75)"); sg.addColorStop(1, "rgba(0,0,0,0)"); c.fillStyle = sg; c.fillRect(bx - 6 * s, by - 7 * s, 12 * s, 8 * s); } // its shadow mouth
       L(1); cached(c, p, "h7_hook_gnd", -300, 820, 1700, 1140, 0.55, (k) => hookGround(k, p));
       cached(c, p, "h7_hook_house", -300, 300, 980, 680, 0.7, (k) => { hookHouse(k, p); });
@@ -415,7 +415,7 @@ function hookShot(): Shot {
       const R = riderAt(t), [x, y] = PJ(HJ, R.X, 0, R.Z), s = SC(HJ, R.Z), tail = 1 - sst(HILANG - 0.3, HILANG + 0.05, t), K = HKR;
       const ls: Light[] = [
         { k: "spot", x: 700, y: 250, r: 900, i: 0.6, col: SKYL }, { k: "spot", x: 930, y: 700, r: 650, i: 0.55, col: [255, 190, 140] },
-        { k: "spot", x: 600, y: 1000, r: 800, i: 0.2, col: [255, 170, 140] }, { k: "spot", x: 540, y: 1600, r: 900, i: 0.1, col: [200, 160, 170] },
+        { k: "spot", x: 600, y: 1000, r: 800, i: 0.2, col: [255, 170, 140] }, { k: "spot", x: 540, y: 1500, r: 900, i: 0.2, col: [200, 160, 170] },
         { k: "spot", x: PJ(HJ, 2.0, 3.6, 9)[0], y: PJ(HJ, 0, 3.5, 9)[1], r: 260, i: 0.4 * (0.35 + 0.65 * sst(HA + 0.5, HA + 2.5, t)), col: WARM },
         { k: "spot", x: x + 0.2 * s, y: y - 0.25 * s, r: 0.9 * s + 30, i: 0.5 * tail, col: RED },
         { k: "cone", ox: x + 1.0 * 1.25 * s * (1 - R.away), oy: y - 0.75 * s, tx: x + (1 - R.away) * 5 * s + R.away * 0.3 * s, ty: y - R.away * 0.4 * s, w: 0.9 * s, r: 1.2 * s, i: 0.35 * (1 - R.away) * tail, col: [255, 240, 210], beam: 0.15 },
@@ -613,7 +613,7 @@ function kRoom(k: C2, p: Pal) {
     if (L) { k.strokeStyle = "rgba(30,40,50,0.4)"; k.lineWidth = 1.5; for (let Z = KZN; Z < 2.55; Z += 0.08) { k.beginPath(); line(k, T(Z, CTR - 0.06), T(Z, 0.05)); k.stroke(); } }
     face(k, p, [T(3.45, CTR - 0.06), T(4.6, CTR - 0.06), T(4.6, 0.05), T(3.45, 0.05)], "#5a7a8a", "#0a1222", 1.2);
     face(k, p, [T(2.55, CTR - 0.06), T(3.45, CTR - 0.06), T(3.45, 0.02), T(2.55, 0.02)], "#1a140e", "#020408", 0); // dark opening: the tong gas
-    { const [x, y] = T(3.0, 0.02), s = KS(3.0); k.fillStyle = pc(p, "#b8402e", "#140c18"); k.beginPath(); k.ellipse(x - 0.13 * s, y - 0.3 * s, 0.13 * s, 0.3 * s, 0, 0, TAU); k.fill(); k.fillRect(x - 0.2 * s, y - 0.62 * s, 0.14 * s, 0.06 * s); if (L) { k.strokeStyle = p.ink; k.lineWidth = 1.4; k.stroke(); k.strokeStyle = "rgba(255,230,200,0.5)"; k.beginPath(); k.moveTo(x - 0.2 * s, y - 0.5 * s); k.lineTo(x - 0.2 * s, y - 0.1 * s); k.stroke(); }
+    { const [x, y] = T(3.0, 0.02), s = KS(3.0); k.fillStyle = pc(p, "#8a3426", "#100a14"); k.beginPath(); k.roundRect(x - 0.27 * s, y - 0.58 * s, 0.28 * s, 0.58 * s, 0.09 * s); k.fill(); k.fillRect(x - 0.2 * s, y - 0.62 * s, 0.14 * s, 0.06 * s); if (L) { k.strokeStyle = p.ink; k.lineWidth = 1.4; k.stroke(); k.strokeStyle = "rgba(255,230,200,0.5)"; k.beginPath(); k.moveTo(x - 0.2 * s, y - 0.5 * s); k.lineTo(x - 0.2 * s, y - 0.1 * s); k.stroke(); }
       k.strokeStyle = pc(p, "#2a2420", "#04070e"); k.lineWidth = 3; k.beginPath(); k.moveTo(x - 0.13 * s, y - 0.64 * s); k.quadraticCurveTo(x + 0.05 * s, y - 0.7 * s, x - 0.02 * s, y - 0.86 * s); k.stroke(); } // tong gas + regulator hose
     // stove (2 burners, enamel top) X -1.5..-1.05, Z 2.55..3.35
     box3(k, p, KJ, -1.52, -1.03, CTR, CTR + 0.08, 2.55, 3.35, ["#3a3a3a", "#06090f"], ["#d8d4cc", "#161e32"], ["#b8b4ac", "#141c30"]);
@@ -902,7 +902,7 @@ function eWall(k: C2, p: Pal) {
   k.strokeStyle = pc(p, "#e8e4dc", "#1a2238"); k.lineWidth = 2; k.beginPath(); k.moveTo(78, 1220); k.lineTo(78, 900); k.lineTo(330, 900); k.stroke();
 }
 function engineShot(): Shot {
-  const Hk = sizeFor("adult", "medium"), kx = 300, ky = 1950;
+  const Hk = sizeFor("adult", "medium"), kx = 370, ky = 1950;
   return {
     name: "engine", a: EA, b: EB, dust: 0.3,
     draw: (c, p, u, t, L) => {
@@ -929,9 +929,9 @@ function engineShot(): Shot {
       // curtains: the right one hangs and breathes, the left one is held open by her far hand
       { const sw2 = 6 * Math.sin(t * 0.8) * br; c.fillStyle = pc(p, "#b86a5a", "#160e1c"); c.beginPath(); c.moveTo(WIN.x1 - 70, WIN.y0 - 66); c.lineTo(WIN.x1 + 90, WIN.y0 - 66); c.lineTo(WIN.x1 + 90 + sw2, WIN.y1 + 60); c.lineTo(WIN.x1 - 50 + sw2 * 1.3, WIN.y1 + 60); c.closePath(); c.fill(); if (lit(p)) { c.strokeStyle = "rgba(70,24,16,0.55)"; c.lineWidth = 1.4; for (let i = 1; i < 6; i++) { c.beginPath(); c.moveTo(WIN.x1 - 70 + i * 32, WIN.y0 - 64); c.lineTo(WIN.x1 - 50 + i * 28 + sw2, WIN.y1 + 58); c.stroke(); } } }
       // THE SISTER (act listen): near hand on the sill, far hand holding the curtain aside; at the engine she leans in
-      { const lean = 0.04 + 0.06 * settle(t, ENJIN + 0.1, ENJIN + 0.9, 0, 1, 0.05), grip: P2 = [WIN.x0 + 10, 900];
+      { const lean = 0.04 + 0.06 * settle(t, ENJIN + 0.1, ENJIN + 0.9, 0, 1, 0.05), grip: P2 = [WIN.x0 + 60, 905];
         c.fillStyle = pc(p, "#b86a5a", "#160e1c"); c.beginPath(); c.moveTo(WIN.x0 - 140, WIN.y0 - 66); c.lineTo(WIN.x0 + 40, WIN.y0 - 66); c.quadraticCurveTo(grip[0] + 10, grip[1] - 60, grip[0] + 4, grip[1]); c.quadraticCurveTo(grip[0] + 20, 1100, WIN.x0 + 10, WIN.y1 + 60); c.lineTo(WIN.x0 - 140, WIN.y1 + 60); c.closePath(); c.fill();
-        const pose: SidePose = { dir: 1, lean, head: -0.04 - 0.05 * settle(t, ENJIN, ENJIN + 0.6, 0, 1, 0.05), reachB: [WIN.x0 + 40, WIN.y1 + 6], gripB: "open", reachF: grip, gripF: "fist", idle: { t, seed: 6, amount: 0.5 } };
+        const pose: SidePose = { dir: 1, lean, head: -0.04 - 0.05 * settle(t, ENJIN, ENJIN + 0.6, 0, 1, 0.05), reachB: [WIN.x0 + 50, WIN.y1 + 4], gripB: "open", curlB: 0.25, reachF: [WIN.x0 + 64, 905], gripF: "fist", idle: { t, seed: 6, amount: 0.5 } };
         c.save(); c.globalAlpha = lit(p) ? 0.55 : 0.4; c.translate(4, -2); kakak(c, p, kx, ky, Hk, pc(p, "#f4d8b0", "#8a7a6a"), pose, { t, act: "listen", seed: 6 }); c.restore();
         kakak(c, p, kx, ky, Hk, p.fig, pose, { t, act: "listen", seed: 6 }); }
     },
@@ -950,7 +950,7 @@ const HEADL: RGB = [240, 246, 255];
 const [WA, WB] = SHOT_RANGE("wait"), TELEFON = CUE("telefon"), SEPULUH = CUE("sepuluh"), USTAZ = CUE("ustaz");
 const W_PHONE = WA + 1.65, W_ROOM = TELEFON + 0.24;
 function clockBig(c: C2, p: Pal, t: number) {
-  const x = 540, y = 900, r = 300, L = lit(p);
+  const x = 540, y = 780, r = 270, L = lit(p);
   // wall: painted plank, a nail with a tasbih, the calendar corner, a crack
   c.fillStyle = pc(p, "#c8b890", "#0e1628"); c.fillRect(-200, -200, 1480, 2400);
   if (L) { c.strokeStyle = "rgba(60,40,20,0.35)"; c.lineWidth = 1.5; for (let yy = -200; yy < 2200; yy += 64) { c.beginPath(); c.moveTo(-200, yy); c.lineTo(1280, yy + 3); c.stroke(); } }
@@ -999,8 +999,8 @@ const R_PH0 = () => walkPhase(SEPULUH) ?? 0;
 const rDist = (t: number) => (t < SEPULUH ? 0 : (walkDistance((walkPhase(t) ?? R_PH0()) - R_PH0(), 1, { stride: 0.82 }) * 1.68)); // metres walked (stride ∝ height 1.68 m)
 const rCam = (t: number) => -0.82 * rDist(t);
 const MEN = [
-  { Z: 2.85, X0: 0.7, seed: 1, role: "ayah" as const, hm: 1.68, gB: "phone" as const }, { Z: 3.5, X0: 1.6, seed: 3, role: "jiran" as const, hm: 1.7, gB: "rope" as const },
-  { Z: 4.1, X0: 0.1, seed: 5, role: "jiran" as const, hm: 1.64, gB: "fist" as const }, { Z: 4.8, X0: 2.4, seed: 7, role: "jiran" as const, hm: 1.66, gB: "cupMouth" as const }, { Z: 5.6, X0: 3.3, seed: 9, role: "jiran" as const, hm: 1.62, gB: "relaxed" as const },
+  { Z: 2.85, X0: 0.7, seed: 1, role: "ayah" as const, hm: 1.68, gB: "phone" as const }, { Z: 3.5, X0: 2.3, seed: 3, role: "jiran" as const, hm: 1.7, gB: "rope" as const },
+  { Z: 4.1, X0: -0.9, seed: 5, role: "jiran" as const, hm: 1.64, gB: "fist" as const }, { Z: 4.8, X0: 3.6, seed: 7, role: "jiran" as const, hm: 1.66, gB: "cupMouth" as const }, { Z: 5.6, X0: 5.0, seed: 9, role: "jiran" as const, hm: 1.62, gB: "relaxed" as const },
 ];
 const UST = { Z: 3.15, X: -2.7, hm: 1.66 };
 const U_WALK = midStance(USTAZ + 0.38);
@@ -1087,7 +1087,7 @@ function waitShot(): Shot {
     },
     lights: (u, t) => {
       const seg = wSeg(t);
-      if (seg === "clock") return [{ k: "spot", x: 540, y: 820, r: 900, i: 0.75, col: KITCHEN }, { k: "spot", x: 300, y: 500, r: 500, i: 0.3, col: [255, 246, 226] }];
+      if (seg === "clock") return [{ k: "spot", x: 540, y: 720, r: 900, i: 0.75, col: KITCHEN }, { k: "spot", x: 300, y: 500, r: 500, i: 0.3, col: [255, 246, 226] }];
       if (seg === "phone") return [{ k: "spot", x: 540, y: 960, r: 700, i: 0.95, col: [190, 215, 255] }, { k: "spot", x: 540, y: 1300, r: 600, i: 0.3, col: WARM }];
       if (seg === "room") { const [ax, ay] = G((GD0 + GD1) / 2, 1.6, GZB); return [{ k: "spot", x: 560, y: 560, r: 1300, i: 0.5, col: KITCHEN }, { k: "spot", x: ax, y: ay, r: 300, i: 0.45, col: WARM }, { k: "spot", x: G(-0.6, 1.5, 4.1)[0] + 60, y: G(0, 1.5, 4.1)[1], r: 240, i: 0.5, col: [180, 210, 255] }]; }
       const ls: Light[] = [{ k: "spot", x: 860, y: 260, r: 700, i: 0.35, col: MOON }, { k: "spot", x: 540, y: 1100, r: 1000, i: 0.16, col: MOON }, { k: "spot", x: RX(UST.X, 13, t), y: PJ(RJ, 0, 1.8, 13)[1], r: 260, i: 0.5, col: WARM }];
@@ -1095,7 +1095,7 @@ function waitShot(): Shot {
       return ls;
     },
     amb: (u, t) => (wSeg(t) === "road" ? 0.08 : 0.1),
-    cam: (u, t) => { const seg = wSeg(t); if (seg === "clock") return { z: move(t, WA, W_PHONE, 1.08, 1.18), cx: 540, cy: 900, rot: 0 }; if (seg === "phone") return { z: move(t, W_PHONE, W_ROOM, 1.06, 1.1), cx: 540, cy: 960, rot: 0 };
+    cam: (u, t) => { const seg = wSeg(t); if (seg === "clock") return { z: move(t, WA, W_PHONE, 1.08, 1.16), cx: 540, cy: 860, rot: 0 }; if (seg === "phone") return { z: move(t, W_PHONE, W_ROOM, 1.06, 1.1), cx: 540, cy: 960, rot: 0 };
       if (seg === "room") return { z: move(t, W_ROOM, SEPULUH, 1.1, 1.14), cx: 600, cy: 1000, rot: 0 }; return { z: move(t, SEPULUH, WB, 1.06, 1.1), cx: 540, cy: move(t, SEPULUH, WB, 940, 920), rot: 0 }; },
   };
 }
