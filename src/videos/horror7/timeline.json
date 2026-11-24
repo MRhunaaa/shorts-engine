@@ -1,0 +1,190 @@
+{
+ "_doc": "SINGLE SOURCE OF TRUTH for Horror7 'Beli Telur Waktu Maghrib' (Tinta Suluh 04). Source: mStar 26/1/2023 (the sister's account). Voice: Firdaus (natural pace, no time-stretch). Read by audio-pipeline/horror7/audio/make_audio.py AND the shots via types.ts.",
+ "total": 72.0,
+ "voice": [
+  [
+   "narr",
+   0.0,
+   69.17,
+   0.0,
+   ""
+  ]
+ ],
+ "shots": [
+  [
+   "hook",
+   0,
+   4.75
+  ],
+  [
+   "title",
+   4.75,
+   9.3
+  ],
+  [
+   "kitchen",
+   9.3,
+   20.4
+  ],
+  [
+   "grumble",
+   20.4,
+   23.9
+  ],
+  [
+   "engine",
+   23.9,
+   26.8
+  ],
+  [
+   "wait",
+   26.8,
+   36.2
+  ],
+  [
+   "azan",
+   36.2,
+   45.7
+  ],
+  [
+   "empty",
+   45.7,
+   48.2
+  ],
+  [
+   "nights",
+   48.2,
+   54.15
+  ],
+  [
+   "found",
+   54.15,
+   63.3
+  ],
+  [
+   "regret",
+   63.3,
+   66.05
+  ],
+  [
+   "maghrib",
+   66.05,
+   69.25
+  ],
+  [
+   "end",
+   69.25,
+   72.0
+  ]
+ ],
+ "dissolves": [
+  9.3,
+  26.8,
+  36.2,
+  48.2,
+  54.15,
+  63.3,
+  66.05
+ ],
+ "cues": {
+  "hookHilang": 2.23,
+  "titleIn": 4.9,
+  "kakak": 5.6,
+  "tumpat": 7.42,
+  "malam": 9.37,
+  "masak": 12.17,
+  "takCukup": 13.49,
+  "suruh": 14.8,
+  "umur": 16.81,
+  "kedai": 18.68,
+  "merungut": 20.92,
+  "pergi": 22.39,
+  "dengar": 23.96,
+  "enjin": 25.04,
+  "sembilan": 26.87,
+  "telefon": 29.31,
+  "sepuluh": 31.09,
+  "ayah": 32.06,
+  "ustaz": 34.34,
+  "satu": 36.31,
+  "azan": 38.97,
+  "nampak": 41.0,
+  "buluh": 42.74,
+  "sungai": 44.04,
+  "takAda": 47.41,
+  "setiap": 48.28,
+  "solat": 49.9,
+  "orangKampung": 51.06,
+  "hari11": 54.24,
+  "dijumpai": 55.35,
+  "takJauh": 56.42,
+  "lemah": 58.6,
+  "lapar": 59.45,
+  "takIngat": 60.63,
+  "sampai": 63.35,
+  "menyesal": 64.7,
+  "kataDia": 66.13,
+  "waktuMaghrib": 67.27,
+  "duduk": 68.16,
+  "smash": 69.25,
+  "stampEnd": 69.7
+ },
+ "walks": [
+  [
+   20.9,
+   23.9,
+   1.1
+  ],
+  [
+   31.0,
+   36.2,
+   1.15
+  ],
+  [
+   57.5,
+   63.3,
+   1.5
+  ]
+ ],
+ "breath": {
+  "from": 54.15,
+  "to": 63.3,
+  "period": 3.4
+ },
+ "heart": {
+  "from": 45.8,
+  "to": 48.2,
+  "period": 0.9
+ },
+ "crickets": [
+  [
+   0,
+   4.75
+  ],
+  [
+   23.9,
+   48.2
+  ],
+  [
+   66.05,
+   69.25
+  ]
+ ],
+ "mist": [
+  [
+   36.2,
+   48.2,
+   0.55
+  ],
+  [
+   54.15,
+   63.3,
+   0.45
+  ],
+  [
+   66.05,
+   69.25,
+   0.35
+  ]
+ ]
+}
