@@ -107,21 +107,23 @@ export function sizeFor(age: Age = "adult", shot: Shot = "wide", frameH = FRAME_
 type HandSpec = { curl: number[]; fan: number; th: [number, number, number]; pref: P2; wrap?: boolean; bend?: number };
 const WRAP: HandSpec = { wrap: true, curl: [1, 1, 1, 1], fan: 0, th: [0.45, 0.1, 0.3], pref: [0.8, 0.6] };
 const HAND: Record<Grip, HandSpec> = {
-  open: { curl: [0.06, 0.08, 0.11, 0.16], fan: 1.1, th: [0.95, 0.05, 0.05], pref: [0.8, 0.6] },
-  relaxed: { curl: [0.26, 0.34, 0.42, 0.5], fan: 0.5, th: [0.5, 0.18, 0.15], pref: [0.8, 0.6], bend: 0.1 },
-  fist: { curl: [1, 1, 1, 1], fan: 0, th: [0.75, 0.5, 0.6], pref: [0.8, 0.6] },
-  point: { curl: [0.0, 1, 1, 1], fan: 0, th: [0.75, 0.5, 0.6], pref: [0.8, 0.6] },
-  wave: { curl: [0.03, 0.04, 0.06, 0.09], fan: 1.25, th: [1.0, 0.05, 0], pref: [1, 0.1] },
-  beckon: { curl: [0.1, 0.1, 0.12, 0.14], fan: 0.3, th: [0.6, 0.15, 0.1], pref: [-0.55, -0.85] },
-  pray: { curl: [0.02, 0.02, 0.03, 0.05], fan: 0, th: [0.2, 0.04, 0.0], pref: [1, -0.2] },
-  ear: { curl: [0.12, 0.14, 0.17, 0.22], fan: 0.45, th: [0.75, 0.1, 0.05], pref: [1, 0] },
-  cupMouth: { curl: [0.34, 0.38, 0.42, 0.48], fan: 0.12, th: [0.45, 0.2, 0.1], pref: [0.2, 1] },
-  cig: { curl: [0.12, 0.16, 0.85, 0.92], fan: 0.35, th: [0.5, 0.25, 0.2], pref: [0.6, -0.8] },
+  open: { curl: [0.06, 0.08, 0.11, 0.16], fan: 1.0, th: [0.62, 0.05, 0.05], pref: [0.8, 0.6] },
+  relaxed: { curl: [0.3, 0.37, 0.44, 0.52], fan: 0.35, th: [0.42, 0.12, 0.12], pref: [0.8, 0.6], bend: 0.1 },
+  fist: { curl: [1, 1, 1, 1], fan: 0, th: [0.7, 0.45, 0.55], pref: [0.8, 0.6] },
+  point: { curl: [0.0, 1, 1, 1], fan: 0, th: [0.7, 0.45, 0.55], pref: [0.8, 0.6] },
+  wave: { curl: [0.03, 0.04, 0.06, 0.09], fan: 1.15, th: [0.7, 0.05, 0], pref: [1, 0.1] },
+  beckon: { curl: [0.1, 0.1, 0.12, 0.14], fan: 0.3, th: [0.5, 0.15, 0.1], pref: [-0.55, -0.85] },
+  pray: { curl: [0.03, 0.03, 0.04, 0.06], fan: 0, th: [0.25, 0.04, 0.0], pref: [-1, 0] },
+  ear: { curl: [0.14, 0.16, 0.19, 0.24], fan: 0.4, th: [0.55, 0.1, 0.05], pref: [1, 0] },
+  cupMouth: { curl: [0.36, 0.4, 0.45, 0.5], fan: 0.1, th: [0.45, 0.2, 0.1], pref: [-1, 0] },
+  cig: { curl: [0.12, 0.16, 0.85, 0.92], fan: 0.35, th: [0.45, 0.25, 0.2], pref: [0.6, -0.8] },
   torch: WRAP, phone: WRAP, bottle: WRAP, rope: WRAP, glass: WRAP, beater: WRAP,
 };
 // finger table in hand units (hand length = 1): knuckle base X, Y (palm side = -Y), phalanx lengths, fan angle
-const FING: number[][] = [[0.43, -0.075, 0.215, 0.135, 0.11, -0.08], [0.46, -0.025, 0.235, 0.15, 0.115, 0], [0.445, 0.025, 0.22, 0.14, 0.11, 0.07], [0.405, 0.07, 0.17, 0.11, 0.095, 0.15]];
-const PALM: P2[] = [[-0.02, 0.122], [0.2, 0.13], [0.41, 0.112], [0.48, 0.03], [0.46, -0.09], [0.3, -0.14], [0.14, -0.165], [-0.02, -0.124]];
+// the hand is seen at 3/4 (palm width visible): curl rotates a finger partly toward the viewer, so only KAP of it shows in plane.
+const FING: number[][] = [[0.44, -0.112, 0.215, 0.135, 0.11, -0.1], [0.47, -0.04, 0.235, 0.15, 0.115, 0], [0.455, 0.032, 0.22, 0.14, 0.11, 0.08], [0.42, 0.1, 0.17, 0.11, 0.095, 0.17]];
+const PALM: P2[] = [[-0.03, 0.124], [0.18, 0.15], [0.4, 0.148], [0.48, 0.085], [0.5, -0.06], [0.45, -0.15], [0.28, -0.17], [0.13, -0.2], [-0.03, -0.124]];
+const KAP = 0.62;
 const BENDS = [1.45, 1.7, 1.15];
 /** smooth closed outline through point midpoints */
 function spath(c: C2, pts: P2[]) {
@@ -131,27 +133,28 @@ function spath(c: C2, pts: P2[]) {
   c.closePath();
 }
 /** open/curled hand: wrist wr, hand direction h (angle from down), palm normal n (fingers curl toward n), hand length hl px */
-function handShape(c: C2, wr: P2, h: number, n: P2, hl: number, curl: number[], fan: number, th: number[]) {
+function handShape(c: C2, wr: P2, h: number, n: P2, hl: number, curl: number[], fan: number, th: number[], rim = 0) {
   const ex = rot(h), ey: P2 = [-n[0], -n[1]];
   const M = (X: number, Y: number): P2 => [wr[0] + (ex[0] * X + ey[0] * Y) * hl, wr[1] + (ex[1] * X + ey[1] * Y) * hl];
-  spath(c, PALM.map((q) => M(q[0], q[1]))); c.fill();
+  const fillOrRim = () => { if (rim) { c.lineWidth = rim; c.stroke(); } else c.fill(); };
+  spath(c, PALM.map((q) => M(q[0], q[1]))); fillOrRim();
   const ch: P2[][] = [];
   for (let k = 0; k < 4; k++) {
-    const f = FING[k], cu = clampN(curl[k], 0, 1.05); let X = f[0], Y = f[1], a = -f[5] * fan * (1 - 0.7 * cu);
+    const f = FING[k], cu = clampN(curl[k], 0, 1.05), ph = f[5] * fan * (1 - 0.7 * cu), cp = Math.cos(ph), sp = Math.sin(ph); let X = f[0], Y = f[1], a = 0;
     const pts: P2[] = [M(X, Y)];
-    for (let j = 0; j < 3; j++) { a += cu * BENDS[j]; X += Math.cos(a) * f[2 + j]; Y -= Math.sin(a) * f[2 + j]; pts.push(M(X, Y)); }
+    for (let j = 0; j < 3; j++) { a += cu * BENDS[j]; const dx = Math.cos(a), dy = -KAP * Math.sin(a); X += (dx * cp - dy * sp) * f[2 + j]; Y += (dx * sp + dy * cp) * f[2 + j]; pts.push(M(X, Y)); }
     ch.push(pts);
   }
   let any = false; c.beginPath();
   for (let k = 0; k < 4; k++) if (curl[k] > 0.45) { const q = ch[k]; any = true; c.moveTo(q[0][0], q[0][1]); for (let j = 1; j < 4; j++) c.lineTo(q[j][0], q[j][1]); c.closePath(); }
-  if (any) c.fill();
-  c.strokeStyle = c.fillStyle; c.lineCap = "round"; c.lineJoin = "round";
-  c.lineWidth = 0.08 * hl; c.beginPath(); for (const q of ch) { c.moveTo(q[0][0], q[0][1]); c.lineTo(q[1][0], q[1][1]); c.lineTo(q[2][0], q[2][1]); } c.stroke();
-  c.lineWidth = 0.066 * hl; c.beginPath(); for (const q of ch) { c.moveTo(q[2][0], q[2][1]); c.lineTo(q[3][0], q[3][1]); } c.stroke();
-  let X = 0.1, Y = -0.1, a = th[0]; const tp: P2[] = [M(X, Y)]; const TL = [0.2, 0.16, 0.13];
+  if (any) fillOrRim();
+  if (!rim) c.strokeStyle = c.fillStyle; c.lineCap = "round"; c.lineJoin = "round";
+  c.lineWidth = 0.084 * hl + rim; c.beginPath(); for (const q of ch) { c.moveTo(q[0][0], q[0][1]); c.lineTo(q[1][0], q[1][1]); c.lineTo(q[2][0], q[2][1]); } c.stroke();
+  c.lineWidth = 0.07 * hl + rim; c.beginPath(); for (const q of ch) { c.moveTo(q[2][0], q[2][1]); c.lineTo(q[3][0], q[3][1]); } c.stroke();
+  let X = 0.12, Y = -0.13, a = th[0]; const tp: P2[] = [M(X, Y)]; const TL = [0.17, 0.15, 0.12];
   for (let j = 0; j < 3; j++) { if (j) a -= th[j]; X += Math.cos(a) * TL[j]; Y -= Math.sin(a) * TL[j]; tp.push(M(X, Y)); }
-  c.lineWidth = 0.1 * hl; c.beginPath(); c.moveTo(tp[0][0], tp[0][1]); c.lineTo(tp[1][0], tp[1][1]); c.lineTo(tp[2][0], tp[2][1]); c.stroke();
-  c.lineWidth = 0.084 * hl; c.beginPath(); c.moveTo(tp[2][0], tp[2][1]); c.lineTo(tp[3][0], tp[3][1]); c.stroke();
+  c.lineWidth = 0.1 * hl + rim; c.beginPath(); c.moveTo(tp[0][0], tp[0][1]); c.lineTo(tp[1][0], tp[1][1]); c.lineTo(tp[2][0], tp[2][1]); c.stroke();
+  c.lineWidth = 0.084 * hl + rim; c.beginPath(); c.moveTo(tp[2][0], tp[2][1]); c.lineTo(tp[3][0], tp[3][1]); c.stroke();
   return { index: ch[0][3], mid: ch[1][3], thumb: tp[3] };
 }
 type WrapG = { oc: P2; A: P2; N: P2; r: number; len: number };
@@ -173,14 +176,14 @@ function wrapFront(c: C2, hl: number, w: WrapG) {
   c.lineWidth = 0.095 * hl; c.beginPath(); c.moveTo(t0[0], t0[1]); c.quadraticCurveTo(lerp2(t0, t1, 0.5)[0] + w.N[0] * 0.03 * hl, lerp2(t0, t1, 0.5)[1] + w.N[1] * 0.03 * hl, t1[0], t1[1]); c.stroke();
 }
 /** tapered limb with a muscle bulge (bm extra half-width at t, bs = bias toward the +normal side), round joint caps. One path. */
-function limb(c: C2, a: P2, b: P2, w0: number, w1: number, bm = 0, bs = 0, t = 0.45) {
+function limb(c: C2, a: P2, b: P2, w0: number, w1: number, bm = 0, bs = 0, t = 0.45, rim = 0) {
   const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1e-6, nx = -dy / L, ny = dx / L, an = Math.atan2(dy, dx);
   const wm = lerp(w0, w1, t), cl = 2 * (wm + bm * (1 + bs)) - (w0 + w1) / 2, cr = 2 * (wm + bm * (1 - bs)) - (w0 + w1) / 2, mx = a[0] + dx * 0.5, my = a[1] + dy * 0.5;
   c.beginPath(); c.moveTo(a[0] + nx * w0, a[1] + ny * w0);
   c.quadraticCurveTo(mx + nx * cl, my + ny * cl, b[0] + nx * w1, b[1] + ny * w1);
   c.arc(b[0], b[1], w1, an + PI / 2, an - PI / 2, true);
   c.quadraticCurveTo(mx - nx * cr, my - ny * cr, a[0] - nx * w0, a[1] - ny * w0);
-  c.arc(a[0], a[1], w0, an - PI / 2, an + PI / 2, true); c.closePath(); c.fill();
+  c.arc(a[0], a[1], w0, an - PI / 2, an + PI / 2, true); c.closePath(); if (rim) { c.lineWidth = rim; c.stroke(); } else c.fill();
 }
 const OBJ_R: Partial<Record<Grip, number>> = { torch: 0.0132, rope: 0.0075, bottle: 0.021, glass: 0.024, phone: 0.0045, beater: 0.008 };
 
@@ -211,7 +214,7 @@ function legGait(q: number, L: LegG, Ls: number, u: number, ank: number, run: nu
   }
   const s = (q - L.duty) / (1 - L.duty);
   const A = footAt(-half, L.tip ? -L.tip : -L.toeA, "ball", ank, u), B = footAt(half, L.tip ? -L.tip : L.heelA, L.tip ? "ball" : "heel", ank, u);
-  const e = s - Math.sin(TAU * s) / TAU, bump = Math.sin(PI * Math.pow(s, 0.8));
+  const e = s - Math.sin(TAU * s) / TAU, bump = (Math.sin(PI * s) * (1 - s)) / 0.58; // toe clearance peaks early in the swing
   const a: P2 = [lerp(A.a[0], B.a[0], e) - run * 0.35 * Lg * Math.sin(PI * s) * (1 - s), lerp(A.a[1], B.a[1], s) - L.lift * u * bump];
   return { a, ft: lerp(A.ft, B.ft, sst(0.12, 0.95, s)) - run * 0.6 * Math.sin(PI * s), contact: false, s, fx: a[0] };
 }
@@ -314,8 +317,8 @@ export function sideJoints(x: number, y: number, H: number, p: SidePose = {}, lo
     }
   } else if (posture === "cross") {
     hip = [0, -0.074 * u]; leanP = 0.12; pelP = -0.28;
-    kF = [0.4 * Lg, -0.052 * u]; aF = [0.12 * Lg, -0.032 * u]; ftF = 0.25; fsF = 0.55;
-    kB = [0.37 * Lg, -0.044 * u]; aB = [0.2 * Lg, -0.028 * u]; ftB = 0.12; fsB = 0.6;
+    kF = [0.42 * Lg, -0.05 * u]; aF = [0.1 * Lg, -0.03 * u]; ftF = 0.25; fsF = 0.55;
+    kB = [0.45 * Lg, -0.06 * u]; aB = [0.25 * Lg, -0.027 * u]; ftB = 0.12; fsB = 0.6;
   } else if (posture === "kneesUp") {
     hip = [0, -0.07 * u]; leanP = 0.32; pelP = -0.4; pole = [0.3, -1]; aF = [0.64 * Lg, -ank]; aB = [0.58 * Lg, -ank];
   } else if (posture === "kneel") {
@@ -327,7 +330,7 @@ export function sideJoints(x: number, y: number, H: number, p: SidePose = {}, lo
     const ta = Math.acos(clampN((hh - kr) / T, -1, 1)); kF = add(hip, rot(ta), T); kB = add(hip, rot(ta - 0.03), T);
     aF = add(kF, rot(-PI / 2 - 0.03), S); aB = add(kB, rot(-PI / 2 - 0.02), S); ftF = PI; ftB = PI;
   } else if (posture === "crouch") {
-    hip = [-0.07 * u, -0.43 * Lg]; leanP = 0.5; pelP = 0.15; headP = -0.4; pole = [1, -0.6];
+    hip = [-0.07 * u, -0.43 * Lg]; leanP = 0.5; pelP = 0.15; pole = [1, -0.6];
     aF = [0.07 * u, -ank]; const fb = footAt(0.02 * u, -0.22, "ball", ank, u); aB = fb.a; ftB = fb.ft;
   }
   const hipF = add(hip, hoF), hipB = add(hip, hoB);
@@ -342,7 +345,7 @@ export function sideJoints(x: number, y: number, H: number, p: SidePose = {}, lo
   const nAng = lean * 1.2 + stoop * 0.32;
   const neck = add(add(nb, Rv([0, -P.nk * u], nAng)), [0, -bobC * 0.4 + br * 0.3]);
   const seated = posture !== "stand" && posture !== "lie";
-  const headPitch = (p.head ?? 0) + (p.look ?? 0) + glance + lean * 0.3 - Math.max(0, lean - 0.25) * 0.9 - stoop * 0.34 + headP - (seated ? 0.05 : 0);
+  const headPitch = (p.head ?? 0) + (p.look ?? 0) + (p.gripB === "phone" && !p.reachB ? 0.22 : 0) + glance + lean * 0.3 - Math.max(0, lean - 0.25) * 0.9 - stoop * 0.34 + headP - (seated ? 0.05 : 0);
   const head = add(neck, Rv([0.08 * HSp, -0.5 * HSp], headPitch)); // ear = head-unit origin
   const hp = (hx: number, hy: number): P2 => add(head, Rv([hx * HSp, hy * HSp], headPitch));
   const tp = (tx: number, ty: number): P2 => add(sh, Rv([tx * u, ty * u], lean));
@@ -351,15 +354,15 @@ export function sideJoints(x: number, y: number, H: number, p: SidePose = {}, lo
   const armFor = (w: "F" | "B"): ArmL => {
     const g: Grip = (w === "F" ? p.gripF : p.gripB) ?? (p.torch === w ? "torch" : "relaxed");
     const spec = HAND[g], reach = w === "F" ? p.reachF : p.reachB, ex = w === "F" ? p.armF : p.armB;
-    let wt: P2 | null = null, hd: number | null = null, fkA: [number, number] | null = null;
+    let wt: P2 | null = null, hd: number | null = null, fkA: [number, number] | null = null, fore: [number, number] = [1, 1], lim = 0.7;
     const fromPalm = (P0: P2, a: number) => { hd = a; wt = add(P0, rot(a), -0.42 * hl); };
     const leg = LEGS[w], wave = Math.sin((TAU * gt) / 0.9);
     if (reach) wt = toL(reach);
     else if (ex) fkA = ex;
-    else if (g === "ear") fromPalm(w === "B" ? hp(-0.04, 0.06) : hp(0.0, 0.08), PI + 0.12 + headPitch);
-    else if (g === "cupMouth") { if (w === "B") { wt = hp(0.12, 0.08); hd = PI / 2 + 0.28 + headPitch; } else { wt = hp(0.14, 0.46); hd = PI / 2 - 0.3 + headPitch; } }
-    else if (g === "pray") { wt = add(tp(0.085, 0.115), [w === "F" ? 0.004 * u : 0, 0]); hd = PI - 0.32 + lean; }
-    else if (g === "phone" && w === "B") { const pc = hp(1.75, 0.3); hd = PI + 0.2 + headPitch * 0.5; wt = add(add(pc, rot(hd), -0.035 * u), rot(hd), -0.43 * hl); }
+    else if (g === "ear") { fromPalm(w === "B" ? hp(-0.02, 0.02) : hp(-0.01, 0.03), PI + 0.06 + headPitch); fore = [0.66, 0.9]; lim = 1.3; } // elbows out to the side: upper arm foreshortened
+    else if (g === "cupMouth") { wt = w === "B" ? hp(0.34, 0.56) : hp(0.42, 0.6); hd = PI - 0.85 + headPitch; fore = [0.6, 0.85]; lim = 1.3; }
+    else if (g === "pray") { wt = add(tp(0.09, 0.13), [w === "F" ? 0.004 * u : 0, 0]); hd = PI - 0.3 + lean; fore = [0.85, 0.9]; lim = 1.3; }
+    else if (g === "phone" && w === "B") { const pc = hp(1.45, 0.78); hd = PI + 0.12; wt = add(add(pc, rot(hd), -0.022 * u), rot(hd), -0.43 * hl); lim = 1.2; }
     else if (g === "wave") { const s0 = 2.3, f0 = PI - 0.12 + 0.3 * wave; fkA = [s0, s0 - f0]; hd = f0 + 0.18 * Math.sin((TAU * gt) / 0.9 - 0.9); }
     else if (g === "beckon") { fkA = [0.5, 0.5 - 1.85]; hd = 1.85 + 0.35; }
     else if (g === "rope") wt = w === "B" ? tp(0.17, 0.2) : tp(0.31, 0.16);
@@ -370,7 +373,6 @@ export function sideJoints(x: number, y: number, H: number, p: SidePose = {}, lo
       } else if (posture === "cross") { wt = add(leg.k, [-0.075 * u, -0.04 * u]); hd = 0.95; }
       else if (posture === "kneesUp") { wt = add(leg.k, [w === "F" ? 0.045 * u : 0.035 * u, 0.06 * u]); hd = 0.25; }
       else if (posture === "crouch") { wt = add(leg.k, [0.07 * u, 0.03 * u]); hd = 0.15; }
-      else if (lie) { wt = add(hip, Rv([w === "F" ? 0.07 * u : 0.075 * u, w === "F" ? -0.12 * u : -0.09 * u], lean)); hd = PI / 2 + 0.9; }
     } else if (walking) {
       const sw = (w === "F" ? -1 : 1) * G.armA * (p.stride ?? 1) * Math.cos(TAU * (qF - 0.06));
       if (gaitK === "tiptoe") fkA = [0.32 + 0.05 * sw, -(G.elb + 0.1 * Math.sin(TAU * qF))];
@@ -379,21 +381,23 @@ export function sideJoints(x: number, y: number, H: number, p: SidePose = {}, lo
     if (!wt && !fkA) fkA = [(w === "F" ? 0.1 : 0.05) + settle * 0.3 - stoop * 0.05, -0.18 - settle * 0.5 - stoop * 0.25];
     // solve with a shrug once the shoulder angle is known
     const solve = (s0: P2) => {
-      if (wt) return ikArm(s0, wt, UA, FA);
-      const [s, e] = fkA!; const el = add(s0, rot(s), UA); const f = s - e; return { el, ha: add(el, rot(f), FA), s, f };
+      if (wt) return ikArm(s0, wt, UA * fore[0], FA * fore[1]);
+      const [s, e] = fkA!; const el = add(s0, rot(s), UA * fore[0]); const f = s - e; return { el, ha: add(el, rot(f), FA * fore[1]), s, f };
     };
     let A = solve(sh); const shA = add(sh, [0, -0.014 * u * Math.max(0, -Math.cos(A.s))]); A = solve(shA);
     const f = A.f; let h0 = hd ?? f;
     const nA0: P2 = [Math.cos(h0), -Math.sin(h0)];
     let pref = spec.pref; if (g === "cupMouth" && w === "F") pref = [0.2, -1];
+    const restLie = lie && !reach && !ex && !(w === "F" ? p.gripF : p.gripB); if (restLie) pref = [-1, 0.2]; // lying: palms toward the floor
     const nSide0 = dot(nA0, pref) >= 0 ? 1 : -1;
     if (hd === null && spec.bend) h0 = f + spec.bend * nSide0 + settle * 0.4;
-    const h = f + clampN(wrapA(h0 - f), -0.7, 0.7);
+    const h = f + clampN(wrapA(h0 - f), -lim, lim);
     const nA: P2 = [Math.cos(h), -Math.sin(h)], n: P2 = dot(nA, pref) >= 0 ? nA : [-nA[0], -nA[1]];
     let curl = spec.curl.slice();
     const cOv = w === "F" ? p.curlF : p.curlB; if (cOv !== undefined && !spec.wrap) curl = curl.map((v, i) => clampN(cOv + i * 0.06, 0, 1));
     if (g === "beckon") { const cyc = frac(gt / 1.2); curl = curl.map((_, i) => { const cc = frac(cyc - i * 0.04); return 0.08 + 0.82 * sst(0, 0.38, cc) * (1 - sst(0.5, 0.92, cc)); }); }
     if (g === "relaxed" || g === "open") curl = curl.map((v, i) => clampN(v + settle * (0.4 + i * 0.1), 0, 1));
+    if (restLie) curl = curl.map((v) => v * 0.45);
     let wrap: WrapG | null = null;
     if (spec.wrap) {
       const oc = g === "glass" ? add(A.ha, add(rot(f), [0, -0.06]), 0.068 * u) : add(A.ha, rot(h), 0.43 * hl);
@@ -474,9 +478,10 @@ export function ropeLine(J: Joints, ext = 0.3 * J.u): [P2, P2] {
 
 // =====================================================================================================================  DRAWING
 const resolveLook = (k: keyof typeof LOOKS | Look): Look => (typeof k === "string" ? LOOKS[k] : k);
-function drawArmL(c: C2, A: ArmL, wd: number, u: number, near: boolean, p: SidePose, lensL: P2 | null) {
-  limb(c, A.sh, A.el, 0.025 * u * wd, 0.0185 * u * wd, 0.003 * u * wd, -0.2);
-  limb(c, A.el, A.ha, 0.0195 * u * wd, 0.0135 * u * wd, 0.0032 * u * wd, 0.3, 0.3);
+function drawArmL(c: C2, A: ArmL, wd: number, u: number, near: boolean, p: SidePose, lensL: P2 | null, rim = 0) {
+  limb(c, A.sh, A.el, 0.025 * u * wd, 0.0185 * u * wd, 0.003 * u * wd, -0.2, 0.45, rim);
+  limb(c, A.el, A.ha, 0.0195 * u * wd, 0.0135 * u * wd, 0.0032 * u * wd, 0.3, 0.3, rim);
+  if (rim) { if (!A.wrap) handShape(c, A.ha, A.h, A.n, A.hl, A.curl, A.fan, A.th, rim); return; }
   if (near) { c.beginPath(); c.arc(A.sh[0], A.sh[1], 0.029 * u * wd, 0, TAU); c.fill(); }
   drawHandL(c, A, p, lensL, "all");
 }
@@ -517,21 +522,24 @@ export function torchCone(J: Joints, len: number, w: number, i: number, col: [nu
   if (!J.lens) return null;
   const a = J.torchAng; return { k: "cone" as const, ox: J.lens[0], oy: J.lens[1], tx: J.lens[0] + Math.sin(a) * len, ty: J.lens[1] + Math.cos(a) * len, w, r: w * 1.15, i, col, beam };
 }
-function drawLegL(c: C2, Lg: LegL, wd: number, u: number) {
-  limb(c, Lg.h, Lg.k, 0.042 * u * wd, 0.027 * u * wd, 0.004 * u * wd, -0.5);
-  limb(c, Lg.k, Lg.a, 0.026 * u * wd, 0.0155 * u * wd, 0.0075 * u * wd, 0.75, 0.32);
-  drawFoot(c, Lg.a, Lg.ft, u, Lg.fs, wd);
+function drawLegL(c: C2, Lg: LegL, wd: number, u: number, rim = 0, ank = 0.038 * u) {
+  limb(c, Lg.h, Lg.k, 0.042 * u * wd, 0.027 * u * wd, 0.004 * u * wd, -0.5, 0.45, rim);
+  limb(c, Lg.k, Lg.a, 0.026 * u * wd, 0.0155 * u * wd, 0.0075 * u * wd, 0.75, 0.32, rim);
+  if (!rim) drawFoot(c, Lg.a, Lg.ft, u, Lg.fs, wd, ank, Lg.contact);
 }
-/** foot at the ankle; sole at ankle + 0.038H (touches the floor when flat). ft + = toe up. fs = length scale (foreshortened). */
-function drawFoot(c: C2, a: P2, ft: number, u: number, fs = 1, wd = 1) {
-  const k = u, h = 0.038 * u, z = fs;
+/** foot at the ankle; sole at ankle + ank (touches the floor when flat). ft + = toe up. fs = length scale (foreshortened).
+ *  Toes hinge at the ball: when the heel is up (ft < 0) they bend back toward flat, so they never dig into the ground. */
+function drawFoot(c: C2, a: P2, ft: number, u: number, fs = 1, wd = 1, ank = 0.038 * u, contact = true) {
+  const k = u, h = ank, z = fs, tb = ft < 0 ? -ft * (contact ? 1 : 0.6) : 0, bl: P2 = [0.07 * k * z, h - 0.006 * k];
+  const T = (x: number, y: number): P2 => (tb ? add(bl, Rv([x - bl[0], y - bl[1]], -tb)) : [x, y]);
   c.save(); c.translate(a[0], a[1]); c.rotate(-ft);
+  const q = (p1: P2, p2: P2) => c.quadraticCurveTo(p1[0], p1[1], p2[0], p2[1]);
   c.beginPath(); c.moveTo(-0.019 * k * wd, -0.014 * k);
   c.quadraticCurveTo(-0.03 * k * z, 0.006 * k, -0.033 * k * z, 0.024 * k);
   c.quadraticCurveTo(-0.034 * k * z, h, -0.018 * k * z, h);
-  c.lineTo(0.082 * k * z, h);
-  c.quadraticCurveTo(0.106 * k * z, h, 0.107 * k * z, h - 0.009 * k);
-  c.quadraticCurveTo(0.104 * k * z, h - 0.019 * k, 0.084 * k * z, h - 0.021 * k);
+  c.lineTo(0.07 * k * z, h); const t0 = T(0.082 * k * z, h); c.lineTo(t0[0], t0[1]);
+  q(T(0.106 * k * z, h), T(0.107 * k * z, h - 0.009 * k)); q(T(0.104 * k * z, h - 0.019 * k), T(0.084 * k * z, h - 0.021 * k));
+  const t1 = T(0.066 * k * z, h - 0.024 * k); c.lineTo(t1[0], t1[1]);
   c.quadraticCurveTo(0.042 * k * z, h - 0.03 * k, 0.017 * k * wd, -0.012 * k);
   c.closePath(); c.fill(); c.restore();
 }
@@ -542,7 +550,7 @@ function torsoPts(L: Joints["local"], look: Look, wd: number, u: number): P2[] {
   const pp = (tx: number, ty: number): P2 => add(L.hip, Rv([tx * u * w, ty * u], L.pel));
   const tor = L.P.tor;
   return [tp(-0.036, -0.032), tp(-0.07 + 0.006 * fem, 0.03), tp(-0.063, 0.13), tp(-0.05, Math.min(0.2, tor - 0.07)),
-    pp(-0.068 - 0.008 * fem, -0.05), pp(-0.08 - 0.01 * fem, 0.008), pp(-0.05, 0.052), pp(0.0, 0.056), pp(0.055, 0.02), pp(0.062 + b * 0.6, -0.045),
+    pp(-0.064 - 0.008 * fem, -0.05), pp(-0.071 - 0.01 * fem, 0.012), pp(-0.045, 0.05), pp(0.0, 0.056), pp(0.055, 0.02), pp(0.062 + b * 0.6, -0.045),
     tp(0.058 + b - 0.006 * fem, Math.min(0.19, tor - 0.08)), tp(0.073 + br + 0.014 * fem, 0.075 + 0.01 * fem), tp(0.056, 0.0), tp(0.032, -0.03)];
 }
 
@@ -561,7 +569,7 @@ function headWarp(kid: number, old: number, fem: number) {
     return [X, Y];
   };
 }
-function headPath(c: C2, kid: number, old: number, fem: number, jaw: number) {
+function headPath(c: C2, kid: number, old: number, fem: number, jaw: number, fillIt = true) {
   const W = headWarp(kid, old, fem), s = W("s"), b = W("b"), n = W("n"), l = W("l"), cc = W("c"), j = W("j");
   const ja = jaw * 0.3, hg: P2 = [-0.04, 0.06];
   const J = (f: HP): HP => (x, y) => { const q = f(x, y); return add(hg, Rv(sub(q, hg), ja)); };
@@ -572,7 +580,7 @@ function headPath(c: C2, kid: number, old: number, fem: number, jaw: number) {
   Q(b(0.47, -0.14), b(0.485, -0.11)); Q(b(0.47, -0.06), n(0.465, -0.035)); C(n(0.5, 0.03), n(0.575, 0.1), n(0.6, 0.135));
   Q(n(0.615, 0.175), n(0.56, 0.185)); Q(l(0.51, 0.19), l(0.5, 0.205)); Q(l(0.528, 0.225), l(0.52, 0.25)); c.lineTo(...l(0.485, 0.265));
   c.lineTo(...lj(0.49, 0.272)); Q(lj(0.525, 0.29), lj(0.505, 0.315)); Q(cj(0.465, 0.335), cj(0.47, 0.365)); C(cj(0.51, 0.41), cj(0.5, 0.47), cj(0.43, 0.487));
-  C(jj(0.32, 0.5), jj(0.16, 0.45), jj(0.02, 0.38)); c.lineTo(...jj(-0.06, 0.32)); Q(s(-0.2, 0.4), s(-0.33, 0.36)); c.closePath(); c.fill();
+  C(jj(0.32, 0.5), jj(0.16, 0.45), jj(0.02, 0.38)); c.lineTo(...jj(-0.06, 0.32)); Q(s(-0.2, 0.4), s(-0.33, 0.36)); c.closePath(); if (fillIt) c.fill();
 }
 function faceLines(c: C2, k: number, line: string, kid: number, old: number, fem: number, blink: number, gaze: number, jaw: number) {
   const W = headWarp(kid, old, fem), n = W("n"), b = W("b"), lw = k; c.strokeStyle = line; c.lineCap = "round"; c.lineWidth = 1.3 * lw;
@@ -596,7 +604,7 @@ function faceLines(c: C2, k: number, line: string, kid: number, old: number, fem
 function hairPath(c: C2, st: HairStyle, kid: number, sway: number, line: string | undefined, k: number) {
   const s = headWarp(kid, 0, 0)("s");
   const M = (q: P2) => c.moveTo(q[0], q[1]), Q = (a: P2, e: P2) => c.quadraticCurveTo(a[0], a[1], e[0], e[1]), C = (a: P2, b: P2, e: P2) => c.bezierCurveTo(a[0], a[1], b[0], b[1], e[0], e[1]);
-  const strands = (n: number, f: (i: number) => void) => { if (!line) return; c.strokeStyle = line; c.lineWidth = 1 * k; c.beginPath(); for (let i = 0; i < n; i++) f(i); c.stroke(); };
+  const strands = (n: number, f: (i: number) => void) => { if (!line) return; c.strokeStyle = line; c.lineWidth = 0.8 * k; c.globalAlpha *= 0.45; c.beginPath(); for (let i = 0; i < n; i++) f(i); c.stroke(); c.globalAlpha /= 0.45; };
   c.beginPath();
   if (st === "short" || st === "crop" || st === "longTied") {
     const v = st === "crop" ? 0.6 : 1;
@@ -606,7 +614,7 @@ function hairPath(c: C2, st: HairStyle, kid: number, sway: number, line: string 
       const t0 = s(-0.6, -0.3), sw = 0.06 * sway; c.beginPath(); M(add(t0, [0.02, -0.06])); C([-0.82 + sw, -0.2], [-0.86 + sw * 1.5, 0.3], [-0.74 + sw * 2, 0.62]); Q([-0.7 + sw * 2, 0.5], [-0.66 + sw, 0.2]); Q([-0.62, -0.05], add(t0, [0.04, 0.06])); c.closePath(); c.fill();
       if (line) { c.strokeStyle = line; c.lineWidth = 2 * k; c.beginPath(); M(add(t0, [-0.04, -0.07])); c.lineTo(...add(t0, [-0.02, 0.07])); c.stroke(); }
     }
-    strands(5, (i) => { const f = i / 4; M(s(0.36 - f * 0.18, -0.4 - f * 0.08)); Q(s(-0.1 - f * 0.1, -0.66 + f * 0.06), s(-0.5 - f * 0.08, -0.3 + f * 0.25)); });
+    strands(8, (i) => { const f = i / 7; M(s(0.38 - f * 0.3, -0.38 - f * 0.12)); Q(s(-0.08 - f * 0.14, -0.7 + f * 0.1), s(-0.5 - f * 0.1, -0.36 + f * 0.36)); });
   } else if (st === "balding") {
     M(s(-0.04, -0.1)); Q(s(-0.3, -0.28), s(-0.56, -0.28)); Q(s(-0.7, -0.05), s(-0.56, 0.24)); c.lineTo(...s(-0.46, 0.2)); Q(s(-0.42, 0.0), s(-0.1, 0.0)); c.lineTo(...s(0.02, 0.04)); c.lineTo(...s(0.06, -0.06)); c.closePath(); c.fill();
     strands(3, (i) => { M(s(-0.12 - i * 0.12, -0.12 - i * 0.03)); Q(s(-0.4 - i * 0.05, -0.2), s(-0.56 - i * 0.02, 0.1 + i * 0.04)); });
@@ -649,7 +657,7 @@ function drawHeadL(c: C2, L: Joints["local"], look: Look, fill: string, u: numbe
 }
 function drawNeckL(c: C2, L: Joints["local"], u: number, wd: number) {
   const hp: HP = (hx, hy) => add(L.head, Rv([hx * L.HS, hy * L.HS], L.headPitch)), tp: HP = (tx, ty) => add(L.sh, Rv([tx * u * wd, ty * u], L.lean));
-  const n0 = hp(-0.3, 0.3), n1 = hp(0.14, 0.42), b1 = tp(0.034, -0.026), b0 = tp(-0.04, -0.03), m = lerp2(n1, b1, 0.5), mb = lerp2(n0, b0, 0.5);
+  const n0 = hp(-0.28, 0.18), n1 = hp(0.06, 0.28), b1 = tp(0.034, -0.026), b0 = tp(-0.04, -0.03), m = lerp2(hp(0.14, 0.42), b1, 0.5), mb = lerp2(hp(-0.3, 0.32), b0, 0.5);
   const fr = unit(sub(b1, b0));
   c.beginPath(); c.moveTo(n0[0], n0[1]); c.lineTo(n1[0], n1[1]); c.quadraticCurveTo(m[0] - fr[0] * 0.004 * u, m[1] - fr[1] * 0.004 * u, b1[0], b1[1]); c.lineTo(b0[0], b0[1]);
   c.quadraticCurveTo(mb[0] + fr[0] * 0.006 * u, mb[1] + fr[1] * 0.006 * u, n0[0], n0[1]); c.closePath(); c.fill();
@@ -661,7 +669,7 @@ export function sideFigure(c: C2, x: number, y: number, H: number, fill: string,
   const wd = P.wd * (look.thin ? 0.88 : 1) * (look.fem ? 0.93 : 1);
   c.save(); c.translate(x, y); c.scale(J.d, 1); c.fillStyle = fill; c.strokeStyle = fill; c.lineCap = "round"; c.lineJoin = "round";
   drawArmL(c, L.AF, wd, u, false, p, L.torchSide === "F" ? L.lensL : null);
-  c.fillStyle = fill; drawLegL(c, L.LF, wd, u);
+  const ankH = P.ank * u; c.fillStyle = fill; drawLegL(c, L.LF, wd, u, 0, ankH);
   spath(c, torsoPts(L, look, wd, u)); c.fill();
   if (look.jacket) { const tp: HP = (tx, ty) => add(L.sh, Rv([tx * u, ty * u], L.lean)), pp: HP = (tx, ty) => add(L.hip, Rv([tx * u, ty * u], L.pel));
     spath(c, [tp(0.064, 0.2), pp(0.07, 0.065), pp(-0.02, 0.07), pp(-0.088, 0.065), tp(-0.062, 0.2)]); c.fill(); spath(c, [tp(0.028, -0.034), tp(0.064, -0.05), tp(0.07, 0.0), tp(0.04, 0.02)]); c.fill(); }
@@ -671,7 +679,15 @@ export function sideFigure(c: C2, x: number, y: number, H: number, fill: string,
   if (lookHair(look) === "tudung") { c.fillStyle = look.hairFill ?? fill; drawTudung(c, hpF, tpF, L.hairSway, look.line, u); c.fillStyle = fill; }
   if (look.sarung) { const sw = L.sarungSway, hp2 = L.hip, sh = L.sh;
     spath(c, [add(L.nb, [-0.03 * u, 0.012 * u]), tpF(0.08, -0.02), tpF(0.085, 0.07), [hp2[0] + 0.09 * u + sw, (sh[1] + hp2[1]) / 2 + 0.06 * u], [hp2[0] + 0.07 * u + sw, hp2[1] + 0.075 * u], [hp2[0] - 0.085 * u + sw * 0.4, hp2[1] + 0.07 * u], tpF(-0.085, 0.05)]); c.fill(); }
-  drawLegL(c, L.LB, wd, u);
+  if (look.line) { // carved rim: where the near limbs overlap the body/head (same fill) a pale contour keeps them readable
+    const rim = Math.max(1.6, 0.005 * u), tpts = torsoPts(L, look, wd, u);
+    c.strokeStyle = look.line; c.lineCap = "round"; c.lineJoin = "round";
+    c.save(); spath(c, tpts); c.clip(); c.globalAlpha *= 0.7; if (Math.abs(L.LB.th - L.roll) > 0.45) drawLegL(c, L.LB, wd, u, rim); drawArmL(c, L.AB, wd, u, true, p, null, rim); c.restore();
+    const armUp = L.AB.ha[1] < L.sh[1];
+    if (armUp) { c.save(); const m = c.getTransform(); c.translate(L.head[0], L.head[1]); c.rotate(L.headPitch); c.scale(L.HS, L.HS); headPath(c, P.kid, P.old, look.fem ? 1 : 0, L.jaw, false); c.setTransform(m); c.clip(); c.globalAlpha *= 0.8; drawArmL(c, L.AB, wd, u, true, p, null, rim); c.restore(); }
+    c.fillStyle = fill; c.strokeStyle = fill;
+  }
+  drawLegL(c, L.LB, wd, u, 0, ankH);
   drawArmL(c, L.AB, wd, u, true, p, L.torchSide === "B" ? L.lensL : null);
   c.restore();
   return J;
@@ -709,7 +725,7 @@ export function drawHead(c: C2, x: number, y: number, size: number, fill: string
   c.save(); c.translate(x, y); c.scale(o.dir ?? 1, 1); c.fillStyle = fill;
   const hp: HP = (hx, hy) => Rv([hx * HS, hy * HS], pitch), u = size / P.hh;
   const nk = add(hp(-0.08, 0.5), [0, 0]), tp: HP = (tx, ty) => add(add(nk, [0.008 * u, (P.nb + P.nk) * u]), [tx * u, ty * u]);
-  const n0 = hp(-0.3, 0.3), n1 = hp(0.14, 0.42), b1 = tp(0.034, -0.026), b0 = tp(-0.04, -0.03);
+  const n0 = hp(-0.28, 0.18), n1 = hp(0.06, 0.28), b1 = tp(0.034, -0.026), b0 = tp(-0.04, -0.03);
   c.beginPath(); c.moveTo(n0[0], n0[1]); c.lineTo(n1[0], n1[1]); c.lineTo(b1[0], b1[1]); c.lineTo(b0[0], b0[1]); c.closePath(); c.fill();
   c.save(); c.rotate(pitch); c.scale(HS, HS);
   headPath(c, P.kid, P.old, fem, o.jaw ?? 0);

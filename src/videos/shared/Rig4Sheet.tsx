@@ -63,18 +63,19 @@ function draw(c: C2, frame: number) {
   }
   // ---------------------------------------------------------------- D: hands x3, every grip
   panelTitle(c, "HANDS ×3 · palm + 4 fingers + thumb, 3 phalanges, clamped wrist, hand = 0.105H", 936);
-  const HH = 900, hl = 0.105 * HH;
-  const hangle: Partial<Record<Grip, number>> = { open: 0.35, relaxed: 0.3, fist: 0.3, point: Math.PI / 2, torch: Math.PI / 2, phone: Math.PI + 0.2, bottle: 0.25, rope: Math.PI / 2 - 0.2,
+  const HH = 760, hl = 0.105 * HH;
+  const hangle: Partial<Record<Grip, number>> = { open: 0.35, relaxed: 0.3, fist: 0.3, point: Math.PI / 2, torch: Math.PI / 2, phone: Math.PI + 0.2, bottle: Math.PI / 2, rope: Math.PI / 2 - 0.2,
     wave: Math.PI + 0.15 * Math.sin((TAU * t) / 0.9), beckon: 2.25, pray: Math.PI - 0.25, ear: Math.PI + 0.1, cupMouth: Math.PI / 2, glass: Math.PI / 2, beater: 0.5, cig: Math.PI - 0.7 };
   GRIPS.forEach((g, i) => {
-    const col = i % 8, row = Math.floor(i / 8), cx = 68 + col * 135, cy = 1035 + row * 165, a = hangle[g] ?? 0.3;
+    const col = i % 8, row = Math.floor(i / 8), cx = 68 + col * 135, cy = 1030 + row * 165, a = hangle[g] ?? 0.3;
+    c.save(); c.beginPath(); c.rect(cx - 66, cy - 85, 132, 150); c.clip();
     const dv: P2 = [Math.sin(a), Math.cos(a)], wr: P2 = [cx - dv[0] * hl * 0.45, cy - dv[1] * hl * 0.45];
     c.fillStyle = INK; // forearm stub
     const e: P2 = [wr[0] - dv[0] * hl * 0.75, wr[1] - dv[1] * hl * 0.75], n: P2 = [-dv[1], dv[0]], w0 = 0.019 * HH, w1 = 0.0135 * HH;
     c.beginPath(); c.moveTo(e[0] + n[0] * w0, e[1] + n[1] * w0); c.lineTo(wr[0] + n[0] * w1, wr[1] + n[1] * w1); c.lineTo(wr[0] - n[0] * w1, wr[1] - n[1] * w1); c.lineTo(e[0] - n[0] * w0, e[1] - n[1] * w0); c.closePath(); c.fill();
     c.beginPath(); c.arc(wr[0], wr[1], w1, 0, TAU); c.fill();
     drawHand(c, wr[0], wr[1], a, HH, g, INK, { gt: t, glow: 0.8, axis: g === "bottle" ? Math.PI : g === "beater" ? 1.6 : undefined, palm: g === "cupMouth" ? [0, 1] : undefined });
-    label(c, g, cx, cy + 72);
+    c.restore(); label(c, g, cx, cy + 78);
   });
   // ---------------------------------------------------------------- E: postures + gestures + gaits
   panelTitle(c, "POSES · postures / gestures / gaits", 1290);
@@ -106,8 +107,9 @@ function draw(c: C2, frame: number) {
     ["kopiah", { hairStyle: "kopiah" }, "elder"], ["cap", { hairStyle: "cap" }, "adult"], ["helmet", { hairStyle: "helmet" }, "adult"], ["tudung", { hairStyle: "tudung", fem: true }, "adult"], ["long tied", { hairStyle: "longTied", fem: true }, "teen"], ["peci", { hairStyle: "peci" }, "adult"]];
   heads.forEach(([nm, lk, a], i) => {
     const x = 50 + i * 104, blink = nm === "child" ? (frac(t / 1.5) < 0.12 ? 1 : 0) : nm === "elder" ? 0.5 + 0.5 * Math.sin(t * 2) : 0;
-    drawHead(c, x, 1820, a === "child" ? 92 : 84, INK, { line: LINE, hairFill: lk.hairStyle === "tudung" || lk.hairStyle === "kopiah" ? "#4e3e32" : HAIR, ...lk }, { age: a, jaw: nm === "adult talk" ? 0.5 + 0.5 * Math.sin(t * 9) : 0, blink, sway: Math.sin(t * 2) });
-    label(c, nm, x + 6, 1905);
+    c.save(); c.beginPath(); c.rect(x - 52, 1740, 104, 150); c.clip();
+    drawHead(c, x, 1812, a === "child" ? 66 : 60, INK, { line: LINE, hairFill: lk.hairStyle === "tudung" || lk.hairStyle === "kopiah" ? "#4e3e32" : HAIR, ...lk }, { age: a, jaw: nm === "adult talk" ? 0.5 + 0.5 * Math.sin(t * 9) : 0, blink, sway: Math.sin(t * 2) });
+    c.restore(); label(c, nm, x + 6, 1908);
   });
 }
 const frac = (v: number) => v - Math.floor(v);
