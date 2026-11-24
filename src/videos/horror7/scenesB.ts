@@ -396,9 +396,10 @@ const A_AZ = CUE("azan"), A_NAM = CUE("nampak"), A_BUL = CUE("buluh"), A_SUN = C
 const AZ_HZ = 860, AZ_Y0 = 1150, azH = (y: number) => (ADULT * (y - AZ_HZ)) / (AZ_Y0 - AZ_HZ);
 const AZ_BIKE = { x: 940, y: 1048 }, AZ_BL = 0.735 * azH(1048);
 const AZ_BAM = { x: 930, y: 1014, h: 1650 };
-const AZ_U = { x: 300, y: 1150, seed: 8 };
+const AZ_OY = 150; // the whole river set sits lower in frame (heads clear of the label zone)
+const AZ_U = { x: 235, y: 1150, seed: 8 };
 type Srch = { id: string; x: number; y: number; seed: number; ayah?: boolean };
-const AZ_S: Srch[] = [{ id: "n2", x: 440, y: 1098, seed: 5 }, { id: "n1", x: 96, y: 1114, seed: 3 }, { id: "ay", x: 556, y: 1170, seed: 1, ayah: true }];
+const AZ_S: Srch[] = [{ id: "n2", x: 385, y: 1098, seed: 5 }, { id: "n1", x: 70, y: 1114, seed: 3 }, { id: "ay", x: 470, y: 1170, seed: 1, ayah: true }];
 const AZ_BIKEPT: P2 = [AZ_BIKE.x - AZ_BL * 0.5, AZ_BIKE.y - AZ_BL * 0.42];
 const azReveal = (t: number) => settle(t, A_NAM - 0.15, A_NAM + 0.95, 0, 1, 0.04);
 function azAim(id: string, t: number): P2 {
@@ -484,24 +485,25 @@ function azNear(g: C2, p: Pal) {
   mushrooms(g, p, 1010, 1440, 1.5, 9); rock(g, p, 200, 1520, 28, 5);
 }
 function drawAzan(c: C2, p: Pal, _u: number, t: number, L: LayerFn) {
+  const LA = (d: number) => { L(d); c.translate(0, AZ_OY); };
   const cr = cricketsOn(t), mi = mist(t), bz = breeze(t), rv = azReveal(t);
-  L(0.45); full(c, p, "az-sky", (g) => azSky(g, p), 0.6);
+  LA(0.45); full(c, p, "az-sky", (g) => azSky(g, p), 0.6);
   for (let k = 0; k < 3; k++) { const q = ((t - AZA) * 0.045 + k * 0.33) % 1; bat(c, p, lerp(-60, 1120, q), 560 + 60 * Math.sin(q * 6 + k) + k * 50, 0.8, t, k); }
   { const q = ((t - AZA) * 0.03) % 1; bat(c, p, lerp(1150, -80, q), 640 + 30 * Math.sin(q * 4), 1.7, t * 0.6, 9); } // flying fox, slow wingbeats
-  L(0.7); layer(c, p, "az-far", -PAD, 640, W + 2 * PAD, 280, 1, (g) => azFar(g, p));
+  LA(0.7); layer(c, p, "az-far", -PAD, 640, W + 2 * PAD, 280, 1, (g) => azFar(g, p));
   // far lights: one kampung window still lit, the surau lamp; fireflies along the far bank
   c.fillStyle = K(p, "rgba(255,220,150,0.9)", "rgba(255,196,110,0.8)"); c.fillRect(120 + 1.0 * 7, 896 - 3.5 * 7, 7, 7.7); glow(c, p, 124, 870, 26, "255,190,110", 0.4);
   c.fillRect(683, 852, 4, 5); glow(c, p, 685, 854, 22, "255,210,140", 0.5);
   for (let k = 0; k < 22; k++) firefly(c, p, -40 + hs(k, 3) * 1160 + 8 * Math.sin(t * 0.3 + k), 860 + hs(k, 4) * 36, t, k + 3, 0.5 + 0.5 * cr);
   fogBand(c, p, 905, 50, 0.55 * mi, t, 2);
-  L(0.85); layer(c, p, "az-river", -PAD, 860, W + 2 * PAD, 190, 1, (g) => azRiver(g, p));
+  LA(0.85); layer(c, p, "az-river", -PAD, 860, W + 2 * PAD, 190, 1, (g) => azRiver(g, p));
   shimmer(c, p, 880, 912, 22, 5.5, 34, t, 0.5);
   for (let k = 0; k < 3; k++) { const x = ((t - AZA) * (5 + 2 * k) + k * 380) % 1300 - 120; hyacinth(c, p, x, 958 + k * 22, 0.9 + 0.3 * k, k); }
   fishRing(c, p, 430, 968, t, 3.7, 2); fishRing(c, p, 690, 990, t, 4.9, 5, 1.2);
   // torch light stripes on the water (beams hitting the river)
   for (const id of ["n1", "ay"]) { const a = azAim(id, t); if (a[1] > 900 && a[1] < 1040) shimmer(c, p, a[0], a[1] - 10, 7, 4, 40, t + 1, 0.4 * (id === "ay" ? 1 - rv : 1), "255,246,220", "255,236,200"); }
   fogBand(c, p, 1000, 70, 0.6 * mi, t, 4);
-  L(1); layer(c, p, "az-bank", -PAD, 700, W + 2 * PAD, 790, 1, (g) => azBank(g, p));
+  LA(1); layer(c, p, "az-bank", -PAD, 700, W + 2 * PAD, 790, 1, (g) => azBank(g, p));
   // the bamboo clump (its tops leave the frame: 12 m), the motorbike under it
   buluh(c, p, AZ_BAM.x, AZ_BAM.y, AZ_BAM.h, DF(p, 0), { t, seed: 3, sway: bz });
   web(c, p, AZ_BAM.x - 140, AZ_BAM.y - 170, 34, t, 0.25 + 0.75 * rv);
@@ -530,11 +532,11 @@ function drawAzan(c: C2, p: Pal, _u: number, t: number, L: LayerFn) {
   } });
   ppl.sort((a, b) => a.y - b.y).forEach((q) => q.f());
   fogBand(c, p, 1150, 60, 0.25 * mi, t, 7);
-  L(1.3); layer(c, p, "az-near", -PAD, 1250, W + 2 * PAD, 730, 1, (g) => azNear(g, p));
+  LA(1.3); layer(c, p, "az-near", -PAD, 1250, W + 2 * PAD, 730, 1, (g) => azNear(g, p));
   shimmer(c, p, 780, 1590, 4, 5, 60, t, 0.35);
   frog(c, p, 900, 1590, 0.85, t, 5, cr);
   for (let k = 0; k < 5; k++) firefly(c, p, 100 + hs(k, 91) * 880 + 20 * Math.sin(t * 0.4 + k), 1320 + hs(k, 92) * 200, t, k + 60, cr);
-  L(1.6); c.save(); c.filter = "blur(7px)"; const fcol = K(p, "#120b08", "#02040a");
+  LA(1.6); c.save(); c.filter = "blur(7px)"; const fcol = K(p, "#120b08", "#02040a");
   for (let k = 0; k < 8; k++) tuft(c, -20 + k * 16, 1990, 210 + 50 * hs(k, 1), 5, 0.05 * Math.sin(t * 0.7 + k) * bz, fcol, k + 900, 6);
   for (let k = 0; k < 5; k++) tuft(c, 1050 + k * 14, 1990, 170 + 50 * hs(k, 2), 5, 0.05 * Math.sin(t * 0.6 + k) * bz, fcol, k + 950, 6);
   for (let k = 0; k < 4; k++) bLeaves(c, p, 1150 - k * 30, 90 + k * 40, 2.4, 2.3 + 0.1 * k, Math.sin(t * 0.6 + k) * bz, k + 70, fcol);
@@ -553,6 +555,7 @@ function azanLights(t: number): Light[] {
   }
   ls.push({ k: "spot", x: AZ_BIKEPT[0], y: AZ_BIKEPT[1], r: 280, i: 0.55 * rv, col: TORCH });
   ls.push({ k: "spot", x: AZ_U.x + 60, y: AZ_U.y - 0.75 * ADULT, r: 260, i: 0.22 + 0.06 * move(t, A_AZ, A_AZ + 1, 0, 1), col: TORCH });
+  for (const l of ls) { if (l.k === "spot") l.y += AZ_OY; else { l.oy += AZ_OY; l.ty += AZ_OY; } }
   return ls;
 }
 
@@ -561,7 +564,7 @@ function azanLights(t: number): Light[] {
 //    ignition swinging on its ring, helmet on the seat, strap hanging. Culms creak in a slow breeze. Nobody. TAK ADA stamp above (y 470-620).
 // =================================================================================================
 const [EMA, EMB] = SHOT_RANGE("empty");
-const EM_BL = 600, EM_BIKE = { x: 868, y: 1262 };
+const EM_BL = 540, EM_BIKE = { x: 850, y: 1300 };
 const EM_CULMS = [
   { x: 960, a: -0.32, b: -0.25, len: 1900, w: 54 }, { x: 1010, a: -0.18, b: -0.3, len: 2000, w: 48 }, { x: 1060, a: -0.06, b: -0.22, len: 2000, w: 58 },
   { x: 900, a: -0.5, b: -0.3, len: 1500, w: 40 }, { x: 1120, a: 0.05, b: -0.15, len: 1900, w: 50 }, { x: 1180, a: 0.12, b: -0.12, len: 1800, w: 44 },
@@ -629,7 +632,7 @@ function drawEmpty(c: C2, p: Pal, _u: number, t: number, L: LayerFn) {
 function emptyLights(t: number): Light[] {
   const f = flick(t + 3), hp = heartPulse(t);
   return [
-    { k: "cone", ox: -120, oy: 880, tx: EM_BIKE.x - EM_BL * 0.45, ty: EM_BIKE.y - EM_BL * 0.45, w: 330, r: 470, i: 0.92 * f, col: TORCH, beam: 0.8 },
+    { k: "spot", x: EM_BIKE.x - EM_BL * 0.5, y: EM_BIKE.y - EM_BL * 0.45, r: 560, i: 0.85 * f, col: TORCH }, { k: "spot", x: 120, y: 1000, r: 380, i: 0.3 * f, col: TORCH },
     { k: "spot", x: 300, y: 700, r: 900, i: 0.14 + 0.03 * hp, col: MOON },
     { k: "spot", x: 1000, y: 1500, r: 500, i: 0.08, col: MOON },
   ];
@@ -720,9 +723,9 @@ function drawNightsHome(c: C2, p: Pal, t: number, L: LayerFn) {
   const s = t - NIA, cr = cricketsOn(t);
   L(0.9); full(c, p, "ni-room", (g) => niRoom(g, p), 0.75);
   // fluorescent tube + moths + cicak hunting; curtain breathing; clock hands; ceiling-fan shadow; mosquito coil smoke; phone screen
-  c.fillStyle = K(p, "#fffdf4", "rgba(220,232,255,0.95)"); c.fillRect(380, 300, 260, 12); c.fillStyle = K(p, "#8a8478", "#141c2e"); c.fillRect(370, 296, 280, 6);
-  glow(c, p, 510, 306, 160, "200,215,255", 0.35);
-  for (let k = 0; k < 4; k++) { const a = t * (1.2 + 0.25 * k) + k * 1.6; moth(c, p, 510 + Math.cos(a) * (90 + 20 * k), 322 + Math.sin(a * 1.4) * 24, 0.7, t, k); }
+  c.fillStyle = K(p, "#fffdf4", "rgba(220,232,255,0.95)"); c.fillRect(720, 330, 260, 12); c.fillStyle = K(p, "#8a8478", "#141c2e"); c.fillRect(710, 296, 280, 6);
+  glow(c, p, 850, 336, 160, "200,215,255", 0.35);
+  for (let k = 0; k < 4; k++) { const a = t * (1.2 + 0.25 * k) + k * 1.6; moth(c, p, 850 + Math.cos(a) * (90 + 20 * k), 322 + Math.sin(a * 1.4) * 24, 0.7, t, k); }
   cicak(c, p, 700 + 12 * Math.sin(s * 0.25), 360, 1.4, 1.2, t); cicak(c, p, 230, 960, 1.2, -0.4, t + 2);
   { const cx = 330, cy = 540; c.strokeStyle = ink(p); c.lineCap = "round"; c.lineWidth = 4; c.beginPath(); c.moveTo(cx, cy); c.lineTo(cx + Math.cos(-Math.PI / 2 + TAU * (9.6 / 12)) * 22, cy + Math.sin(-Math.PI / 2 + TAU * (9.6 / 12)) * 22); c.stroke(); c.lineWidth = 3; c.beginPath(); c.moveTo(cx, cy); c.lineTo(cx + Math.cos(-Math.PI / 2 + TAU * 0.6) * 32, cy + Math.sin(-Math.PI / 2 + TAU * 0.6) * 32); c.stroke();
     const sa = -Math.PI / 2 + TAU * (Math.floor(t) / 60); c.strokeStyle = K(p, "#a82a1a", "#5a2a3a"); c.lineWidth = 1.5; c.beginPath(); c.moveTo(cx, cy); c.lineTo(cx + Math.cos(sa) * 36, cy + Math.sin(sa) * 36); c.stroke(); }
@@ -746,8 +749,8 @@ function drawNightsHome(c: C2, p: Pal, t: number, L: LayerFn) {
   L(1.5); c.save(); c.filter = "blur(6px)"; c.fillStyle = K(p, "#5a3a2a", "#04070d"); c.beginPath(); c.ellipse(1040, 1900, 260, 90, -0.2, 0, TAU); c.fill(); c.beginPath(); c.ellipse(20, 1930, 220, 70, 0.1, 0, TAU); c.fill(); c.restore(); c.filter = "none";
 }
 // ---- day search
-const NS_HZ = 860, NS_Y0 = 1250, nsH = (y: number) => (ADULT * (y - NS_HZ)) / (NS_Y0 - NS_HZ);
-const NS_BAM = { x: 940, y: 1080, h: 1800 };
+const NS_HZ = 860, NS_Y0 = 1400, nsH = (y: number) => (ADULT * (y - NS_HZ)) / (NS_Y0 - NS_HZ);
+const NS_BAM = { x: 1010, y: 1080, h: 1500 };
 function nsBack(g: C2, p: Pal) {
   const gr = g.createLinearGradient(0, -PAD, 0, 900); gr.addColorStop(0, K(p, "#d8d0bc", "#1c2440")); gr.addColorStop(1, K(p, "#ece4d0", "#3a4460")); g.fillStyle = gr; g.fillRect(-PAD, -PAD, W + 2 * PAD, 1100 + PAD);
   cloudStreaks(g, p, 8, 140, 70, 23, "rgba(200,190,170,0.6)", "rgba(80,90,120,0.6)");
@@ -773,10 +776,10 @@ function nsBack(g: C2, p: Pal) {
 }
 type NsP = { id: string; kind: "polis" | "orang"; x: number; y: number; seed: number; dir: 1 | -1; act: "point" | "radio" | "poke" | "pokeB" };
 const NS_P: NsP[] = [
-  { id: "p2", kind: "polis", x: 760, y: 1120, seed: 12, dir: 1, act: "radio" },
-  { id: "v2", kind: "orang", x: 610, y: 1150, seed: 14, dir: 1, act: "pokeB" },
-  { id: "v1", kind: "orang", x: 420, y: 1210, seed: 11, dir: 1, act: "poke" },
-  { id: "p1", kind: "polis", x: 180, y: 1270, seed: 13, dir: 1, act: "point" },
+  { id: "p2", kind: "polis", x: 820, y: 1150, seed: 12, dir: 1, act: "radio" },
+  { id: "v2", kind: "orang", x: 600, y: 1185, seed: 14, dir: 1, act: "pokeB" },
+  { id: "v1", kind: "orang", x: 360, y: 1255, seed: 11, dir: 1, act: "poke" },
+  { id: "p1", kind: "polis", x: 110, y: 1335, seed: 13, dir: 1, act: "point" },
 ];
 function nsPose(P: NsP, h: number, t: number): { pose: SidePose; stk?: [P2, P2] } {
   const idle = { t, seed: P.seed, amount: 0.45 };
@@ -825,7 +828,7 @@ function drawNightsDay(c: C2, p: Pal, t: number, L: LayerFn) {
 function drawNights(c: C2, p: Pal, _u: number, t: number, L: LayerFn) { if (t < N_OK) drawNightsHome(c, p, t, L); else drawNightsDay(c, p, t, L); }
 function nightsLights(t: number): Light[] {
   if (t < N_OK) return [
-    { k: "spot", x: 510, y: 330, r: 900, i: 0.62, col: COOL },
+    { k: "spot", x: 760, y: 400, r: 1000, i: 0.62, col: COOL },
     { k: "spot", x: 560, y: 1150, r: 560, i: 0.3, col: WARM },
     { k: "spot", x: 760, y: 650, r: 260, i: 0.12, col: MOON },
     { k: "spot", x: 640, y: 1330, r: 120, i: 0.25, col: [150, 190, 255] },
@@ -841,7 +844,7 @@ function nightsLights(t: number): Light[] {
 // =================================================================================================
 const [FOA, FOB] = SHOT_RANGE("found");
 const F_DJ = CUE("dijumpai"), F_TJ = CUE("takJauh");
-const FO_GY = 1318, FO_HZ = 900, foH = (y: number) => (ADULT * (y - FO_HZ)) / (FO_GY - FO_HZ);
+const FO_GY = 1360, FO_HZ = 900, foH = (y: number) => (ADULT * (y - FO_HZ)) / (FO_GY - FO_HZ);
 const FO_TX = 700, TRACK = 0.75, FO_BAM = { x: 1030, y: 1262, h: 2300 };
 const STAG = { gait: "stagger" as const, age: "teen" as const };
 const HELP_STRIDE = strideLength(TEEN, STAG) / strideLength(ADULT, { gait: "walk" });
@@ -923,7 +926,7 @@ function drawFound(c: C2, p: Pal, _u: number, t: number, L: LayerFn) {
     const Tx = FO_TX - d, idle = (sd: number) => ({ t, seed: sd, amount: 0.25 });
     const M: P2 = [Tx - 100, FO_GY - 0.56 * TEEN];
     // far villager beckoning them toward the kampung
-    { const x = 110, y = 1170, h = foH(y); shadowAt(c, p, x, y, h * 0.12); orang(c, p, x, y, h, p.fig, { dir: 1, gripF: "beckon", gripB: "relaxed", idle: { t, seed: 17, amount: 0.4 } }, { t, seed: 17, role: "jiran" }); }
+    { const x = -420, y = 1170, h = foH(y); shadowAt(c, p, x, y, h * 0.12); orang(c, p, x, y, h, p.fig, { dir: 1, gripF: "beckon", gripB: "relaxed", idle: { t, seed: 17, amount: 0.4 } }, { t, seed: 17, role: "jiran" }); }
     // rear helper (one hand on his shoulder, one under his elbow)
     const Rx = Tx + 165;
     shadowAt(c, p, Rx, FO_GY, ADULT * 0.12); shadowAt(c, p, Tx, FO_GY, TEEN * 0.12); shadowAt(c, p, Tx - 175, FO_GY, ADULT * 0.12);
@@ -1036,7 +1039,7 @@ function drawRegret(c: C2, p: Pal, _u: number, t: number, L: LayerFn) {
   // MAK: medium, at the window, hand on the sill, the other hand at her chest, looking out
   L(1);
   const h = MED, look = 0.06 * Math.sin(s * 0.5);
-  mak(c, p, RG_MAK.x, RG_MAK.y, h, p.fig, { dir: 1, head: -0.06 + look * 0.3, gaze: 0.2, reachF: [RG_WIN.x + 26, RG_WIN.y + RG_WIN.h - 6], gripF: "open", curlF: 0.35, reachB: [RG_MAK.x + 0.12 * h, RG_MAK.y - 0.69 * h], gripB: "fist", idle: { t, seed: 4, amount: 0.25 } }, { t, act: "window", seed: 4 });
+  mak(c, p, RG_MAK.x, RG_MAK.y, h, p.fig, { dir: 1, head: -0.06 + look * 0.3, gaze: 0.2, reachF: [RG_WIN.x + 18, RG_WIN.y + RG_WIN.h - 16], gripF: "open", curlF: 0.35, reachB: [RG_MAK.x + 0.12 * h, RG_MAK.y - 0.69 * h], gripB: "fist", idle: { t, seed: 4, amount: 0.25 } }, { t, act: "window", seed: 4 });
   // near: a hanging kain lap and the corner of the dish rack, blurred
   L(1.5); c.save(); c.filter = "blur(7px)"; c.fillStyle = K(p, "#3a2e22", "#02040a"); c.fillRect(960, 1300, 200, 700); c.strokeStyle = c.fillStyle; c.lineWidth = 10; for (let k = 0; k < 5; k++) { c.beginPath(); c.moveTo(980 + k * 30, 1300); c.lineTo(980 + k * 30, 1200); c.stroke(); } c.restore(); c.filter = "none";
 }
@@ -1068,10 +1071,14 @@ function mgSky(g: C2, p: Pal) {
 function mgFar(g: C2, p: Pal) {
   const dk = K(p, "#2a1e1a", "#05060c"), dk2 = K(p, "#4a3028", "#0a0a16");
   canopyBand(g, 1016, 60, 81, dk2);
-  // the bamboo clump at the end of the road by the river, dark against the sky
-  for (let k = 0; k < 28; k++) { const a = (k / 27 - 0.5) * 1.3 + (hs(k, 1) - 0.5) * 0.1, L2 = 260 + 160 * hs(k, 2); g.strokeStyle = dk; g.lineWidth = 2 + 2 * hs(k, 3); g.beginPath(); g.moveTo(640, 1012); g.quadraticCurveTo(640 + Math.sin(a) * L2 * 0.4, 1012 - L2 * 0.6, 640 + Math.sin(a) * L2 * 0.95, 1012 - Math.cos(a) * L2); g.stroke(); }
-  bush(g, p, 640, 1010, 300, 360, 83, dk, 0); bush(g, p, 700, 1000, 200, 260, 84, dk, 0);
-  for (let k = 0; k < 16; k++) { const a = (k / 15 - 0.5) * 1.6; bLeaves(g, p, 640 + Math.sin(a) * 160, 1012 - Math.cos(a) * 330, 1.2, 1.4 + a, 0, k + 500, dk); }
+  // the bamboo clump at the end of the road by the river: a fan of thin arching culms + leaf sprays, dark against the sky (no solid mass)
+  for (let k = 0; k < 44; k++) {
+    const a = (k / 43 - 0.5) * 1.5 + (hs(k, 1) - 0.5) * 0.12, L2 = 200 + 190 * hs(k, 2) * (1 - 0.4 * Math.abs(a)), bx = 640 + (hs(k, 6) - 0.5) * 50;
+    const ex = bx + Math.sin(a) * L2 * 0.95 + Math.sign(a) * 30 * hs(k, 7), ey = 1012 - Math.cos(a) * L2 + 40 * Math.abs(a);
+    g.strokeStyle = dk; g.lineWidth = 1.5 + 2.5 * hs(k, 3); g.beginPath(); g.moveTo(bx, 1012); g.quadraticCurveTo(bx + Math.sin(a) * L2 * 0.35, 1012 - L2 * 0.65, ex, ey); g.stroke();
+    for (let j = 0; j < 3; j++) bLeaves(g, p, lerp(bx, ex, 0.6 + 0.2 * j), lerp(1012, ey, 0.6 + 0.2 * j) - 10, 0.75, 1.2 + a + 0.4 * (j - 1), 0, k * 5 + j + 500, dk);
+  }
+  g.fillStyle = dk; g.beginPath(); g.ellipse(640, 1010, 70, 14, 0, Math.PI, 0); g.fill();
   for (let k = 0; k < 6; k++) kelapa(g, 80 + k * 170 + 30 * hs(k, 4), 1016, 180 + 60 * hs(k, 5), 200 + k, dk2, 0, 0.12);
   g.fillStyle = K(p, "#ffd8a0", "#8a5040"); g.fillRect(590, 1008, 120, 5); // river glint behind the clump
 }

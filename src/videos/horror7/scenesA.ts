@@ -761,8 +761,347 @@ function kitchenShot(): Shot {
   };
 }
 
+// ================================================================== 4 GRUMBLE (living room: he sighs, gets up, takes the helmet off its hook, walks to the door)
+const [GA, GB] = SHOT_RANGE("grumble"), MERUNGUT = CUE("merungut");
+const GJ: Pj = { f: 2000, hy: 760, hc: 1.5, cx: 540 };
+const G = (X: number, Y: number, Z: number) => PJ(GJ, X, Y, Z), GS = (Z: number) => SC(GJ, Z);
+const GZB = 5.5, GD0 = 0.6, GD1 = 1.42, GDH = 2.05, TZ = 5.0;
+/** first walk-phase mid-stance (legs together) at or after t0 inside a walk range → a clean start, steps synced with the SFX */
+function midStance(t0: number) { for (const [a, , per] of TL.walks) if (t0 >= a - 0.5) { const k = Math.ceil(((t0 - a) / per - 0.25) * 2); const tt = a + per * (0.25 + k / 2); if (tt >= t0 - 1e-6) return tt; } return t0; }
+const G_WS = midStance(MERUNGUT + 1.33), G_STRIDE = 0.75;
+const G_HOOK: P2 = G(0.14, 1.52, GZB);
+const gBw = (x0: number, x1: number, y0: number, y1: number, Z = GZB): P2[] => [G(x0, y0, Z), G(x1, y0, Z), G(x1, y1, Z), G(x0, y1, Z)];
+function outsideNight(k: C2, p: Pal, j: Pj, x0: number, x1: number, y0: number, y1: number, seed: number) {
+  // night yard seen through a door/window: late-dusk sky, coconuts, neighbour house with a lit window, fence, laterite yard
+  const g = k.createLinearGradient(0, y0, 0, j.hy); g.addColorStop(0, pc(p, "#1e2440", "#03050c")); g.addColorStop(0.8, pc(p, "#3a3050", "#0a0a1a")); g.addColorStop(1, pc(p, "#6a4a50", "#1a1020")); k.fillStyle = g; k.fillRect(x0, y0, x1 - x0, j.hy - y0 + 2);
+  for (let i = 0; i < 30; i++) { k.fillStyle = pc(p, "rgba(255,250,230,0.7)", "rgba(200,215,255,0.5)"); k.fillRect(x0 + hash(i * 3.1 + seed) * (x1 - x0), y0 + hash(i * 5.7 + seed) * (j.hy - y0) * 0.6, 1.8, 1.8); }
+  const sil = pc(p, "#141420", "#020308"); k.fillStyle = sil; k.beginPath(); k.moveTo(x0, j.hy + 4); for (let x = x0; x <= x1; x += 10) k.lineTo(x, j.hy - 14 - 20 * hash(Math.floor(x / 10) + seed)); k.lineTo(x1, j.hy + 4); k.fill();
+  rumah(k, p, PJ(j, -4, 0, 26)[0], PJ(j, 0, 0, 26)[1], SC(j, 26), 7, { sil, lit: [1], stairs: false, seed: seed + 3 });
+  for (let i = 0; i < 4; i++) { const Z = 12 + i * 5, X = -5 + i * 3.3; coconut(k, p, PJ(j, X, 0, Z)[0], PJ(j, 0, 0, Z)[1], 8 * SC(j, Z), (hash(i + seed) - 0.5) * 0.3, 0, 0, seed + i, sil); }
+  const gy = PJ(j, 0, 0, 40)[1]; const gg = k.createLinearGradient(0, gy, 0, y1); gg.addColorStop(0, pc(p, "#3a3028", "#080c18")); gg.addColorStop(1, pc(p, "#6a5038", "#0e1424")); k.fillStyle = gg; k.fillRect(x0, gy, x1 - x0, y1 - gy);
+  for (let i = 0; i < 120; i++) { const Z = 5 + Math.pow(hash(i * 2.3 + seed), 1.5) * 30, [x, y] = PJ(j, -8 + hash(i * 4.1 + seed) * 16, 0, Z); tussock(k, x, y, 0.2 * SC(j, Z), 4, 0, seed + i, pc(p, "#2e2a1e", "#060a14"), 1.2); }
+  for (let i = 0; i < 18; i++) { const [fx, fy] = PJ(j, -6 + i * 0.7, 0, 15), s = SC(j, 15); k.fillStyle = pc(p, "#4a4234", "#080c18"); k.fillRect(fx - 0.03 * s, fy - 0.9 * s, 0.06 * s, 0.9 * s); } // fence
+}
+function gRoom(k: C2, p: Pal) {
+  const P = G, L = lit(p);
+  // outside through the open door (porch, kapcai parked on its stand, yard)
+  const oj: Pj = { f: 2000, hy: 760, hc: 1.5, cx: 540 };
+  { const [ax, ay] = P(GD0, GDH, GZB), [bx, by] = P(GD1, 0, GZB); k.save(); k.beginPath(); k.rect(ax, ay, bx - ax, by - ay); k.clip(); outsideNight(k, p, oj, ax - 50, bx + 50, ay - 20, by + 20, 21);
+    face(k, p, [P(0.3, 0, GZB), P(2, 0, GZB), P(2, 0, 7.5), P(0.3, 0, 7.5)], "#8a7a68", "#0e1424", 0); // porch floor (simen)
+    kapcai(k, p, P(0.55, 0, 7.8)[0], P(0, 0, 7.8)[1], 1.25 * GS(7.8), p.fig, { t: 0, dir: 1, kick: true }); k.restore(); }
+  // walls / ceiling / floor
+  for (const [x0, x1, y0, y1] of [[-2, GD0, 0, 2.8], [GD1, 2, 0, 2.8], [GD0, GD1, GDH, 2.8]] as [number, number, number, number][]) face(k, p, gBw(x0, x1, y0, y1), "#c8bc98", "#0e1628", 0, 0.3, 0.9);
+  if (L) { k.strokeStyle = "rgba(60,40,20,0.3)"; k.lineWidth = 1; for (let Y = 0.15; Y < 1.0; Y += 0.15) { k.beginPath(); line(k, P(-2, Y, GZB), P(GD0, Y, GZB)); line(k, P(GD1, Y, GZB), P(2, Y, GZB)); k.stroke(); } }
+  face(k, p, gBw(-2, 2, 0.98, 1.02), "#8a6a44", "#0a1020", 1); // dado rail over the plank wainscot
+  face(k, p, [P(-2, 2.8, 3.0), P(2, 2.8, 3.0), P(2, 2.8, GZB), P(-2, 2.8, GZB)], "#cfc4a6", "#0c1322", 1.2);
+  face(k, p, [P(-2, 0, 2.4), P(2, 0, 2.4), P(2, 0, GZB), P(-2, 0, GZB)], "#a2784e", "#0c1222", 0);
+  k.strokeStyle = pc(p, "rgba(60,36,18,0.55)", "rgba(0,0,0,0.4)"); k.lineWidth = 1.2; k.beginPath(); for (let X = -2; X <= 2; X += 0.12) line(k, P(X, 0, 2.4), P(X, 0, GZB)); for (let Z = 2.4; Z < GZB; Z += 0.6) line(k, P(-2, 0, Z), P(2, 0, Z)); k.stroke(); // floorboards
+  // door frame + the door leaf swung open against the wall
+  for (const [x0, x1, y0, y1] of [[GD0 - 0.07, GD0, 0, GDH + 0.07], [GD1, GD1 + 0.07, 0, GDH + 0.07], [GD0 - 0.07, GD1 + 0.07, GDH, GDH + 0.07]] as [number, number, number, number][]) face(k, p, gBw(x0, x1, y0, y1), "#7a5a3a", "#0a1020", 1.2);
+  face(k, p, [P(GD1 + 0.07, 0, GZB), P(GD1 + 0.07, 0, GZB - 0.8), P(GD1 + 0.07, GDH, GZB - 0.8), P(GD1 + 0.07, GDH, GZB)], "#8a6440", "#0b1222", 1.4, 0.6, 1.2);
+  // TV cabinet + TV (screen glow live), kaligrafi + photo frames, window with curtains, switch board, clock above the door
+  box3(k, p, GJ, -1.45, -0.7, 0, 0.55, 5.05, GZB, ["#7a5a3a", "#0a1020"], ["#6a4a2e", "#080e1c"], ["#5a3e26", "#070c18"], 0.6);
+  face(k, p, [P(-1.4, 0.58, 5.15), P(-0.75, 0.58, 5.15), P(-0.75, 1.02, 5.15), P(-1.4, 1.02, 5.15)], "#1e1e1e", "#04060c", 1.4);
+  for (const [x0, x1, y0, y1, col] of [[-1.35, -0.8, 1.5, 1.85, "#2a3a2a"], [-0.62, -0.46, 1.55, 1.75, "#7a6a5a"], [-0.42, -0.26, 1.6, 1.78, "#8a7a6a"]] as [number, number, number, number, string][]) { face(k, p, gBw(x0, x1, y0, y1), "#6a4a2a", "#0a1020", 1.2); face(k, p, gBw(x0 + 0.02, x1 - 0.02, y0 + 0.02, y1 - 0.02), col, "#0c1424", 0); }
+  if (L) { k.strokeStyle = "rgba(230,200,120,0.85)"; k.lineWidth = 1.5; const a = P(-1.3, 1.67, GZB), b = P(-0.85, 1.67, GZB); k.beginPath(); k.moveTo(a[0], a[1]); k.bezierCurveTo(a[0] + 30, a[1] - 26, b[0] - 40, b[1] + 20, b[0], b[1] - 6); k.moveTo(a[0] + 20, a[1] + 8); k.lineTo(b[0] - 10, b[1] + 6); k.stroke(); }
+  face(k, p, gBw(-0.2, 0.42, 0.95, 1.95), "#2a3450", "#04070e", 1.4); { const [ax, ay] = P(-0.2, 1.95, GZB), [bx, by] = P(0.42, 0.95, GZB); k.strokeStyle = pc(p, "rgba(220,230,240,0.35)", "rgba(100,120,160,0.2)"); k.lineWidth = 2; for (let i = 1; i < 9; i++) { k.beginPath(); k.moveTo(ax + 3, lerp(ay, by, i / 9)); k.lineTo(bx - 3, lerp(ay, by, i / 9) + 4); k.stroke(); } }
+  face(k, p, gBw(0.9, 1.1, 2.15, 2.18), "#7a5a3a", "#0a1020", 0); face(k, p, gBw(0.5, 0.58, 1.2, 1.32), "#efe8d8", "#141c30", 1);
+  { const [x, y] = G(1.0, 2.4, GZB), r = 0.15 * GS(GZB); k.fillStyle = pc(p, "#5a3a22", "#080c18"); k.beginPath(); k.arc(x, y, r * 1.14, 0, TAU); k.fill(); k.fillStyle = pc(p, "#f4eee0", "#1a2238"); k.beginPath(); k.arc(x, y, r, 0, TAU); k.fill(); k.fillStyle = pc(p, "#1a120c", "#04070e"); for (let i = 0; i < 12; i++) { const a = (i / 12) * TAU; k.fillRect(x + Math.sin(a) * r * 0.82 - 1.5, y - Math.cos(a) * r * 0.82 - 1.5, 3, 3); } }
+  { const [hx, hy] = G_HOOK; k.fillStyle = pc(p, "#3a2a1a", "#04070e"); k.fillRect(hx - 3, hy - 14, 6, 16); } // the helmet hook (a wooden peg)
+  // floor: tikar mat with woven pattern, two cushions, a plate of keropok, a glass of teh O, a mosquito coil on a saucer, phone charging, slippers at the door
+  face(k, p, [P(-1.3, 0.003, 4.3), P(0.3, 0.003, 4.3), P(0.3, 0.003, 5.35), P(-1.3, 0.003, 5.35)], "#c8a868", "#121a2c", 1.2);
+  if (L) { k.strokeStyle = "rgba(120,60,30,0.5)"; k.lineWidth = 1; for (let i = 1; i < 16; i++) { k.beginPath(); line(k, P(-1.3 + i * 0.1, 0.004, 4.3), P(-1.3 + i * 0.1, 0.004, 5.35)); k.stroke(); } k.strokeStyle = "rgba(150,40,30,0.55)"; k.lineWidth = 3; k.beginPath(); line(k, P(-1.3, 0.004, 4.45), P(0.3, 0.004, 4.45)); line(k, P(-1.3, 0.004, 5.2), P(0.3, 0.004, 5.2)); k.stroke(); }
+  box3(k, p, GJ, -0.85, -0.5, 0, 0.12, 4.95, 5.3, ["#b05a4a", "#140e1c"], ["#a04a3a", "#120c18"], ["#903e30", "#100a16"]); box3(k, p, GJ, 0.05, 0.38, 0, 0.1, 4.9, 5.25, ["#5a7aa0", "#0c1428"], ["#4a6a90", "#0a1226"], ["#3a5a80", "#081024"]);
+  { const pl = can3(k, p, GJ, -0.35, 0, 4.55, 0.1, 0.015, "#f0ece0", "#16203a"); k.fillStyle = pc(p, "#e8c890", "#1a1c2c"); for (let i = 0; i < 7; i++) { k.beginPath(); k.ellipse(pl.x - pl.rw * 0.6 + i * pl.rw * 0.2, pl.yt - 3 - (i % 2) * 3, 8, 4, 0.3 * i, 0, TAU); k.fill(); } }
+  can3(k, p, GJ, -0.12, 0, 4.5, 0.03, 0.1, "#b0683a", "#140e1c", "#7a3a1a"); // teh O
+  { const sc = can3(k, p, GJ, 0.25, 0, 4.6, 0.06, 0.01, "#b8b0a0", "#141c30"); k.strokeStyle = pc(p, "#3a5a2a", "#06101a"); k.lineWidth = 2.5; k.beginPath(); for (let a = 0; a < 5 * TAU; a += 0.2) { const r = 2 + a * 1.4; k.lineTo(sc.x + Math.cos(a) * r, sc.yt - 2 + Math.sin(a) * r * 0.25); } k.stroke(); } // ubat nyamuk
+  { const [x, y] = G(-0.6, 0.02, 5.4); k.strokeStyle = pc(p, "#e8e4dc", "#1a2238"); k.lineWidth = 1.5; k.beginPath(); k.moveTo(x, y); k.quadraticCurveTo(x - 40, y - 10, x - 30, G(-0.6, 0.3, GZB)[1]); k.stroke(); face(k, p, [P(-0.66, 0.003, 5.3), P(-0.56, 0.003, 5.3), P(-0.56, 0.003, 5.42), P(-0.66, 0.003, 5.42)], "#1a1a1a", "#04060c", 1); } // phone on charge
+  for (const o of [0, 0.14]) { const [x, y] = G(0.75 + o, 0, 5.4 - o * 0.3), s = GS(5.3); k.fillStyle = pc(p, "#3a3028", "#05080f"); k.beginPath(); k.ellipse(x, y, 0.06 * s, 0.014 * s, 0, 0, TAU); k.fill(); }
+}
+function grumbleShot(): Shot {
+  const H0 = TEEN, X0 = G(-0.25, 0, TZ)[0], Y0 = G(0, 0, TZ)[1], ph0 = walkPhase(G_WS) ?? 0;
+  const st = (t: number) => ({ sigh: settle(t, MERUNGUT, MERUNGUT + 0.45, 0, 1, 0.03), q1: sst(MERUNGUT + 0.42, MERUNGUT + 0.6, t), q2: sst(MERUNGUT + 0.62, MERUNGUT + 0.84, t), turn: settle(t, MERUNGUT + 0.8, MERUNGUT + 1.15, 0, 1, 0.02), reach: settle(t, MERUNGUT + 0.95, MERUNGUT + 1.25, 0, 1, 0.04) * (1 - settle(t, MERUNGUT + 1.27, G_WS + 0.1, 0, 1, 0.02)), got: t >= MERUNGUT + 1.25 });
+  const teenX = (t: number) => (t < G_WS ? X0 : X0 + walkDistance((walkPhase(t) ?? ph0) - ph0, H0, { age: "teen", stride: G_STRIDE }));
+  return {
+    name: "grumble", a: GA, b: GB, dust: 0.35,
+    draw: (c, p, u, t, L) => {
+      const S = st(t), fl = 0.75 + 0.15 * Math.sin(t * 2.3) + 0.1 * Math.sin(t * 5.1 + 1);
+      L(1); cached(c, p, "h7_g_room", -120, -120, 1320, 2160, 0.6, (k) => gRoom(k, p));
+      // live: TV screen glow, ceiling fan, curtains, mosquito coil smoke, clock hands, moths at the door from the porch bulb
+      { const sc = [G(-1.36, 0.62, 5.14), G(-0.79, 0.62, 5.14), G(-0.79, 0.98, 5.14), G(-1.36, 0.98, 5.14)]; path(c, sc); c.fillStyle = `rgba(${lit(p) ? "205,228,255" : "120,150,210"},${0.92 * fl})`; c.fill(); if (lit(p)) { c.fillStyle = `rgba(90,120,170,${0.4 + 0.2 * Math.sin(t * 1.7)})`; c.fillRect(sc[0][0] + 20, sc[2][1] + 30 + 20 * Math.sin(t * 0.9), 60, 50); } glowDot(c, (sc[0][0] + sc[1][0]) / 2, (sc[0][1] + sc[2][1]) / 2, 220, 0.3 * fl, "170,200,255"); }
+      { const [fx, fy] = G(0.6, 2.8, 4.6), s = GS(4.6); c.fillStyle = pc(p, "#d8d4cc", "#18223a"); c.fillRect(fx - 3, fy, 6, 0.25 * s); c.beginPath(); c.ellipse(fx, fy + 0.27 * s, 0.07 * s, 0.03 * s, 0, 0, TAU); c.fill();
+        for (let b = 0; b < 3; b++) { const a = t * 7 + (b * TAU) / 3, ex = Math.cos(a) * 0.62 * s, ey = Math.sin(a) * 0.06 * s; c.fillStyle = pc(p, "rgba(200,190,170,0.85)", "rgba(30,40,64,0.8)"); c.beginPath(); c.moveTo(fx, fy + 0.27 * s); c.lineTo(fx + ex * 0.2 - ey, fy + 0.27 * s + ey * 0.2 - 4); c.lineTo(fx + ex, fy + 0.27 * s + ey); c.lineTo(fx + ex * 0.9 + 6, fy + 0.27 * s + ey + 6); c.closePath(); c.fill(); } }
+      for (const sd of [0, 1]) { const x0 = G(sd ? 0.32 : -0.28, 2.0, GZB)[0], x1 = G(sd ? 0.5 : -0.1, 2.0, GZB)[0], y0 = G(0, 2.02, GZB)[1], y1 = G(0, 0.9, GZB)[1], sw2 = 8 * Math.sin(t * 0.9 + sd); c.fillStyle = pc(p, "#c87a6a", "#160e1c"); c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y0); c.quadraticCurveTo(x1 + sw2, (y0 + y1) / 2, x1 + sw2 * 1.4, y1); c.lineTo(x0 + sw2, y1); c.closePath(); c.fill(); if (lit(p)) { c.strokeStyle = "rgba(80,30,20,0.5)"; c.lineWidth = 1; for (let i = 1; i < 4; i++) { c.beginPath(); c.moveTo(lerp(x0, x1, i / 4), y0); c.lineTo(lerp(x0, x1, i / 4) + sw2, y1); c.stroke(); } } }
+      { const sc = G(0.25, 0.012, 4.6); for (let i = 0; i < 12; i++) { const q = ((t - GA) * 0.2 + i / 12) % 1; c.fillStyle = pc(p, `rgba(240,236,226,${0.25 * (1 - q)})`, `rgba(130,150,190,${0.18 * (1 - q)})`); c.beginPath(); c.arc(sc[0] + 14 * Math.sin(t * 0.8 + q * 5), sc[1] - 6 - q * 260, 3 + q * 10, 0, TAU); c.fill(); } }
+      { const [x, y] = G(1.0, 2.4, GZB), r = 0.15 * GS(GZB), mins = 41 + (t - GA) / 60, hr = 7 + mins / 60; c.strokeStyle = pc(p, "#1a120c", "#04070e"); c.lineWidth = 3; c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.sin((hr / 12) * TAU) * r * 0.5, y - Math.cos((hr / 12) * TAU) * r * 0.5); c.moveTo(x, y); c.lineTo(x + Math.sin((mins / 60) * TAU) * r * 0.78, y - Math.cos((mins / 60) * TAU) * r * 0.78); c.stroke(); }
+      { const [ax, ay] = G(GD0, GDH, GZB), [bx] = G(GD1, 0, GZB); for (let m = 0; m < 5; m++) { const a = t * (1.2 + 0.2 * m) + m * 1.3; moth(c, p, (ax + bx) / 2 + Math.cos(a) * 80, ay + 40 + Math.sin(a * 1.3) * 30 + m * 10, 4, 0.5 + 0.5 * Math.sin(t * 20 + m), Math.sin(a) * 0.5); } glowDot(c, (ax + bx) / 2, ay + 10, 120, 0.4, "255,220,160"); }
+      cicak(c, p, G(-0.55, 2.3, GZB)[0] + 10 * Math.sin(t * 0.3), G(-0.55, 2.3, GZB)[1], 26, 0.2, t);
+      // helmet on its hook until he takes it
+      if (!S.got) { const [hx, hy] = G_HOOK, r = 0.13 * GS(GZB); c.fillStyle = pc(p, "#c83a2a", "#160c18"); c.beginPath(); c.arc(hx, hy + r * 0.6, r, Math.PI, TAU); c.lineTo(hx + r, hy + r * 0.9); c.lineTo(hx - r, hy + r * 0.9); c.closePath(); c.fill(); if (lit(p)) { c.strokeStyle = p.ink; c.lineWidth = 1.6; c.stroke(); c.strokeStyle = "rgba(255,240,220,0.6)"; c.beginPath(); c.arc(hx - r * 0.2, hy + r * 0.5, r * 0.6, Math.PI * 1.1, Math.PI * 1.5); c.stroke(); } c.strokeStyle = pc(p, "#1a1a1a", "#04060c"); c.lineWidth = 2; c.beginPath(); c.moveTo(hx - r * 0.7, hy + r * 0.9); c.quadraticCurveTo(hx, hy + r * 1.6, hx + r * 0.7, hy + r * 0.9); c.stroke(); }
+      // THE TEEN
+      { const x = teenX(t), y = Y0, ph = walkPhase(t), walking = t >= G_WS && ph !== null, sigh = S.sigh * (1 - S.q1);
+        const sitP: SidePose = { dir: -1, posture: "cross", gripF: "phone", holdAngF: 1.9, reachB: [x + 0.17 * H0, y - 0.03 * H0], gripB: "open", head: 0.02 + 0.2 * sigh - 0.12 * win(t, MERUNGUT - 0.1, MERUNGUT + 0.25, 0.15), lean: 0.12 * sigh, breath: t < MERUNGUT ? undefined : lerp(Math.PI / 2, -Math.PI / 2, S.sigh), idle: { t, seed: 2, amount: 0.6 } };
+        const crP: SidePose = { dir: -1, posture: "crouch", reachF: [x - 0.12 * H0, y - 0.02 * H0], gripF: "open", head: 0.15, idle: { t, seed: 2, amount: 0.3 } };
+        const draw1 = (fill: string) => {
+          if (walking) { adik(c, p, x, y, H0, fill, { dir: 1, walk: ph!, stride: G_STRIDE, head: 0.08, gripB: "fist", idle: { t, seed: 2, amount: 0.4 } }, { t, helmet: "hand" }); return; }
+          if (S.q1 < 1) { c.save(); c.globalAlpha *= 1 - S.q1; adik(c, p, x, y, H0, fill, sitP, { t, helmet: "none" }); c.restore(); }
+          if (S.q1 > 0 && S.q2 < 1) { c.save(); c.globalAlpha *= Math.min(S.q1, 1 - S.q2); adik(c, p, x, y, H0, fill, crP, { t, helmet: "none" }); c.restore(); }
+          if (S.q2 > 0) { c.save(); c.globalAlpha *= S.q2; turned(c, x, -1, S.turn, (d) => adik(c, p, x, y, H0, fill, { dir: d, head: 0.06 - 0.25 * S.reach, reachB: S.reach > 0.02 && d === 1 ? [lerp(x + 0.1 * H0, G_HOOK[0], S.reach), lerp(y - 0.5 * H0, G_HOOK[1] + 14, S.reach)] : undefined, gripB: S.got ? "fist" : "open", idle: { t, seed: 2, amount: 0.4 } }, { t, helmet: S.got ? "hand" : "none" })); c.restore(); }
+        };
+        groundShadow(c, p, x, y + 3, 0.2 * H0, 0.025 * H0, 0.45);
+        c.save(); c.globalAlpha = lit(p) ? 0.5 : 0.35; c.translate(-3, -1); draw1(pc(p, "#b8d0f4", "#5a6a8a")); c.restore(); // TV-blue rim from the left
+        draw1(p.fig);
+        if (t < MERUNGUT + 0.5) { const rx = x - 0.05 * H0; void rx; }
+        if (S.q1 > 0.5 && !walking) { const [rx, ry] = [X0 - 0.2 * H0, Y0 - 4]; c.fillStyle = pc(p, "#1a1a1a", "#04060c"); c.save(); c.translate(rx, ry); c.rotate(0.15); c.fillRect(-14, -3, 28, 6); c.restore(); } // the remote left on the mat
+        if (walking) { const [rx, ry] = [X0 - 0.2 * H0, Y0 - 4]; c.fillStyle = pc(p, "#1a1a1a", "#04060c"); c.save(); c.translate(rx, ry); c.rotate(0.15); c.fillRect(-14, -3, 28, 6); c.restore(); } }
+      fg(c, p, L, () => { c.beginPath(); c.ellipse(1060, 1700, 90, 260, 0, 0, TAU); c.fill(); c.fillRect(-60, 1640, 140, 400); }, 8); // rattan chair arm + a pillar, blurred at the edges
+    },
+    lights: (u, t) => {
+      const fl = 0.75 + 0.15 * Math.sin(t * 2.3) + 0.1 * Math.sin(t * 5.1 + 1), tv = G(-1.07, 0.8, 5.14), [ax, ay] = G((GD0 + GD1) / 2, 1.6, GZB);
+      return [{ k: "spot", x: tv[0], y: tv[1], r: 900, i: 0.75 * fl, col: TV }, { k: "spot", x: 560, y: 560, r: 1300, i: 0.4, col: KITCHEN }, { k: "spot", x: ax, y: ay, r: 300, i: 0.45, col: WARM }, { k: "spot", x: teenX(t), y: G(0, 0, TZ)[1] - 330, r: 380, i: 0.3, col: TV }];
+    },
+    amb: () => 0.1,
+    cam: (u, t) => ({ z: move(t, GA, GB, 1.08, 1.12), cx: move(t, GA + 1.6, GB, 500, 640), cy: move(t, GA, GB, 980, 960), rot: 0 }),
+  };
+}
+
+// ================================================================== 5 ENGINE (the sister at the front window hears the engine; outside the headlight comes on and he rides out)
+const [EA, EB] = SHOT_RANGE("engine"), ENJIN = CUE("enjin");
+const OJ: Pj = { f: 1150, hy: 880, hc: 1.4, cx: 760 };
+const WIN = { x0: 520, x1: 1030, y0: 560, y1: 1130 };
+const bikeX = (t: number) => -0.7 + 0.5 * 2.6 * Math.max(0, t - (ENJIN + 0.55)) ** 2;
+function eOutside(k: C2, p: Pal) {
+  outsideNight(k, p, OJ, WIN.x0 - 60, WIN.x1 + 60, WIN.y0 - 60, WIN.y1 + 60, 41);
+  const gy = PJ(OJ, 0, 0, 7)[1]; face(k, p, [PJ(OJ, -4, 0, 7), PJ(OJ, 6, 0, 7), PJ(OJ, 6, 0, 13), PJ(OJ, -4, 0, 13)], "#8a6040", "#101828", 0); void gy; // laterite yard
+  for (let i = 0; i < 90; i++) { const Z = 7 + hash(i * 2.9) * 6, [x, y] = PJ(OJ, -4 + hash(i * 5.3) * 10, 0, Z); k.fillStyle = lit(p) ? "rgba(60,30,14,0.5)" : "rgba(30,40,60,0.5)"; k.fillRect(x, y, 3, 1.5); }
+  k.strokeStyle = pc(p, "rgba(60,30,14,0.5)", "rgba(0,0,0,0.4)"); k.lineWidth = 2; k.beginPath(); line(k, PJ(OJ, -3, 0, 9.4), PJ(OJ, 6, 0, 9.6)); line(k, PJ(OJ, -3, 0, 8.6), PJ(OJ, 6, 0, 8.8)); k.stroke(); // tyre tracks out of the yard
+  for (let i = 0; i < 5; i++) { const pp = can3(k, p, OJ, -3.2 + i * 0.5, 0, 7.2, 0.14, 0.22, "#a85a3a", "#140e1c"); k.fillStyle = pc(p, "#4a6a2a", "#08101e"); for (let j = 0; j < 6; j++) { k.beginPath(); k.arc(pp.x - 8 + j * 3, pp.yt - 6 - 8 * hash(i * 7 + j), 6, 0, TAU); k.fill(); } } // flower pots
+  can3(k, p, OJ, 3.6, 0, 11, 0.3, 0.9, "#3a6aa8", "#0c1428", "#2a5a98"); // blue water drum
+  { const [x, y] = PJ(OJ, 1.8, 0, 12), s = SC(OJ, 12); k.fillStyle = pc(p, "#5a4a36", "#080c18"); k.fillRect(x, y - 0.9 * s, 1.4 * s, 0.9 * s); k.fillStyle = pc(p, "#2a2218", "#03050a"); k.beginPath(); k.moveTo(x - 0.1 * s, y - 0.9 * s); k.lineTo(x + 0.7 * s, y - 1.3 * s); k.lineTo(x + 1.5 * s, y - 0.9 * s); k.fill(); if (lit(p)) { k.strokeStyle = "rgba(220,200,160,0.4)"; for (let i = 1; i < 8; i++) { k.beginPath(); k.moveTo(x + i * 0.17 * s, y - 0.85 * s); k.lineTo(x + i * 0.17 * s, y); k.stroke(); } } } // reban (chicken coop)
+  bougain(k, p, PJ(OJ, 5, 0, 10)[0], PJ(OJ, 0, 0, 10)[1], 0.8 * SC(OJ, 10), 9);
+  // porch eave at the top of the view: zinc edge + gutter + the bulb
+  k.fillStyle = pc(p, "#2a2622", "#03050a"); k.fillRect(WIN.x0 - 60, WIN.y0 - 60, WIN.x1 - WIN.x0 + 120, 100); k.fillStyle = pc(p, "#6a6660", "#0c1222"); k.fillRect(WIN.x0 - 60, WIN.y0 + 36, WIN.x1 - WIN.x0 + 120, 10);
+}
+function eWall(k: C2, p: Pal) {
+  const L = lit(p); k.fillStyle = pc(p, "#7a5e40", "#0b1222"); k.beginPath(); k.rect(-200, -200, 1480, 2400); k.rect(WIN.x1, WIN.y0, WIN.x0 - WIN.x1, WIN.y1 - WIN.y0); k.fill("evenodd"); // plank wall with the window hole
+  if (L) { k.strokeStyle = "rgba(30,18,8,0.5)"; k.lineWidth = 1.4; for (let x = -200; x < 1280; x += 46) { k.beginPath(); k.moveTo(x, -200); k.lineTo(x, WIN.y0); k.moveTo(x, WIN.y1); k.lineTo(x, 2200); if (x < WIN.x0 || x > WIN.x1) { k.moveTo(x, WIN.y0); k.lineTo(x, WIN.y1); } k.stroke(); }
+    for (let i = 0; i < 40; i++) { const x = -180 + hash(i * 3.3) * 1440, y = hash(i * 5.1) * 2000; if (x > WIN.x0 && x < WIN.x1 && y > WIN.y0 && y < WIN.y1) continue; k.strokeStyle = "rgba(40,24,10,0.35)"; k.beginPath(); k.ellipse(x, y, 4, 9, 0, 0, TAU); k.stroke(); } }
+  // window: iron grille (jeriji, floral), louvre slats open, frame, sill, curtain rod
+  k.strokeStyle = pc(p, "#1a1612", "#020408"); k.lineWidth = 5; for (let x = WIN.x0 + 64; x < WIN.x1; x += 64) { k.beginPath(); k.moveTo(x, WIN.y0); k.lineTo(x, WIN.y1); k.stroke(); }
+  k.lineWidth = 3; for (let y = WIN.y0 + 140; y < WIN.y1; y += 140) { k.beginPath(); k.moveTo(WIN.x0, y); k.lineTo(WIN.x1, y); k.stroke(); for (let x = WIN.x0 + 32; x < WIN.x1; x += 64) { k.beginPath(); k.ellipse(x, y, 16, 26, 0, 0, TAU); k.stroke(); } }
+  k.strokeStyle = pc(p, "rgba(220,230,240,0.4)", "rgba(100,120,160,0.25)"); k.lineWidth = 3; for (let i = 0; i < 10; i++) { const y = WIN.y0 + 20 + i * 56; k.beginPath(); k.moveTo(WIN.x0 + 6, y); k.lineTo(WIN.x0 + 6, y + 30); k.moveTo(WIN.x1 - 6, y); k.lineTo(WIN.x1 - 6, y + 30); k.stroke(); } // louvre glass edges
+  face(k, p, [[WIN.x0 - 26, WIN.y0 - 26], [WIN.x1 + 26, WIN.y0 - 26], [WIN.x1 + 26, WIN.y0], [WIN.x0 - 26, WIN.y0]], "#5a4028", "#080c18", 1.4); face(k, p, [[WIN.x0 - 26, WIN.y0], [WIN.x0, WIN.y0], [WIN.x0, WIN.y1], [WIN.x0 - 26, WIN.y1]], "#5a4028", "#080c18", 1.4); face(k, p, [[WIN.x1, WIN.y0], [WIN.x1 + 26, WIN.y0], [WIN.x1 + 26, WIN.y1], [WIN.x1, WIN.y1]], "#5a4028", "#080c18", 1.4);
+  face(k, p, [[WIN.x0 - 50, WIN.y1], [WIN.x1 + 50, WIN.y1], [WIN.x1 + 30, WIN.y1 + 40], [WIN.x0 - 30, WIN.y1 + 40]], "#8a6440", "#0c1222", 1.6); // sill
+  k.fillStyle = pc(p, "#3a2a1a", "#04070e"); k.fillRect(WIN.x0 - 120, WIN.y0 - 70, WIN.x1 - WIN.x0 + 240, 8);
+  { const pp = { x: 900, y: WIN.y1 + 10 }; k.fillStyle = pc(p, "#a85a3a", "#140e1c"); k.beginPath(); k.moveTo(pp.x - 34, pp.y - 50); k.lineTo(pp.x + 34, pp.y - 50); k.lineTo(pp.x + 26, pp.y); k.lineTo(pp.x - 26, pp.y); k.fill(); k.fillStyle = pc(p, "#4a7a3a", "#08101e"); for (let i = 0; i < 12; i++) { const a = -Math.PI / 2 + (i / 11 - 0.5) * 2.6; k.beginPath(); k.ellipse(pp.x + Math.cos(a) * 34, pp.y - 70 + Math.sin(a) * 30, 14, 9, a, 0, TAU); k.fill(); } } // pokok duit
+  { k.fillStyle = pc(p, "#3a3430", "#05080f"); k.fillRect(700, WIN.y1 - 52, 110, 56); k.fillStyle = pc(p, "#8a8070", "#121a2c"); k.beginPath(); k.arc(735, WIN.y1 - 24, 18, 0, TAU); k.fill(); k.strokeStyle = pc(p, "#3a3430", "#05080f"); k.lineWidth = 2; k.beginPath(); k.moveTo(790, WIN.y1 - 52); k.lineTo(830, WIN.y1 - 150); k.stroke(); } // old radio
+  // wall dressing: framed wedding photo, calendar, light switch with wiring, a hanging songkok on a nail
+  face(k, p, [[120, 360], [300, 360], [300, 590], [120, 590]], "#6a4a2a", "#0a1020", 1.6); face(k, p, [[136, 376], [284, 376], [284, 574], [136, 574]], "#9a8a70", "#0e1626", 0);
+  if (L) { k.fillStyle = "rgba(40,30,20,0.6)"; k.beginPath(); k.ellipse(185, 470, 22, 60, 0, 0, TAU); k.ellipse(240, 470, 22, 64, 0, 0, TAU); k.fill(); }
+  face(k, p, [[1080, 1180], [1180, 1180], [1180, 1330], [1080, 1330]], "#efe8d8", "#141c30", 1.2); face(k, p, [[60, 1220], [96, 1220], [96, 1270], [60, 1270]], "#efe8d8", "#141c30", 1.2);
+  k.strokeStyle = pc(p, "#e8e4dc", "#1a2238"); k.lineWidth = 2; k.beginPath(); k.moveTo(78, 1220); k.lineTo(78, 900); k.lineTo(330, 900); k.stroke();
+}
+function engineShot(): Shot {
+  const Hk = sizeFor("adult", "medium"), kx = 300, ky = 1950;
+  return {
+    name: "engine", a: EA, b: EB, dust: 0.3,
+    draw: (c, p, u, t, L) => {
+      const cr = cricketsOn(t), hl = sst(ENJIN, ENJIN + 0.15, t), br = breeze(t);
+      L(0.7); c.save(); c.beginPath(); c.rect(WIN.x0, WIN.y0, WIN.x1 - WIN.x0, WIN.y1 - WIN.y0); c.clip();
+      cached(c, p, "h7_e_out", WIN.x0 - 60, WIN.y0 - 60, WIN.x1 - WIN.x0 + 120, WIN.y1 - WIN.y0 + 120, 0.8, (k) => eOutside(k, p));
+      { const bx = 780, by = WIN.y0 + 52; c.fillStyle = "rgba(255,236,190,1)"; c.beginPath(); c.arc(bx, by, 7, 0, TAU); c.fill(); glowDot(c, bx, by, 90, 0.7, "255,220,160"); for (let m = 0; m < 6; m++) { const a = t * (1.3 + 0.2 * m) + m * 1.6; moth(c, p, bx + Math.cos(a) * 40, by + 14 + Math.sin(a * 1.4) * 22, 3.5, 0.5 + 0.5 * Math.sin(t * 22 + m), Math.sin(a)); } }
+      coconut(c, p, PJ(OJ, -3.6, 0, 14)[0], PJ(OJ, 0, 0, 14)[1], 9 * SC(OJ, 14), 0.1, t, br, 4, pc(p, "#141420", "#020308"));
+      clothes(c, p, PJ(OJ, 2.2, 0, 16)[0], PJ(OJ, 4.6, 0, 16)[0], PJ(OJ, 0, 1.7, 16)[1], PJ(OJ, 0, 0, 16)[1], t, br, SC(OJ, 16) / 70);
+      cat(c, p, PJ(OJ, -1.2, 0, 15)[0], PJ(OJ, 0, 0.95, 15)[1], 0.35 * SC(OJ, 15), Math.min(1, sst(ENJIN, ENJIN + 0.6, t) * 1.2), Math.pow(Math.max(0, Math.sin(t * 1.3)), 6), t); // cat on the fence turns at the noise
+      for (let i = 0; i < 2; i++) { const Z = 11.5, [hx, hy] = PJ(OJ, 1.4 - i * 0.5, 0, Z); hen(c, p, hx, hy, 0.35 * SC(OJ, Z), i ? 1 : -1, Math.pow(Math.max(0, Math.sin(t * 2.1 + i * 2)), 4), pc(p, i ? "#7a4a2a" : "#c8b8a0", "#0a1020")); }
+      fireflies(c, t, 7, WIN.x0, WIN.x1, 860, 1040, 13, 0.4 + 0.6 * cr);
+      // the kapcai + rider (helmet on), headlight on at the engine cue, exhaust puff, rolling out of the yard
+      { const X = bikeX(t), Z = 9, [x, y] = PJ(OJ, X, 0, Z), s = SC(OJ, Z), Ht = 1.55 * s, d = Math.max(0, X + 0.7), vib = t > ENJIN && d < 0.05 ? 1.2 * Math.sin(t * 60) : 0;
+        if (hl > 0) { const beam = c.createLinearGradient(x + 1.1 * s, 0, x + 4.5 * s, 0); beam.addColorStop(0, `rgba(255,246,220,${0.45 * hl})`); beam.addColorStop(1, "rgba(255,246,220,0)"); c.fillStyle = beam; c.beginPath(); c.moveTo(x + 1.15 * s, y - 0.75 * s); c.lineTo(x + 4.5 * s, y - 0.1 * s); c.lineTo(x + 4.5 * s, y + 0.25 * s); c.lineTo(x + 1.15 * s, y - 0.65 * s); c.closePath(); c.fill(); c.fillStyle = `rgba(255,236,200,${0.35 * hl})`; c.beginPath(); c.ellipse(x + 3.2 * s, y + 0.1 * s, 1.2 * s, 0.12 * s, 0, 0, TAU); c.fill(); }
+        for (let i = 0; i < 10; i++) { const age = ((t - ENJIN) * 0.9 + i / 10) % 1, on = t > ENJIN - 0.1 ? Math.exp(-Math.max(0, t - ENJIN - 0.3) / 1.2) : 0; if (on < 0.02) continue; c.fillStyle = pc(p, `rgba(220,214,204,${0.3 * on * (1 - age)})`, `rgba(110,120,150,${0.25 * on * (1 - age)})`); c.beginPath(); c.arc(x - 0.25 * s - age * 0.9 * s, y - 0.25 * s - age * 0.5 * s, (0.06 + age * 0.3) * s, 0, TAU); c.fill(); }
+        groundShadow(c, p, x + 0.5 * Ht, y + 1, 0.55 * Ht, 0.035 * Ht, 0.5);
+        c.save(); c.translate(0, vib); kapcai(c, p, x, y, 0.8 * Ht, p.fig, { t, dir: 1, headlight: hl, tail: 0.3 + 0.7 * hl, spin: d / 0.28 });
+        adik(c, p, x + 0.36 * 0.8 * Ht, y - 0.62 * 0.8 * Ht + 0.25 * Ht, Ht, p.fig, { dir: 1, sit: 0.25 * Ht, lean: 0.18, head: -0.1, reachF: [x + 0.86 * 0.8 * Ht, y - 0.98 * 0.8 * Ht], reachB: [x + 0.84 * 0.8 * Ht, y - 0.97 * 0.8 * Ht], gripF: "fist", gripB: "fist", idle: { t, seed: 2, amount: 0.3 } }, { t, helmet: "head" }); c.restore();
+        if (hl > 0) glowDot(c, x + 0.8 * 1.0 * Ht, y - 0.75 * 0.8 * Ht, 40, hl, "255,246,220"); }
+      c.restore();
+      L(1); cached(c, p, "h7_e_wall", -200, -200, 1480, 2400, 0.5, (k) => eWall(k, p));
+      cicak(c, p, 1100 + 8 * Math.sin(t * 0.4), 760, 30, -1.6, t); moth(c, p, WIN.x0 + 200 + 20 * Math.sin(t * 1.1), WIN.y0 + 200 + 30 * Math.sin(t * 0.7), 6, 0.5 + 0.5 * Math.sin(t * 18));
+      // curtains: the right one hangs and breathes, the left one is held open by her far hand
+      { const sw2 = 6 * Math.sin(t * 0.8) * br; c.fillStyle = pc(p, "#b86a5a", "#160e1c"); c.beginPath(); c.moveTo(WIN.x1 - 70, WIN.y0 - 66); c.lineTo(WIN.x1 + 90, WIN.y0 - 66); c.lineTo(WIN.x1 + 90 + sw2, WIN.y1 + 60); c.lineTo(WIN.x1 - 50 + sw2 * 1.3, WIN.y1 + 60); c.closePath(); c.fill(); if (lit(p)) { c.strokeStyle = "rgba(70,24,16,0.55)"; c.lineWidth = 1.4; for (let i = 1; i < 6; i++) { c.beginPath(); c.moveTo(WIN.x1 - 70 + i * 32, WIN.y0 - 64); c.lineTo(WIN.x1 - 50 + i * 28 + sw2, WIN.y1 + 58); c.stroke(); } } }
+      // THE SISTER (act listen): near hand on the sill, far hand holding the curtain aside; at the engine she leans in
+      { const lean = 0.04 + 0.06 * settle(t, ENJIN + 0.1, ENJIN + 0.9, 0, 1, 0.05), grip: P2 = [WIN.x0 + 10, 900];
+        c.fillStyle = pc(p, "#b86a5a", "#160e1c"); c.beginPath(); c.moveTo(WIN.x0 - 140, WIN.y0 - 66); c.lineTo(WIN.x0 + 40, WIN.y0 - 66); c.quadraticCurveTo(grip[0] + 10, grip[1] - 60, grip[0] + 4, grip[1]); c.quadraticCurveTo(grip[0] + 20, 1100, WIN.x0 + 10, WIN.y1 + 60); c.lineTo(WIN.x0 - 140, WIN.y1 + 60); c.closePath(); c.fill();
+        const pose: SidePose = { dir: 1, lean, head: -0.04 - 0.05 * settle(t, ENJIN, ENJIN + 0.6, 0, 1, 0.05), reachB: [WIN.x0 + 40, WIN.y1 + 6], gripB: "open", reachF: grip, gripF: "fist", idle: { t, seed: 6, amount: 0.5 } };
+        c.save(); c.globalAlpha = lit(p) ? 0.55 : 0.4; c.translate(4, -2); kakak(c, p, kx, ky, Hk, pc(p, "#f4d8b0", "#8a7a6a"), pose, { t, act: "listen", seed: 6 }); c.restore();
+        kakak(c, p, kx, ky, Hk, p.fig, pose, { t, act: "listen", seed: 6 }); }
+    },
+    lights: (u, t) => {
+      const hl = sst(ENJIN, ENJIN + 0.15, t), X = bikeX(t), [x, y] = PJ(OJ, X, 0, 9), s = SC(OJ, 9);
+      return [{ k: "spot", x: 780, y: WIN.y0 + 60, r: 520, i: 0.6, col: WARM }, { k: "spot", x: 760, y: 860, r: 600, i: 0.3, col: MOON }, { k: "spot", x: 120, y: 1100, r: 700, i: 0.4, col: TV }, { k: "spot", x: 560, y: 1000, r: 400, i: 0.35, col: WARM },
+        { k: "cone", ox: x + 1.15 * s, oy: y - 0.72 * s, tx: x + 4.2 * s, ty: y, w: 0.9 * s, r: 1.3 * s, i: 0.7 * hl, col: HEADL, beam: 0.3 }, { k: "spot", x: x - 0.1 * s, y: y - 0.5 * s, r: 0.6 * s, i: 0.4 * (0.3 + 0.7 * hl), col: RED }];
+    },
+    amb: () => 0.1,
+    cam: (u, t) => ({ z: move(t, EA, EB, 1.07, 1.12), cx: move(t, EA, EB, 560, 620), cy: 900, rot: 0 }),
+  };
+}
+const HEADL: RGB = [240, 246, 255];
+
+// ================================================================== 6 WAIT (9 pm clock -> the call "ADIK" -> Mak at the door -> 10 pm men + torches on the road, the ustaz joins)
+const [WA, WB] = SHOT_RANGE("wait"), TELEFON = CUE("telefon"), SEPULUH = CUE("sepuluh"), USTAZ = CUE("ustaz");
+const W_PHONE = WA + 1.65, W_ROOM = TELEFON + 0.24;
+function clockBig(c: C2, p: Pal, t: number) {
+  const x = 540, y = 900, r = 300, L = lit(p);
+  // wall: painted plank, a nail with a tasbih, the calendar corner, a crack
+  c.fillStyle = pc(p, "#c8b890", "#0e1628"); c.fillRect(-200, -200, 1480, 2400);
+  if (L) { c.strokeStyle = "rgba(60,40,20,0.35)"; c.lineWidth = 1.5; for (let yy = -200; yy < 2200; yy += 64) { c.beginPath(); c.moveTo(-200, yy); c.lineTo(1280, yy + 3); c.stroke(); } }
+  face(c, p, [[-40, 1260], [300, 1260], [300, 1800], [-40, 1800]], "#efe8d8", "#141c30", 1.6); face(c, p, [[-20, 1280], [280, 1280], [280, 1460], [-20, 1460]], "#5a8aa0", "#0c1424", 0);
+  if (L) { c.fillStyle = "rgba(40,30,20,0.7)"; for (let rr = 0; rr < 5; rr++) for (let q = 0; q < 6; q++) c.fillRect(0 + q * 46, 1500 + rr * 56, 18, 18); }
+  // clock: wooden case, cream face, Arabic numerals, minute ticks, glass glare
+  c.fillStyle = pc(p, "#5a3a22", "#080c18"); c.beginPath(); c.arc(x, y, r * 1.16, 0, TAU); c.fill(); if (L) { c.strokeStyle = p.ink; c.lineWidth = 3; c.stroke(); c.strokeStyle = "rgba(255,220,170,0.4)"; c.lineWidth = 2; c.beginPath(); c.arc(x, y, r * 1.08, 3.6, 5.2); c.stroke(); }
+  c.fillStyle = pc(p, "#f4eee0", "#1a2238"); c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill();
+  c.fillStyle = pc(p, "#1a120c", "#04070e"); for (let i = 0; i < 60; i++) { const a = (i / 60) * TAU, big = i % 5 === 0; c.save(); c.translate(x + Math.sin(a) * r * 0.92, y - Math.cos(a) * r * 0.92); c.rotate(a); c.fillRect(-(big ? 2.5 : 1), -(big ? 12 : 6), big ? 5 : 2, big ? 24 : 12); c.restore(); }
+  c.font = "600 48px Georgia, serif"; c.textAlign = "center"; c.textBaseline = "middle"; for (let i = 1; i <= 12; i++) { const a = (i / 12) * TAU; c.fillText(String(i), x + Math.sin(a) * r * 0.74, y - Math.cos(a) * r * 0.74 + 2); }
+  // hands: 9:00 — second hand ticks on the clock SFX (whole seconds from shot start + 0.2)
+  const tk = (k: number) => settle(t, WA + 0.2 + k, WA + 0.28 + k, 0, 1, 0.25), secs = 58 + tk(0) + tk(1), minA = ((59 + tk(1)) / 60) * TAU, hrA = ((8 + (59 + tk(1)) / 60) / 12) * TAU;
+  c.strokeStyle = pc(p, "#1a120c", "#04070e"); c.lineCap = "round"; c.lineWidth = 14; c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.sin(hrA) * r * 0.5, y - Math.cos(hrA) * r * 0.5); c.stroke();
+  c.lineWidth = 9; c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.sin(minA) * r * 0.78, y - Math.cos(minA) * r * 0.78); c.stroke();
+  const sA = (secs / 60) * TAU; c.strokeStyle = pc(p, "#2a1a12", "#06080f"); c.lineWidth = 3; c.beginPath(); c.moveTo(x - Math.sin(sA) * r * 0.15, y + Math.cos(sA) * r * 0.15); c.lineTo(x + Math.sin(sA) * r * 0.86, y - Math.cos(sA) * r * 0.86); c.stroke();
+  c.fillStyle = pc(p, "#1a120c", "#04070e"); c.beginPath(); c.arc(x, y, 12, 0, TAU); c.fill();
+  const gl = c.createLinearGradient(x - r, y - r, x + r * 0.2, y); gl.addColorStop(0, L ? "rgba(255,255,255,0.35)" : "rgba(150,170,220,0.2)"); gl.addColorStop(1, "rgba(255,255,255,0)"); c.fillStyle = gl; c.beginPath(); c.ellipse(x - r * 0.3, y - r * 0.4, r * 0.7, r * 0.35, -0.6, 0, TAU); c.fill();
+  // tasbih on a nail, the hanging cord of the clock, a cicak
+  c.fillStyle = pc(p, "#3a2a1a", "#04070e"); c.beginPath(); c.arc(x, y - r * 1.3, 5, 0, TAU); c.fill(); c.strokeStyle = c.fillStyle as string; c.lineWidth = 2; c.beginPath(); c.moveTo(x - 60, y - r * 1.12); c.lineTo(x, y - r * 1.3); c.lineTo(x + 60, y - r * 1.12); c.stroke();
+  for (let i = 0; i < 33; i++) { const a = (i / 33) * TAU, bx = 930 + Math.sin(a) * 40 + 4 * Math.sin(t * 0.8), by = 620 + 80 - Math.cos(a) * 80; c.fillStyle = pc(p, "#7a4a2a", "#0a1020"); c.beginPath(); c.arc(bx, by, 6, 0, TAU); c.fill(); }
+  cicak(c, p, 180 + 6 * (t - WA), 520, 46, 0.3, t);
+}
+function phoneInsert(c: C2, p: Pal, t: number) {
+  const L = lit(p), q = settle(t, W_PHONE - 0.1, W_PHONE + 0.5, 0, 1, 0.04);
+  c.fillStyle = pc(p, "#2a2018", "#04060c"); c.fillRect(-200, -200, 1480, 2400);
+  for (let i = 0; i < 9; i++) glowDot(c, 100 + hash(i * 3.1) * 880, 300 + hash(i * 5.3) * 900, 60 + 60 * hash(i), 0.12, i % 3 ? "255,210,150" : "170,200,255"); // bokeh of the room lamps
+  const px = 540, py = 960 + 80 * (1 - q), w = 380, h = 780, rr = 46;
+  c.save(); c.translate(px, py); c.rotate(-0.06);
+  // palm behind + fingers round the left edge, thumb on the right
+  c.fillStyle = p.fig; c.beginPath(); c.ellipse(40, h * 0.42, 260, 240, 0.2, 0, TAU); c.fill(); c.fillRect(-60, h * 0.4, 320, 900);
+  c.fillStyle = pc(p, "#141414", "#030407"); c.beginPath(); c.roundRect(-w / 2, -h / 2, w, h, rr); c.fill();
+  const sg = c.createLinearGradient(0, -h / 2, 0, h / 2); sg.addColorStop(0, L ? "#d8e8ff" : "#6a8ac8"); sg.addColorStop(1, L ? "#8aa8d8" : "#2a3a6a"); c.fillStyle = sg; c.beginPath(); c.roundRect(-w / 2 + 14, -h / 2 + 18, w - 28, h - 36, rr - 12); c.fill();
+  c.fillStyle = L ? "#24324e" : "#0c1428"; c.textAlign = "center"; c.textBaseline = "middle";
+  c.beginPath(); c.arc(0, -h * 0.22, 74, 0, TAU); c.fill(); c.fillStyle = L ? "#d8e8ff" : "#6a8ac8"; c.beginPath(); c.arc(0, -h * 0.25, 28, 0, TAU); c.fill(); c.beginPath(); c.ellipse(0, -h * 0.16, 46, 26, 0, Math.PI, TAU); c.fill(); // avatar
+  c.fillStyle = L ? "#14203a" : "#08101e"; c.font = "700 84px 'Barlow Condensed', 'Arial Narrow', sans-serif"; c.fillText("ADIK", 0, -h * 0.02);
+  const dots = Math.floor(((t - W_PHONE) * 2.5) % 4); c.font = "500 34px 'IBM Plex Mono', monospace"; c.fillText("Memanggil" + ".".repeat(Math.max(0, dots)), 0, h * 0.08);
+  c.fillStyle = L ? "#d83a2a" : "#7a1a14"; c.beginPath(); c.arc(0, h * 0.34, 46, 0, TAU); c.fill(); c.strokeStyle = "#fff"; c.lineWidth = 7; c.lineCap = "round"; c.beginPath(); c.arc(0, h * 0.34 + 10, 22, Math.PI * 1.15, Math.PI * 1.85); c.stroke();
+  c.fillStyle = L ? "rgba(20,32,58,0.5)" : "rgba(8,16,30,0.5)"; for (const ix of [-110, 110]) { c.beginPath(); c.arc(ix, h * 0.2, 30, 0, TAU); c.fill(); }
+  c.fillStyle = p.fig; for (let i = 0; i < 4; i++) { c.beginPath(); c.ellipse(-w / 2 - 6, -60 + i * 70, 36, 30, 0.2, 0, TAU); c.fill(); } c.beginPath(); c.ellipse(w / 2 + 4, 140, 34, 110, -0.25, 0, TAU); c.fill(); // fingers + thumb
+  if (L) { c.strokeStyle = "rgba(230,200,170,0.5)"; c.lineWidth = 2; for (let i = 0; i < 4; i++) { c.beginPath(); c.arc(-w / 2 - 6, -60 + i * 70, 30, 2.2, 3.6); c.stroke(); } }
+  c.restore();
+}
+/** exterior road at 10 pm: world in metres with a lateral camera pan (camX), every layer scrolls by its own depth */
+const RJ: Pj = { f: 1150, hy: 800, hc: 1.25, cx: 540 };
+const R_PH0 = () => walkPhase(SEPULUH) ?? 0;
+const rDist = (t: number) => (t < SEPULUH ? 0 : (walkDistance((walkPhase(t) ?? R_PH0()) - R_PH0(), 1, { stride: 0.82 }) * 1.68)); // metres walked (stride ∝ height 1.68 m)
+const rCam = (t: number) => -0.82 * rDist(t);
+const MEN = [
+  { Z: 2.85, X0: 0.7, seed: 1, role: "ayah" as const, hm: 1.68, gB: "phone" as const }, { Z: 3.5, X0: 1.6, seed: 3, role: "jiran" as const, hm: 1.7, gB: "rope" as const },
+  { Z: 4.1, X0: 0.1, seed: 5, role: "jiran" as const, hm: 1.64, gB: "fist" as const }, { Z: 4.8, X0: 2.4, seed: 7, role: "jiran" as const, hm: 1.66, gB: "cupMouth" as const }, { Z: 5.6, X0: 3.3, seed: 9, role: "jiran" as const, hm: 1.62, gB: "relaxed" as const },
+];
+const UST = { Z: 3.15, X: -2.7, hm: 1.66 };
+const U_WALK = midStance(USTAZ + 0.38);
+const torchOn = (k: number, t: number) => sst(SEPULUH + 0.3 + 0.6 * k, SEPULUH + 0.36 + 0.6 * k, t);
+const RX = (X: number, Z: number, t: number) => RJ.cx + SC(RJ, Z) * (X - rCam(t));
+function rFar(k: C2, p: Pal) {
+  // moonlit sky (deep night), tree line, houses across the road (Z 14) with lit windows, poles + wires, the surau light far away
+  const g = k.createLinearGradient(0, -300, 0, 820); g.addColorStop(0, pc(p, "#141c34", "#02040a")); g.addColorStop(1, pc(p, "#3a4058", "#0c1224")); k.fillStyle = g; k.fillRect(-1500, -300, 4200, 1120);
+  for (let i = 0; i < 160; i++) { k.fillStyle = pc(p, "rgba(255,250,230,0.7)", "rgba(200,215,255,0.5)"); k.fillRect(-1500 + hash(i * 3.1) * 4200, -300 + hash(i * 5.7) * 800, 2, 2); }
+  const sil = pc(p, "#1a1c26", "#020308"); k.fillStyle = sil; k.beginPath(); k.moveTo(-1500, 820); for (let x = -1500; x <= 2700; x += 14) k.lineTo(x, 760 - 40 * hash(Math.floor(x / 14) * 1.3) - 30 * Math.sin(x * 0.004)); k.lineTo(2700, 820); k.fill();
+  for (let i = 0; i < 16; i++) coconut(k, p, -1400 + i * 260 + 90 * hash(i), 790, 260 + 140 * hash(i * 3.3), (hash(i * 7) - 0.5) * 0.3, 0, 0, 300 + i, sil);
+}
+function rMid(k: C2, p: Pal) {
+  const Z = 13, s = SC(RJ, Z), y = PJ(RJ, 0, 0, Z)[1];
+  for (let i = 0; i < 6; i++) rumah(k, p, RJ.cx + s * (-14 + i * 6.2), y, s, 5 + 1.2 * hash(i), { lit: hash(i * 2.2) > 0.3 ? [0] : [], seed: 120 + i, kitchen: i % 2 === 0 });
+  for (let i = 0; i < 8; i++) { const X = -16 + i * 5; pole(k, p, RJ.cx + s * X, y + 0.8 * s, 8.5 * s, pc(p, "#2a2622", "#04070e")); } k.strokeStyle = pc(p, "#2a2622", "#04070e"); k.lineWidth = 1.2; for (let i = 0; i < 7; i++) for (const dy of [0, 8]) wire(k, [RJ.cx + s * (-16 + i * 5), y + 0.8 * s - 8.5 * s * 0.94 + dy], [RJ.cx + s * (-11 + i * 5), y + 0.8 * s - 8.5 * s * 0.94 + dy], 16);
+  { const ux = RJ.cx + s * (UST.X - 0.5); k.fillStyle = LAMP(p, 0.9); k.fillRect(ux, y - 2.6 * s, 0.9 * s, 1.4 * s); } // the ustaz's open door (lit)
+  for (let i = 0; i < 40; i++) { const X = -15 + i * 0.75; const fx = RJ.cx + s * X, fy = y + 1.2 * s; k.fillStyle = pc(p, "#6a5a42", "#0a1020"); k.fillRect(fx - 2, fy - 0.9 * s, 4, 0.9 * s); } k.fillRect(RJ.cx + s * -15, y + 1.2 * s - 0.6 * s, 30 * s, 3); // fence along the far verge
+}
+function rRoad(c: C2, p: Pal, t: number) {
+  // tarred kampung road Z 2.4..6.4 with edge lines faded, a verge, the longkang; live scroll of pebbles, leaves, a puddle by depth
+  const yA = PJ(RJ, 0, 0, 9)[1], yB = PJ(RJ, 0, 0, 6.4)[1], yC = PJ(RJ, 0, 0, 2.4)[1], yD = PJ(RJ, 0, 0, 2.1)[1];
+  c.fillStyle = pc(p, "#5a5a3a", "#0a1020"); c.fillRect(-300, yA, 1700, yB - yA); c.fillStyle = pc(p, "#6a6660", "#101828"); c.fillRect(-300, yB, 1700, yC - yB); c.fillStyle = pc(p, "#c4b8a0", "#18223a"); c.fillRect(-300, yC, 1700, 8); c.fillStyle = pc(p, "#2a2622", "#02040a"); c.fillRect(-300, yC + 8, 1700, yD - yC - 8); c.fillStyle = pc(p, "#4a4430", "#070c18"); c.fillRect(-300, yD, 1700, 2000 - yD);
+  for (let i = 0; i < 260; i++) { const Z = lerp(2.5, 9, Math.pow(hash(i * 2.7), 1.3)), Xw = -30 + hash(i * 4.9) * 60, s = SC(RJ, Z), x = RJ.cx + s * (Xw - rCam(t)); const xx = ((x + 300) % 1700 + 1700) % 1700 - 300, y = PJ(RJ, 0, 0, Z)[1];
+    if (Z > 6.4) { tussock(c, xx, y, 0.25 * s, 4, 0, i, pc(p, "#4a4a2e", "#070c18"), 1.4); continue; }
+    c.fillStyle = lit(p) ? (hash(i * 5) > 0.5 ? "rgba(40,36,30,0.6)" : "rgba(220,210,190,0.35)") : "rgba(30,40,60,0.6)"; c.beginPath(); c.ellipse(xx, y, 0.03 * s * (0.5 + hash(i)), 0.012 * s, 0, 0, TAU); c.fill(); }
+  for (let i = 0; i < 26; i++) { const Z = 2.6 + hash(i * 7.7) * 3.6, s = SC(RJ, Z), x = RJ.cx + s * (-12 + hash(i * 3.9) * 24 - rCam(t)), xx = ((x + 300) % 1700 + 1700) % 1700 - 300, y = PJ(RJ, 0, 0, Z)[1]; c.save(); c.translate(xx, y); c.rotate(hash(i) * TAU); c.scale(1, 0.35); c.fillStyle = pc(p, "#8a6a3a", "#0b1222"); c.beginPath(); c.ellipse(0, 0, 0.06 * s, 0.025 * s, 0, 0, TAU); c.fill(); c.restore(); } // fallen leaves
+  { const s = SC(RJ, 4.4), x = RJ.cx + s * (-3.5 - rCam(t)), y = PJ(RJ, 0, 0, 4.4)[1]; c.fillStyle = pc(p, "#8a94a8", "#1a2440"); c.beginPath(); c.ellipse(x, y, 0.9 * s, 0.07 * s, 0, 0, TAU); c.fill(); }
+  c.strokeStyle = pc(p, "rgba(230,224,200,0.35)", "rgba(80,90,120,0.3)"); c.lineWidth = 3; c.setLineDash([60, 50]); c.lineDashOffset = SC(RJ, 4.4) * rCam(t); c.beginPath(); c.moveTo(-300, PJ(RJ, 0, 0, 4.4)[1]); c.lineTo(1400, PJ(RJ, 0, 0, 4.4)[1]); c.stroke(); c.setLineDash([]);
+}
+type Seg = "clock" | "phone" | "room" | "road";
+const wSeg = (t: number): Seg => (t < W_PHONE ? "clock" : t < W_ROOM ? "phone" : t < SEPULUH ? "room" : "road");
+const W_J: Joints[] = [];
+function waitShot(): Shot {
+  return {
+    name: "wait", a: WA, b: WB, dust: 0.35,
+    draw: (c, p, u, t, L) => {
+      const seg = wSeg(t), cr = cricketsOn(t);
+      if (seg === "clock") { L(1); clockBig(c, p, t); moth(c, p, 820 + 40 * Math.sin(t * 1.2), 460 + 30 * Math.sin(t * 0.9), 9, 0.5 + 0.5 * Math.sin(t * 20)); return; }
+      if (seg === "phone") { L(1); phoneInsert(c, p, t); return; }
+      if (seg === "room") {
+        L(1); cached(c, p, "h7_g_room", -120, -120, 1320, 2160, 0.6, (k) => gRoom(k, p));
+        { const [x, y] = G(1.0, 2.4, GZB), r = 0.15 * GS(GZB), mins = 2 + (t - WA) / 60, hr = 9 + mins / 60; c.strokeStyle = pc(p, "#1a120c", "#04070e"); c.lineWidth = 3; c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.sin((hr / 12) * TAU) * r * 0.5, y - Math.cos((hr / 12) * TAU) * r * 0.5); c.moveTo(x, y); c.lineTo(x + Math.sin((mins / 60) * TAU) * r * 0.78, y - Math.cos((mins / 60) * TAU) * r * 0.78); c.stroke(); }
+        { const [ax, ay] = G(GD0, GDH, GZB), [bx] = G(GD1, 0, GZB); for (let m = 0; m < 5; m++) { const a = t * (1.2 + 0.2 * m) + m * 1.3; moth(c, p, (ax + bx) / 2 + Math.cos(a) * 80, ay + 40 + Math.sin(a * 1.3) * 30, 4, 0.5 + 0.5 * Math.sin(t * 20 + m), Math.sin(a) * 0.5); } }
+        { const sc = [G(-1.36, 0.62, 5.14), G(-0.79, 0.62, 5.14), G(-0.79, 0.98, 5.14), G(-1.36, 0.98, 5.14)]; path(c, sc); c.fillStyle = pc(p, "#1a1e26", "#04060c"); c.fill(); } // TV now off
+        { const xm = G(1.0, 0, 5.42)[0], ym = G(0, 0, 5.42)[1], Hm = 1.55 * GS(5.42); groundShadow(c, p, xm, ym + 2, 0.18 * Hm, 0.02 * Hm, 0.4);
+          mak(c, p, xm, ym, Hm, p.fig, { dir: -1, head: 0.1 + 0.05 * Math.sin(t * 0.7), idle: { t, seed: 4, amount: 0.6 } }, { t, act: "worry", seed: 4 }); }
+        { const Hk = 1.62 * GS(4.1), xk = G(-0.6, 0, 4.1)[0], yk = G(0, 0, 4.1)[1]; groundShadow(c, p, xk, yk + 3, 0.18 * Hk, 0.02 * Hk, 0.45);
+          const J = kakak(c, p, xk, yk, Hk, p.fig, { dir: 1, torchOn: 1, head: 0.05, reachB: [xk + 0.02 * Hk, yk - 0.62 * Hk], gripB: "fist", idle: { t, seed: 6, amount: 0.5 } }, { t, act: "phone", seed: 6 });
+          if (J) { const a = handAnchor(J, "F"); glowDot(c, a.x + 10, a.y, 70, 0.6, "180,210,255"); } }
+        fg(c, p, L, () => { c.beginPath(); c.ellipse(1060, 1700, 90, 260, 0, 0, TAU); c.fill(); }, 8);
+        return;
+      }
+      // ROAD
+      L(0.4); { c.save(); c.translate(-SC(RJ, 60) * rCam(t), 0); cached(c, p, "h7_r_far", -1500, -300, 4200, 1120, 0.35, (k) => rFar(k, p)); c.restore(); }
+      { const mx = 860, my = 260; glowDot(c, mx, my, 160, lit(p) ? 0.5 : 0.35, "220,230,255"); c.fillStyle = pc(p, "#fbf6e8", "#c8d6f4"); c.beginPath(); c.arc(mx, my, 26, 0, TAU); c.fill(); c.fillStyle = pc(p, "#141c34", "#02040a"); c.beginPath(); c.arc(mx + 12, my - 6, 24, 0, TAU); c.fill(); }
+      for (let i = 0; i < 3; i++) { const q = ((t - SEPULUH) * 0.05 + i * 0.33) % 1; flyer(c, lerp(1150, -100, q), 360 + 80 * i, 16, 0.5 + 0.5 * Math.sin(t * 3 + i), pc(p, "#141420", "#020308")); }
+      L(0.8); { c.save(); c.translate(-SC(RJ, 13) * rCam(t), 0); cached(c, p, "h7_r_mid", -1100, 300, 3400, 700, 0.4, (k) => rMid(k, p)); c.restore(); }
+      { const s = SC(RJ, 13), y = PJ(RJ, 0, 0, 13)[1]; for (let m = 0; m < 4; m++) { const lx = RJ.cx + s * (UST.X - 0.05 - rCam(t)) + Math.cos(t * 1.3 + m * 1.6) * 20, ly = y - 2.5 * s + Math.sin(t * 1.7 + m) * 14; c.fillStyle = pc(p, "rgba(40,30,20,0.8)", "rgba(220,210,170,0.6)"); c.fillRect(lx, ly, 2, 2); } }
+      fogBand(c, p, PJ(RJ, 0, 0, 10)[1], 50, lit(p) ? 0.25 : 0.3, t, 5);
+      L(1); rRoad(c, p, t);
+      fireflies(c, t, 8, 0, 1080, PJ(RJ, 0, 0, 12)[1], PJ(RJ, 0, 0, 7)[1], 21, 0.4 + 0.6 * cr);
+      frog(c, p, RX(-1.0, 2.2, t), PJ(RJ, 0, 0, 2.25)[1], 24, cr * Math.pow(Math.max(0, Math.sin(t * 7.5)), 2), -1);
+      // the men walking (far first), torches clicking on one by one, the ustaz waiting at his gate then falling in with them
+      W_J.length = 0;
+      const people: { Z: number; draw: () => void }[] = [];
+      MEN.forEach((m, i) => people.push({ Z: m.Z, draw: () => {
+        const s = SC(RJ, m.Z), Hp = m.hm * s, X = m.X0 - rDist(t), x = RX(X, m.Z, t), y = PJ(RJ, 0, 0, m.Z)[1], ph = (walkPhase(t) ?? 0) + i * 0.9, on = torchOn(i, t);
+        groundShadow(c, p, x, y + 2, 0.17 * Hp, 0.02 * Hp, 0.4);
+        const callQ = m.gB === "cupMouth" ? win(t, SEPULUH + 2.0, SEPULUH + 3.4, 0.3) : 0;
+        const pose: SidePose = { dir: -1, walk: ph, stride: 0.82, torchOn: on, head: 0.08, gripB: callQ > 0.5 ? "cupMouth" : m.gB === "cupMouth" ? "relaxed" : m.gB, jaw: callQ * Math.max(0, Math.sin(t * 6)) * 0.6, idle: { t, seed: m.seed, amount: 0.4 } };
+        const J = orang(c, p, x, y, Hp, p.fig, pose, { t, seed: m.seed, torch: true, role: m.role }); W_J[i] = J;
+        if (m.gB === "rope") { const a = handAnchor(J, "B"); c.strokeStyle = pc(p, "#7a5a3a", "#0a1020"); c.lineWidth = 0.02 * Hp; c.beginPath(); c.moveTo(a.x + 0.35 * Hp, a.y - 0.5 * Hp); c.lineTo(a.x - 0.3 * Hp, a.y + 0.45 * Hp); c.stroke(); } // a long stick to probe the bushes
+      } }));
+      people.push({ Z: UST.Z, draw: () => {
+        const s = SC(RJ, UST.Z), Hp = UST.hm * s, walking = t >= U_WALK, X = UST.X - (walking ? rDist(t) - rDist(U_WALK) : 0), x = RX(X, UST.Z, t), y = PJ(RJ, 0, 0, UST.Z)[1], tq = settle(t, USTAZ, U_WALK, 0, 1, 0.02);
+        groundShadow(c, p, x, y + 2, 0.17 * Hp, 0.02 * Hp, 0.4);
+        let J: Joints | null = null;
+        turned(c, x, 1, tq, (d) => { J = ustaz(c, p, x, y, Hp, p.fig, { dir: d, walk: walking ? walkPhase(t) ?? undefined : undefined, stride: 0.82, head: 0.05, gripB: "relaxed", curlB: 0.6, gripF: walking ? undefined : "wave", gt: t, reachF: walking || t > USTAZ + 0.3 ? undefined : [x + 0.22 * Hp, y - 0.85 * Hp], idle: { t, seed: 8, amount: 0.5 } }, { t, act: "stand", seed: 8 }); });
+        const Ju = J as Joints | null; if (Ju) { const a = handAnchor(Ju, "B"); for (let i = 0; i < 22; i++) { const ang = (i / 22) * TAU, bx = a.x + Math.sin(ang) * 0.025 * Hp, by = a.y + 0.05 * Hp - Math.cos(ang) * 0.05 * Hp + 0.003 * Hp * Math.sin(t * 2); c.fillStyle = pc(p, "#6a4a2a", "#0a1020"); c.beginPath(); c.arc(bx, by, Math.max(1.4, 0.0055 * Hp), 0, TAU); c.fill(); } } // tasbih beads
+      } });
+      people.sort((a, b) => b.Z - a.Z).forEach((q) => q.draw());
+      fg(c, p, L, () => { tussock(c, -30, 1990, 360, 14, 0.06 * Math.sin(t), 430, p.fig, 8); tussock(c, 1110, 1990, 320, 12, 0.05 * Math.sin(t + 1), 440, p.fig, 8); }, 8);
+    },
+    lights: (u, t) => {
+      const seg = wSeg(t);
+      if (seg === "clock") return [{ k: "spot", x: 540, y: 820, r: 900, i: 0.75, col: KITCHEN }, { k: "spot", x: 300, y: 500, r: 500, i: 0.3, col: [255, 246, 226] }];
+      if (seg === "phone") return [{ k: "spot", x: 540, y: 960, r: 700, i: 0.95, col: [190, 215, 255] }, { k: "spot", x: 540, y: 1300, r: 600, i: 0.3, col: WARM }];
+      if (seg === "room") { const [ax, ay] = G((GD0 + GD1) / 2, 1.6, GZB); return [{ k: "spot", x: 560, y: 560, r: 1300, i: 0.5, col: KITCHEN }, { k: "spot", x: ax, y: ay, r: 300, i: 0.45, col: WARM }, { k: "spot", x: G(-0.6, 1.5, 4.1)[0] + 60, y: G(0, 1.5, 4.1)[1], r: 240, i: 0.5, col: [180, 210, 255] }]; }
+      const ls: Light[] = [{ k: "spot", x: 860, y: 260, r: 700, i: 0.35, col: MOON }, { k: "spot", x: 540, y: 1100, r: 1000, i: 0.16, col: MOON }, { k: "spot", x: RX(UST.X, 13, t), y: PJ(RJ, 0, 1.8, 13)[1], r: 260, i: 0.5, col: WARM }];
+      W_J.forEach((J, i) => { if (!J) return; const on = torchOn(i, t); if (on <= 0.01) return; const L0 = torchConeOf(J, 380 - i * 30, 120 - i * 10, 0.75 * on * flick(t, []), TORCH, 0.6); if (L0) ls.push(L0); });
+      return ls;
+    },
+    amb: (u, t) => (wSeg(t) === "road" ? 0.08 : 0.1),
+    cam: (u, t) => { const seg = wSeg(t); if (seg === "clock") return { z: move(t, WA, W_PHONE, 1.08, 1.18), cx: 540, cy: 900, rot: 0 }; if (seg === "phone") return { z: move(t, W_PHONE, W_ROOM, 1.06, 1.1), cx: 540, cy: 960, rot: 0 };
+      if (seg === "room") return { z: move(t, W_ROOM, SEPULUH, 1.1, 1.14), cx: 600, cy: 1000, rot: 0 }; return { z: move(t, SEPULUH, WB, 1.06, 1.1), cx: 540, cy: move(t, SEPULUH, WB, 940, 920), rot: 0 }; },
+  };
+}
+
 // ================================================================== (stubs replaced below)
 const stub = (name: string): Shot => { const [a, b] = SHOT_RANGE(name); return { name, a, b, draw: (c, p) => { c.fillStyle = p.sky; c.fillRect(-W, -H, 3 * W, 3 * H); }, lights: () => [], amb: () => 0.6, cam: () => ({ z: 1.05, cx: W / 2, cy: H / 2, rot: 0 }) }; };
 void TL; void MOON; void TORCH; void TV; void flick; void settle; void walkPhase; void walkDistance; void handAnchor; void torchConeOf; void mak; void kakak; void orang; void ustaz;
 export type _J = Joints; export type _S = SidePose;
-export const SHOTS_A: Shot[] = [hookShot(), titleShot(), kitchenShot(), stub("grumble"), stub("engine"), stub("wait")];
+export const SHOTS_A: Shot[] = [hookShot(), titleShot(), kitchenShot(), grumbleShot(), engineShot(), waitShot()];
