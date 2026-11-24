@@ -16,6 +16,8 @@ import { CastSheet as H4CastSheet } from "./videos/horror4/CastSheet";
 import { Horror5, HORROR5_FRAMES } from "./videos/horror5/Horror5";
 import { CastSheet as H5CastSheet } from "./videos/horror5/CastSheet";
 import { Horror6, HORROR6_FRAMES } from "./videos/horror6/Horror6";
+import { Rig4Sheet } from "./videos/shared/Rig4Sheet";
+import { TypeSheet } from "./videos/shared/TypeSheet";
 const Root: React.FC = () => (<>
   <Composition id="BridgeShort" component={BridgeShort} durationInFrames={BRIDGE_FRAMES} fps={30} width={1080} height={1920} />
   <Composition id="FlopShort" component={FlopShort} durationInFrames={FLOP_FRAMES} fps={30} width={1080} height={1920} />
@@ -29,9 +31,11 @@ const Root: React.FC = () => (<>
   <Composition id="Horror5" component={Horror5} durationInFrames={HORROR5_FRAMES} fps={30} width={1080} height={1920} />
   <Composition id="H5Cast" component={H5CastSheet} durationInFrames={1} fps={30} width={1080} height={1920} />
   <Composition id="Horror6" component={Horror6} durationInFrames={HORROR6_FRAMES} fps={30} width={1080} height={1920} />
+  <Composition id="TypeSheet" component={TypeSheet} durationInFrames={1} fps={30} width={1080} height={1920} />
   <Composition id="H4Cast" component={H4CastSheet} durationInFrames={1} fps={30} width={1080} height={1920} />
   <Composition id="H3Cast" component={H3CastSheet} durationInFrames={1} fps={30} width={1080} height={1920} />
   <Composition id="Horror1"component={Horror1} durationInFrames={HORROR1_FRAMES} fps={30} width={1080} height={1920} />
   <Composition id="WardCast" component={CastSheet} durationInFrames={CAST_FRAMES} fps={30} width={1080} height={1920} />
+  <Composition id="Rig4Sheet" component={Rig4Sheet} durationInFrames={90} fps={30} width={1080} height={1920} />
 </>);
 registerRoot(Root);
