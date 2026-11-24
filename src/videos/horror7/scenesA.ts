@@ -125,9 +125,9 @@ function banana(c: C2, p: Pal, x: number, y: number, h: number, t: number, sway:
 function skyMaghrib(c: C2, p: Pal, x0: number, y0: number, w: number, h: number, hy: number, mx: number, my: number, R: number, seed: number, k = 0) {
   const g = c.createLinearGradient(0, y0, 0, hy), L = lit(p);
   const st = L ? [[0, lerp(0x3c, 0x2a, k), lerp(0x2c, 0x22, k), lerp(0x5e, 0x4c, k)], [0.38, 0x6a, 0x40, 0x78], [0.62, lerp(0xb8, 0x9a, k), lerp(0x5a, 0x4a, k), lerp(0x6a, 0x66, k)], [0.84, lerp(0xe8, 0xd0, k), lerp(0x86, 0x6c, k), 0x52], [1, lerp(0xf6, 0xe6, k), lerp(0xc0, 0x9c, k), lerp(0x6e, 0x5c, k)]]
-    : [[0, 3, 5, 14], [0.45, 10, 12, 30], [0.8, 26, 20, 40], [1, 46, 30, 40]];
+    : [[0, 14, 12, 34], [0.38, 34, 22, 52], [0.62, 70, 34, 50], [0.84, 110, 56, 40], [1, 130, 80, 50]].map(([o, r, gg, b]) => [o, r * (1 - 0.45 * k), gg * (1 - 0.45 * k), b * (1 - 0.3 * k)]);
   for (const [o, r, gg, b] of st) g.addColorStop(o, `rgb(${Math.round(r)},${Math.round(gg)},${Math.round(b)})`);
-  c.fillStyle = g; c.fillRect(x0, y0, w, hy - y0 + 2); c.fillStyle = L ? "#e2a868" : "#2a1e2c"; c.fillRect(x0, hy, w, y0 + h - hy);
+  c.fillStyle = g; c.fillRect(x0, y0, w, hy - y0 + 2); c.fillStyle = L ? "#e2a868" : "#6a4030"; c.fillRect(x0, hy, w, y0 + h - hy);
   // sun glow sitting just below the horizon, under the crescent
   const sg = c.createRadialGradient(mx, hy + 30, 10, mx, hy + 30, 520); sg.addColorStop(0, L ? "rgba(255,214,140,0.7)" : "rgba(90,50,40,0.5)"); sg.addColorStop(1, "rgba(0,0,0,0)"); c.fillStyle = sg; c.fillRect(mx - 520, hy - 520, 1040, 560);
   // stars in the violet top only
@@ -156,7 +156,7 @@ function rumah(k: C2, p: Pal, x: number, y: number, s: number, w: number, o: { l
   if (!o.sil) for (let i = 0; i < 6; i++) { const lx = x + W0 * 0.55 + (i % 3) * 0.05 * s, ly = y - 0.1 * s - Math.floor(i / 3) * 0.1 * s; k.fillStyle = pc(p, "#8a6a48", "#0b1222"); k.fillRect(lx, ly, 0.9 * s, 0.09 * s); } // firewood
   // plank wall with horizontal boards, floor beam
   k.fillStyle = col("#6e5a40", "#0a1020"); k.fillRect(x - 0.15 * s, fy - 0.16 * s, W0 + 0.3 * s, 0.18 * s);
-  k.fillStyle = col("#c4ae86", "#0e1628"); k.fillRect(x, top, W0, wall - 0.16 * s);
+  k.fillStyle = col("#8a6a48", "#0e1628"); k.fillRect(x, top, W0, wall - 0.16 * s);
   if (L) { k.strokeStyle = "rgba(40,26,14,0.45)"; k.lineWidth = 1; for (let yy = top + 0.16 * s; yy < fy - 0.16 * s; yy += 0.16 * s) { k.beginPath(); k.moveTo(x, yy); k.lineTo(x + W0, yy + 1); k.stroke(); }
     for (let i = 0; i < 30; i++) { const xx = x + hash(i * 3.3 + sd) * W0, yy = top + hash(i * 5.1 + sd) * (wall - 0.3 * s); k.strokeStyle = "rgba(60,40,20,0.3)"; k.beginPath(); k.moveTo(xx, yy); k.lineTo(xx + 2, yy + 0.25 * s * hash(i)); k.stroke(); }
     k.strokeStyle = p.ink; k.lineWidth = 2; k.strokeRect(x, top, W0, wall - 0.16 * s); }
@@ -170,7 +170,7 @@ function rumah(k: C2, p: Pal, x: number, y: number, s: number, w: number, o: { l
     if (L) { k.strokeStyle = p.ink; k.lineWidth = 1.6; k.strokeRect(wx, wy, ww, wh); } }
   // zinc roof (gable seen side-on as a sloped plane): corrugation, rust streaks, ridge cap, fascia
   const ov = 0.6 * s, rh = 1.9 * s;
-  k.fillStyle = col("#8c8678", "#0b1020"); k.beginPath(); k.moveTo(x - ov, top + 0.1 * s); k.lineTo(x + W0 * 0.12, top - rh); k.lineTo(x + W0 * 0.88, top - rh); k.lineTo(x + W0 + ov, top + 0.1 * s); k.closePath(); k.fill();
+  k.fillStyle = col("#6e6a62", "#0b1020"); k.beginPath(); k.moveTo(x - ov, top + 0.1 * s); k.lineTo(x + W0 * 0.12, top - rh); k.lineTo(x + W0 * 0.88, top - rh); k.lineTo(x + W0 + ov, top + 0.1 * s); k.closePath(); k.fill();
   if (L) { k.save(); k.clip(); k.strokeStyle = "rgba(40,36,30,0.35)"; k.lineWidth = 1; for (let xx = x - ov; xx < x + W0 + ov; xx += Math.max(3, 0.09 * s)) { k.beginPath(); k.moveTo(xx, top + 0.2 * s); k.lineTo(xx, top - rh); k.stroke(); }
       for (let i = 0; i < 26; i++) { const rx = x - ov + hash(i * 2.1 + sd) * (W0 + 2 * ov), ry = top - rh + hash(i * 3.7 + sd) * rh * 0.7, rl = rh * (0.2 + 0.6 * hash(i * 5.3)); const rg = k.createLinearGradient(0, ry, 0, ry + rl); rg.addColorStop(0, "rgba(140,66,30,0.7)"); rg.addColorStop(1, "rgba(140,66,30,0)"); k.fillStyle = rg; k.fillRect(rx, ry, 0.08 * s + 3 * hash(i), rl); }
       k.restore(); k.strokeStyle = p.ink; k.lineWidth = 2.2; k.stroke(); }
@@ -251,7 +251,7 @@ const groundShadow = (c: C2, p: Pal, x: number, y: number, rx: number, ry: numbe
 
 // ================================================================== 1 HOOK (maghrib road: he rides off toward the bamboo by the river)
 const [HA, HB] = SHOT_RANGE("hook"), HILANG = CUE("hookHilang");
-const HJ: Pj = { f: 1150, hy: 800, hc: 1.4, cx: 540 };
+const HJ: Pj = { f: 1150, hy: 730, hc: 1.4, cx: 540 };
 const TEEN = sizeFor("teen", "wide"), ADULT = sizeFor("adult", "wide");
 const BAMBOO: V3 = [4.6, 0, 27];
 /** rider path in world metres: lateral along the house road (Z=5) then bending away into the bamboo path */
@@ -265,7 +265,7 @@ function riderAt(t: number) {
   return { X: b(P0[0], P1[0], P2_[0], P3[0]), Z: b(P0[1], P1[1], P2_[1], P3[1]), s, away: sst(0.02, 0.16, q) };
 }
 const ROAD_Z0 = 4.0, ROAD_Z1 = 6.1;
-function hookSky(k: C2, p: Pal) { skyMaghrib(k, p, -300, -300, 1680, 1180, 806, 300, 640, 24, 3, 0); }
+function hookSky(k: C2, p: Pal) { skyMaghrib(k, p, -300, -300, 1680, 1180, 736, 930, 470, 22, 3, 0); }
 function hookFar(k: C2, p: Pal) {
   const sil = pc(p, "#2e2230", "#04060d"), sil2 = pc(p, "#40303a", "#060912");
   // far bank tree line (Z ~ 90 m) with a palm-estate edge + kampung roofs
@@ -386,7 +386,7 @@ function hookShot(): Shot {
         cat(c, p, R.door[0] + 1.2 * s, PJ(HJ, 0, 0, 13)[1] - 0.25 * s, 0.4 * s, 0.6 * Math.sin(t * 0.5), Math.pow(Math.max(0, Math.sin(t * 1.3)), 6), t);
         for (let i = 0; i < 3; i++) { const Z = 9.2 + i * 0.4, [hx, hy] = PJ(HJ, -4.6 + i * 0.5 + 0.12 * (t - HA) * (i % 2 ? -1 : 1), 0, Z); hen(c, p, hx, hy, 0.38 * SC(HJ, Z), i % 2 ? -1 : 1, Math.pow(Math.max(0, Math.sin(t * 2.2 + i * 2)), 4), pc(p, ["#7a4a2a", "#c8b8a0", "#4a2e1c"][i], "#0a1020")); } }
       // street lamp at the bend just switching on (eased), moths + insect cloud in its glow
-      { const [lx, ly] = PJ(HJ, 3.6, 4.6, 7.2), on = 0.35 + 0.65 * sst(HA + 0.5, HA + 2.5, t), s = SC(HJ, 7.2); const [bx, by] = PJ(HJ, 3.6, 0, 7.2);
+      { const [lx, ly] = PJ(HJ, 2.7, 3.6, 9), on = 0.35 + 0.65 * sst(HA + 0.5, HA + 2.5, t), s = SC(HJ, 9); const [bx, by] = PJ(HJ, 2.7, 0, 9);
         c.fillStyle = pc(p, "#3a3430", "#05080f"); c.fillRect(bx - 0.06 * s, ly, 0.12 * s, by - ly); c.fillRect(lx - 0.7 * s, ly - 0.05 * s, 0.75 * s, 0.08 * s);
         c.fillStyle = pc(p, "#2a2420", "#04070e"); c.beginPath(); c.ellipse(lx - 0.7 * s, ly + 0.02 * s, 0.22 * s, 0.07 * s, 0, Math.PI, TAU); c.fill(); glowDot(c, lx - 0.7 * s, ly + 0.06 * s, 60, 0.9 * on, "255,226,170");
         for (let m = 0; m < 9; m++) { const a = t * (1.3 + 0.2 * m) + m * 1.9; c.fillStyle = pc(p, "rgba(60,40,24,0.8)", "rgba(220,210,170,0.6)"); c.fillRect(lx - 0.7 * s + Math.cos(a) * 26 * (0.5 + hash(m)), ly + 20 + Math.sin(a * 1.4) * 18, 2, 2); } }
@@ -414,9 +414,9 @@ function hookShot(): Shot {
     lights: (u, t) => {
       const R = riderAt(t), [x, y] = PJ(HJ, R.X, 0, R.Z), s = SC(HJ, R.Z), tail = 1 - sst(HILANG - 0.3, HILANG + 0.05, t), K = HKR;
       const ls: Light[] = [
-        { k: "spot", x: 540, y: 300, r: 1200, i: 0.95, col: SKYL }, { k: "spot", x: 300, y: 760, r: 700, i: 0.85, col: [255, 190, 140] }, { k: "spot", x: 900, y: 650, r: 600, i: 0.6, col: [230, 170, 200] },
-        { k: "spot", x: 540, y: 1100, r: 900, i: 0.36, col: [255, 180, 150] }, { k: "spot", x: 540, y: 1600, r: 900, i: 0.18, col: [200, 160, 170] },
-        { k: "spot", x: PJ(HJ, 3.6 - 0.7, 4.6, 7.2)[0], y: PJ(HJ, 0, 4.4, 7.2)[1], r: 260, i: 0.4 * (0.35 + 0.65 * sst(HA + 0.5, HA + 2.5, t)), col: WARM },
+        { k: "spot", x: 700, y: 250, r: 900, i: 0.6, col: SKYL }, { k: "spot", x: 930, y: 700, r: 650, i: 0.55, col: [255, 190, 140] },
+        { k: "spot", x: 600, y: 1000, r: 800, i: 0.2, col: [255, 170, 140] }, { k: "spot", x: 540, y: 1600, r: 900, i: 0.1, col: [200, 160, 170] },
+        { k: "spot", x: PJ(HJ, 2.0, 3.6, 9)[0], y: PJ(HJ, 0, 3.5, 9)[1], r: 260, i: 0.4 * (0.35 + 0.65 * sst(HA + 0.5, HA + 2.5, t)), col: WARM },
         { k: "spot", x: x + 0.2 * s, y: y - 0.25 * s, r: 0.9 * s + 30, i: 0.5 * tail, col: RED },
         { k: "cone", ox: x + 1.0 * 1.25 * s * (1 - R.away), oy: y - 0.75 * s, tx: x + (1 - R.away) * 5 * s + R.away * 0.3 * s, ty: y - R.away * 0.4 * s, w: 0.9 * s, r: 1.2 * s, i: 0.35 * (1 - R.away) * tail, col: [255, 240, 210], beam: 0.15 },
       ];

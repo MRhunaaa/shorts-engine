@@ -220,7 +220,7 @@ function telekung(c: C2, p: Pal, F: Fr, fill: string, sw: number) {
   const pts: P2[] = [hp(0.55, -0.3), hp(0.32, -0.88), hp(-0.3, -0.94), hp(-0.86, -0.45), hp(-0.92, 0.25), tp(-0.1, 0.04), tp(-0.115, 0.2), pp(-0.12, 0.0), ...tq.hem, tp(0.13, 0.21), tp(0.11, 0.06), hp(0.4, 0.66), hp(0.45, 0.5), hp(0.2, 0.42), hp(0.07, 0.06), hp(0.22, -0.27)];
   loc(c, F, () => {
     c.save(); noArm(c, F, "hands");
-    c.fillStyle = fill; spoly(c, pts); c.fill(); c.fillStyle = tn(p, 2.4); c.fill();
+    c.fillStyle = fill; spoly(c, pts); c.fill(); c.fillStyle = tn(p, 2.0); c.fill();
     sk(c, cv(p, 1.1), w * 1.2, () => { const e = [hp(0.5, -0.3), hp(0.2, -0.25), hp(0.07, 0.06), hp(0.2, 0.42), hp(0.43, 0.52)]; c.moveTo(e[0][0], e[0][1]); for (let i = 1; i < e.length - 1; i++) { const m = lerp2(e[i], e[i + 1], 0.5); c.quadraticCurveTo(e[i][0], e[i][1], m[0], m[1]); } });
     sk(c, cv(p, 0.5), w, () => { // long folds
       for (let i = 0; i < 4; i++) { const a = tp(-0.08 + i * 0.05, 0.03), b = lerp2(tq.hem[0], tq.hem[2], 0.15 + i * 0.22); curve(c, a, add(lerp2(a, b, 0.5), [(i - 1.5) * 0.004 * u, 0]), b); }
@@ -313,7 +313,7 @@ function helmetHeld(c: C2, p: Pal, J: Joints, fill: string, t: number) {
 /** default torch hold: front hand forward at waist height, beam forward-down; follows the walk (no reach while walking: the arm swings) */
 const torchFwd = (x: number, y: number, H: number, pose0: SidePose, t: number, sd: number): P2 | undefined => {
   if (pose0.walk !== undefined || pose0.posture) return undefined; const d = pose0.dir ?? 1;
-  return [x + d * (0.19 + 0.01 * Math.sin(t * 0.7 + sd)) * H, y - (0.6 + 0.008 * Math.sin(t * 0.9 + sd * 2)) * H];
+  return [x + d * (0.165 + 0.01 * Math.sin(t * 0.7 + sd)) * H, y - (0.56 + 0.008 * Math.sin(t * 0.9 + sd * 2)) * H];
 };
 const slowBlink = (t: number, k: number) => { const q = ((t % 5.3) + 5.3) % 5.3; return k * (q < 0.9 ? Math.sin((Math.PI * q) / 0.9) : 0); };
 
@@ -531,7 +531,7 @@ export function ustaz(c: C2, p: Pal, x: number, y: number, H: number, fill: stri
   loc(c, F, () => {
     if (act === "pray") { bareFoot(c, p, F, L.LF); bareFoot(c, p, F, L.LB); } else { selipar(c, p, F, L.LF, fill); selipar(c, p, F, L.LB, fill); }
     c.save(); noArm(c, F);
-    const jb = skirt.concat(top.pts); c.fillStyle = tn(p, 2.2); spoly(c, skirt); c.fill(); spoly(c, top.pts); c.fill();
+    const jb = skirt.concat(top.pts); c.fillStyle = tn(p, 1.1); spoly(c, skirt); c.save(); c.clip(); spoly(c, top.pts); c.rect(-1e5, -1e5, 2e5, 2e5); c.clip("evenodd"); c.fillRect(-1e5, -1e5, 2e5, 2e5); c.restore(); spoly(c, top.pts); c.fill();
     sk(c, cv(p, 0.9), F.lw, () => { const ys = Math.max(...skirt.map((q) => q[1])), xs = skirt.map((q) => q[0]); if (standing(F)) { seg(c, [Math.min(...xs) + 0.01 * u, ys - 0.012 * u], [Math.max(...xs) - 0.01 * u, ys - 0.012 * u]); seg(c, [Math.min(...xs) + 0.01 * u, ys - 0.02 * u], [Math.max(...xs) - 0.01 * u, ys - 0.02 * u]); }
       seg(c, F.tp(0.058, -0.03), F.tp(0.072, 0.15)); }); // hem stitch, front placket
     c.fillStyle = cv(p, 1); for (let i = 0; i < 4; i++) { const q = F.tp(0.062 + i * 0.003, -0.005 + i * 0.04); c.beginPath(); c.arc(q[0], q[1], 0.0033 * u, 0, TAU); c.fill(); }
@@ -599,7 +599,7 @@ export type KapcaiOpt = { t: number; dir?: 1 | -1; headlight?: number; tail?: nu
 /** rider pose on the kapcai (seat, feet on the floorboard, both hands on the near grip): pass as { ...pose, posture: "chair", sit, lean, reachF, reachB }
  *  and draw the person at (x, y) returned here; H = rider height. Draw the bike first, then the rider. */
 export function kapcaiRider(x: number, y: number, L: number, H: number, dir: 1 | -1 = 1, lean = 0) {
-  const ky = Math.cos(lean), seat = 0.672 * L * ky, sit = 0.235 * H, fy = y - (seat - sit), grip: P2 = [x + dir * 0.7 * L, y - 0.975 * L * ky];
+  const ky = Math.cos(lean), seat = 0.632 * L * ky, sit = 0.235 * H, fy = y - (seat - sit), grip: P2 = [x + dir * 0.7 * L, y - 0.855 * L * ky];
   return { x: x + dir * 0.3 * L, y: fy, sit, lean: 0.2, reachF: [grip[0] + dir * 0.012 * L, grip[1] - 0.004 * L] as P2, reachB: grip, gripF: "fist" as const, gripB: "fist" as const };
 }
 export function kapcai(c: C2, p: Pal, x: number, y: number, L: number, fill: string, o: KapcaiOpt): void {
@@ -610,7 +610,7 @@ export function kapcai(c: C2, p: Pal, x: number, y: number, L: number, fill: str
   const carve = (a: number, f: () => void, w = lw) => sk(c, cv(p, a), w, f);
   const fillP = (pts: [number, number][], smooth = true) => { const q = pts.map(([a, b]) => P(a, b)); if (smooth) spoly(c, q); else poly(c, q); c.fillStyle = col; c.fill(); };
   // far mirror + far grip (behind)
-  c.lineWidth = 0.012; c.beginPath(); c.moveTo(0.81, -0.99); c.lineTo(0.79, -1.15); c.stroke(); c.beginPath(); c.ellipse(0.79, -1.18, 0.034, 0.021, -0.2, 0, TAU); c.fill();
+  c.lineWidth = 0.012; c.beginPath(); c.moveTo(0.81, -0.875); c.lineTo(0.79, -1.01); c.stroke(); c.beginPath(); c.ellipse(0.785, -1.04, 0.034, 0.021, -0.2, 0, TAU); c.fill();
   // stands
   if (o.kick) { c.lineWidth = 0.022; c.beginPath(); c.moveTo(0.42, -0.17); c.lineTo(0.27, -0.012); c.stroke(); c.beginPath(); c.ellipse(0.265, -0.008, 0.022, 0.008, 0, 0, TAU); c.fill(); }
   else { c.lineWidth = 0.018; c.beginPath(); c.moveTo(0.42, -0.17); c.lineTo(0.23, -0.2); c.stroke(); }
@@ -649,48 +649,48 @@ export function kapcai(c: C2, p: Pal, x: number, y: number, L: number, fill: str
   c.lineWidth = 0.03; c.beginPath(); c.moveTo(0.7, -0.22); c.quadraticCurveTo(0.66, -0.1, 0.5, -0.1); c.lineTo(0.3, -0.12); c.stroke();
   fillP([[0.32, 0.105], [0.3, 0.17], [-0.12, 0.3], [-0.16, 0.27], [-0.14, 0.23]]);
   carve(0.7, () => { c.moveTo(0.26, -0.15); c.lineTo(-0.1, -0.27); for (let i = 0; i < 6; i++) { const f = i / 6, ex = 0.2 - 0.26 * f, ey = -0.14 - 0.08 * f; c.moveTo(ex, ey); c.lineTo(ex - 0.02, ey - 0.006); } c.moveTo(-0.13, -0.29); c.lineTo(-0.15, -0.24); });
-  // rear body / tail, grab rail, seat
-  fillP([[-0.34, 0.6], [-0.3, 0.645], [-0.1, 0.63], [0.2, 0.61], [0.58, 0.59], [0.65, 0.55], [0.61, 0.45], [0.5, 0.39], [0.3, 0.41], [0.1, 0.45], [-0.12, 0.49], [-0.27, 0.53]]);
-  c.lineWidth = 0.014; c.beginPath(); c.moveTo(-0.22, -0.665); c.quadraticCurveTo(-0.05, -0.69, 0.08, -0.665); c.stroke();
-  fillP([[-0.2, 0.635], [-0.13, 0.685], [0.1, 0.682], [0.36, 0.676], [0.56, 0.666], [0.63, 0.62], [0.59, 0.592], [0.2, 0.612], [-0.1, 0.625]]);
+  // rear body / tail, grab rail, seat (seat top ≈ 0.63 L = 0.78 m)
+  fillP([[-0.33, 0.56], [-0.29, 0.6], [-0.1, 0.585], [0.2, 0.57], [0.56, 0.55], [0.62, 0.51], [0.6, 0.43], [0.5, 0.38], [0.3, 0.4], [0.1, 0.45], [-0.12, 0.5], [-0.25, 0.52]]);
+  c.lineWidth = 0.014; c.beginPath(); c.moveTo(-0.22, -0.625); c.quadraticCurveTo(-0.05, -0.65, 0.08, -0.627); c.stroke();
+  fillP([[-0.19, 0.59], [-0.12, 0.638], [0.1, 0.636], [0.36, 0.63], [0.56, 0.62], [0.62, 0.578], [0.58, 0.552], [0.2, 0.57], [-0.1, 0.58]]);
   // rear mudguard + blank number plate + indicators
-  c.lineWidth = 0.02; c.beginPath(); c.moveTo(-0.22, -0.52); c.lineTo(-0.3, -0.42); c.stroke();
-  fillP([[-0.39, 0.47], [-0.22, 0.465], [-0.215, 0.38], [-0.385, 0.385]], false);
-  carve(0.95, () => { c.rect(-0.375, -0.455, 0.145, 0.06); });
-  c.fillStyle = cv(p, 0.8); for (const bx of [-0.36, -0.245]) { c.beginPath(); c.arc(bx, -0.458, 0.004, 0, TAU); c.fill(); }
-  c.fillStyle = col; c.lineWidth = 0.008; c.beginPath(); c.moveTo(-0.26, -0.55); c.lineTo(-0.3, -0.53); c.stroke(); c.beginPath(); c.ellipse(-0.31, -0.528, 0.018, 0.011, 0, 0, TAU); c.fill();
-  // floorboard + underbone + legshield + front fork + fender + cowl
-  fillP([[0.56, 0.58], [0.6, 0.46], [0.6, 0.37], [0.64, 0.33], [0.76, 0.33], [0.8, 0.37], [0.76, 0.4], [0.66, 0.4], [0.65, 0.48], [0.63, 0.58]]);
-  c.lineWidth = 0.03; c.beginPath(); c.moveTo(0.86, -0.82); c.lineTo(0.985, -0.3); c.stroke(); c.lineWidth = 0.042; c.beginPath(); c.moveTo(0.95, -0.5); c.lineTo(1.0, -0.235); c.stroke();
+  c.lineWidth = 0.02; c.beginPath(); c.moveTo(-0.22, -0.5); c.lineTo(-0.3, -0.41); c.stroke();
+  fillP([[-0.39, 0.455], [-0.22, 0.45], [-0.215, 0.37], [-0.385, 0.375]], false);
+  carve(0.95, () => { c.rect(-0.375, -0.44, 0.145, 0.056); });
+  c.fillStyle = cv(p, 0.8); for (const bx of [-0.36, -0.245]) { c.beginPath(); c.arc(bx, -0.443, 0.004, 0, TAU); c.fill(); }
+  c.fillStyle = col; c.lineWidth = 0.008; c.beginPath(); c.moveTo(-0.25, -0.515); c.lineTo(-0.29, -0.5); c.stroke(); c.beginPath(); c.ellipse(-0.3, -0.498, 0.018, 0.011, 0, 0, TAU); c.fill();
+  // floorboard + broad legshield + front fork + fender + handlebar cowl (handlebar ≈ 0.86 L = 1.07 m)
+  fillP([[0.56, 0.54], [0.6, 0.44], [0.6, 0.37], [0.64, 0.33], [0.76, 0.33], [0.8, 0.37], [0.76, 0.4], [0.66, 0.4], [0.65, 0.48], [0.63, 0.54]]);
+  c.lineWidth = 0.03; c.beginPath(); c.moveTo(0.86, -0.74); c.lineTo(0.985, -0.3); c.stroke(); c.lineWidth = 0.042; c.beginPath(); c.moveTo(0.95, -0.5); c.lineTo(1.0, -0.235); c.stroke();
   c.lineWidth = 0.026; c.beginPath(); c.arc(1, -R, R + 0.03, -2.85, -0.45); c.stroke();
-  fillP([[0.74, 0.33], [0.8, 0.31], [0.85, 0.4], [0.885, 0.6], [0.875, 0.84], [0.8, 0.9], [0.76, 0.86], [0.78, 0.62], [0.76, 0.42]]);
-  fillP([[0.74, 0.93], [0.8, 1.0], [0.93, 1.005], [1.01, 0.95], [1.03, 0.88], [0.97, 0.84], [0.86, 0.845], [0.78, 0.87]]);
-  c.lineWidth = 0.022; c.beginPath(); c.moveTo(0.8, -0.965); c.lineTo(0.68, -0.975); c.stroke(); // near grip
-  c.lineWidth = 0.007; c.beginPath(); c.moveTo(0.79, -0.99); c.lineTo(0.67, -1.0); c.stroke(); // brake lever
-  c.lineWidth = 0.012; c.beginPath(); c.moveTo(0.8, -0.99); c.lineTo(0.765, -1.14); c.stroke(); c.beginPath(); c.ellipse(0.758, -1.17, 0.036, 0.022, -0.15, 0, TAU); c.fill(); // near mirror
-  c.beginPath(); c.ellipse(0.96, -0.86, 0.02, 0.012, 0, 0, TAU); c.fill(); // front indicator
-  // carving: body seams, stripe decal, seat stitch, floor ribs, legshield edge, cowl seam, fork boot, grip ribs, mirror glass
-  carve(0.85, () => { c.moveTo(-0.32, -0.6); c.quadraticCurveTo(0.1, -0.585, 0.6, -0.57); c.moveTo(-0.1, -0.52); c.quadraticCurveTo(0.2, -0.5, 0.56, -0.46); c.moveTo(-0.08, -0.55); c.quadraticCurveTo(0.22, -0.53, 0.58, -0.5); });
-  carve(0.6, () => { c.moveTo(-0.14, -0.665); c.quadraticCurveTo(0.2, -0.668, 0.56, -0.655); c.moveTo(0.3, -0.6); c.lineTo(0.3, -0.45); c.moveTo(0.14, -0.6); c.lineTo(0.12, -0.47); });
+  fillP([[0.64, 0.38], [0.7, 0.33], [0.8, 0.31], [0.86, 0.4], [0.9, 0.58], [0.9, 0.74], [0.86, 0.8], [0.78, 0.8], [0.72, 0.74], [0.7, 0.56], [0.66, 0.44]]);
+  fillP([[0.74, 0.82], [0.8, 0.88], [0.93, 0.885], [1.0, 0.84], [1.02, 0.78], [0.97, 0.74], [0.86, 0.745], [0.78, 0.77]]);
+  c.lineWidth = 0.022; c.beginPath(); c.moveTo(0.8, -0.85); c.lineTo(0.68, -0.86); c.stroke(); // near grip
+  c.lineWidth = 0.007; c.beginPath(); c.moveTo(0.79, -0.875); c.lineTo(0.67, -0.885); c.stroke(); // brake lever
+  c.lineWidth = 0.012; c.beginPath(); c.moveTo(0.8, -0.875); c.lineTo(0.77, -1.0); c.stroke(); c.beginPath(); c.ellipse(0.762, -1.03, 0.036, 0.022, -0.15, 0, TAU); c.fill(); // near mirror
+  c.beginPath(); c.ellipse(0.96, -0.755, 0.02, 0.012, 0, 0, TAU); c.fill(); // front indicator
+  // carving: body seams, stripe decal, seat stitch, floor ribs, legshield edge, cowl seam, speedo, fork boot, grip ribs, mirror glass
+  carve(0.85, () => { c.moveTo(-0.31, -0.56); c.quadraticCurveTo(0.1, -0.548, 0.6, -0.53); c.moveTo(-0.1, -0.48); c.quadraticCurveTo(0.2, -0.465, 0.56, -0.43); c.moveTo(-0.08, -0.51); c.quadraticCurveTo(0.22, -0.495, 0.58, -0.47); });
+  carve(0.6, () => { c.moveTo(-0.14, -0.626); c.quadraticCurveTo(0.2, -0.63, 0.56, -0.612); c.moveTo(0.3, -0.56); c.lineTo(0.3, -0.42); c.moveTo(0.14, -0.565); c.lineTo(0.12, -0.46); });
   carve(0.6, () => { for (let i = 0; i < 6; i++) { const fx = 0.64 + i * 0.022; c.moveTo(fx, -0.335); c.lineTo(fx + 0.004, -0.39); } });
-  carve(0.85, () => { c.moveTo(0.81, -0.33); c.quadraticCurveTo(0.87, -0.6, 0.86, -0.83); c.moveTo(0.79, -0.885); c.quadraticCurveTo(0.9, -0.85, 0.99, -0.87); c.moveTo(0.82, -0.98); c.quadraticCurveTo(0.9, -1.03, 0.97, -0.98); });
-  carve(0.6, () => { for (let i = 0; i < 4; i++) { const f = 0.5 + i * 0.03; c.moveTo(0.94 + (0.6 - f) * 0.2 - 0.02, -f); c.lineTo(0.94 + (0.6 - f) * 0.2 + 0.024, -f + 0.006); } for (let i = 0; i < 4; i++) { const gx = 0.7 + i * 0.022; c.moveTo(gx, -0.958); c.lineTo(gx, -0.984); } });
-  carve(0.7, () => { c.moveTo(0.73, -1.172); c.quadraticCurveTo(0.758, -1.186, 0.786, -1.176); });
+  carve(0.85, () => { c.moveTo(0.81, -0.33); c.quadraticCurveTo(0.89, -0.56, 0.88, -0.78); c.moveTo(0.72, -0.72); c.quadraticCurveTo(0.7, -0.52, 0.67, -0.42); c.moveTo(0.79, -0.775); c.quadraticCurveTo(0.9, -0.74, 0.99, -0.76); c.moveTo(0.82, -0.87); c.quadraticCurveTo(0.9, -0.92, 0.97, -0.87); });
+  carve(0.6, () => { for (let i = 0; i < 4; i++) { const f = 0.42 + i * 0.03, fx = 0.86 + ((0.74 - f) / 0.44) * 0.125; c.moveTo(fx - 0.02, -f); c.lineTo(fx + 0.022, -f + 0.006); } for (let i = 0; i < 4; i++) { const gx = 0.7 + i * 0.022; c.moveTo(gx, -0.843); c.lineTo(gx, -0.869); } });
+  carve(0.7, () => { c.moveTo(0.734, -1.032); c.quadraticCurveTo(0.762, -1.046, 0.79, -1.036); });
   // tail light + headlight lenses with glow
-  const tailP: P2[] = [P(-0.345, 0.6), P(-0.31, 0.645), P(-0.255, 0.632), P(-0.29, 0.575)];
-  if (tl > 0.01) { const g = c.createRadialGradient(-0.31, -0.61, 0, -0.31, -0.61, 0.16); g.addColorStop(0, `rgba(255,70,40,${(0.55 * tl).toFixed(3)})`); g.addColorStop(1, "rgba(255,70,40,0)"); c.fillStyle = g; c.fillRect(-0.47, -0.77, 0.32, 0.32); }
+  const tailP: P2[] = [P(-0.335, 0.56), P(-0.3, 0.6), P(-0.245, 0.59), P(-0.28, 0.535)];
+  if (tl > 0.01) { const g = c.createRadialGradient(-0.3, -0.57, 0, -0.3, -0.57, 0.16); g.addColorStop(0, `rgba(255,70,40,${(0.55 * tl).toFixed(3)})`); g.addColorStop(1, "rgba(255,70,40,0)"); c.fillStyle = g; c.fillRect(-0.46, -0.73, 0.32, 0.32); }
   poly(c, tailP); c.fillStyle = tl > 0.01 ? `rgba(255,${Math.round(90 + 60 * tl)},${Math.round(60 + 40 * tl)},${(0.35 + 0.65 * tl).toFixed(3)})` : cv(p, 0.7); c.fill();
-  if (hl > 0.01) { const g = c.createRadialGradient(1.03, -0.9, 0, 1.03, -0.9, 0.26); g.addColorStop(0, `rgba(255,246,222,${(0.6 * hl).toFixed(3)})`); g.addColorStop(1, "rgba(255,240,210,0)"); c.fillStyle = g; c.fillRect(0.77, -1.16, 0.52, 0.52); }
-  c.beginPath(); c.ellipse(1.018, -0.905, 0.018, 0.04, -0.2, 0, TAU); c.fillStyle = hl > 0.01 ? `rgba(255,250,232,${(0.35 + 0.65 * hl).toFixed(3)})` : cv(p, 0.8); c.fill();
+  if (hl > 0.01) { const g = c.createRadialGradient(1.03, -0.8, 0, 1.03, -0.8, 0.26); g.addColorStop(0, `rgba(255,246,222,${(0.6 * hl).toFixed(3)})`); g.addColorStop(1, "rgba(255,240,210,0)"); c.fillStyle = g; c.fillRect(0.77, -1.06, 0.52, 0.52); }
+  c.beginPath(); c.ellipse(1.012, -0.8, 0.018, 0.036, -0.2, 0, TAU); c.fillStyle = hl > 0.01 ? `rgba(255,250,232,${(0.35 + 0.65 * hl).toFixed(3)})` : cv(p, 0.8); c.fill();
   // basket (wire mesh: background shows through)
   if (o.basket) {
-    c.strokeStyle = col; c.lineWidth = 0.009; poly(c, [P(0.875, 0.835), P(1.11, 0.835), P(1.075, 0.64), P(0.9, 0.64)]); c.stroke();
-    c.lineWidth = 0.0035; c.beginPath(); for (let i = 1; i < 9; i++) { const f = i / 9; c.moveTo(0.875 + 0.235 * f, -0.835); c.lineTo(0.9 + 0.175 * f, -0.64); } for (let j = 1; j < 4; j++) { const f = j / 4, yy = 0.835 - 0.195 * f; c.moveTo(0.875 + 0.025 * f, -yy); c.lineTo(1.11 - 0.035 * f, -yy); } c.stroke();
-    c.lineWidth = 0.012; c.beginPath(); c.moveTo(0.9, -0.84); c.lineTo(0.88, -0.9); c.moveTo(0.96, -0.64); c.lineTo(0.96, -0.56); c.stroke();
+    c.strokeStyle = col; c.lineWidth = 0.009; poly(c, [P(0.885, 0.735), P(1.11, 0.735), P(1.075, 0.56), P(0.905, 0.56)]); c.stroke();
+    c.lineWidth = 0.0035; c.beginPath(); for (let i = 1; i < 9; i++) { const f = i / 9; c.moveTo(0.885 + 0.225 * f, -0.735); c.lineTo(0.905 + 0.17 * f, -0.56); } for (let j = 1; j < 4; j++) { const f = j / 4, yy = 0.735 - 0.175 * f; c.moveTo(0.885 + 0.02 * f, -yy); c.lineTo(1.11 - 0.035 * f, -yy); } c.stroke();
+    c.lineWidth = 0.012; c.beginPath(); c.moveTo(0.9, -0.74); c.lineTo(0.89, -0.78); c.moveTo(0.96, -0.56); c.lineTo(0.955, -0.5); c.stroke();
   }
   // key in the ignition + keychain tag swinging
-  c.fillStyle = col; c.beginPath(); c.roundRect(0.712, -0.672, 0.034, 0.016, 0.005); c.fill();
-  const ring: P2 = [0.706, -0.662], sa = 0.25 * Math.sin(t * 1.9) + 0.1 * Math.sin(t * 3.3 + 1), tg = add(ring, rotv(sa), 0.034);
+  c.fillStyle = col; c.beginPath(); c.roundRect(0.7, -0.612, 0.034, 0.016, 0.005); c.fill();
+  const ring: P2 = [0.694, -0.602], sa = 0.25 * Math.sin(t * 1.9) + 0.1 * Math.sin(t * 3.3 + 1), tg = add(ring, rotv(sa), 0.034);
   c.lineWidth = 0.004; c.strokeStyle = col; c.beginPath(); c.arc(ring[0], ring[1], 0.008, 0, TAU); c.stroke(); c.beginPath(); c.moveTo(ring[0], ring[1] + 0.008); c.lineTo(tg[0], tg[1]); c.stroke();
   c.beginPath(); c.ellipse(tg[0], tg[1] + 0.008, 0.008, 0.013, -sa, 0, TAU); c.fill();
   c.restore();

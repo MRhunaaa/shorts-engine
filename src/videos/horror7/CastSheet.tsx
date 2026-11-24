@@ -58,10 +58,10 @@ export const CastSheet: React.FC = () => {
         const ph = (k * Math.PI) / 4, cx = 70 + k * 130, fp = footPlant(ph, Hh, { age }), wd = walkDistance(ph, Hh, { age });
         for (const [leg, colr] of [[fp.F, "rgba(200,40,30,0.85)"], [fp.B, "rgba(40,90,200,0.85)"]] as const) if (leg.contact) c.fillStyle = colr, c.fillRect(cx + leg.ground - wd - 0.03 * Hh, yy + 3, 0.138 * Hh, 4);
         if (who === "adik") adik(c, p, cx, yy, Hh, f, { walk: ph }, { t: t + k * 0.1, helmet: "hand" }); else mak(c, p, cx, yy, Hh, f, { walk: ph }, { t: t + k * 0.1 });
-        label(c, `${who} ${k}/8`, cx, yy + 20);
+        label(c, `${who} ${k}/8`, cx + 40, yy + 13);
       }
     };
-    strip(1032, "adik"); strip(1212, "mak");
+    strip(1030, "adik"); strip(1222, "mak");
     // ---- row 6: hand close-ups (clipped boxes)
     const box = (bx: number, by: number, w: number, h: number, s: string, fn: () => void) => { c.save(); c.fillStyle = p.wall2; c.fillRect(bx, by, w, h); c.beginPath(); c.rect(bx, by, w, h); c.clip(); fn(); c.restore(); c.strokeStyle = "#7a2a1a"; c.strokeRect(bx, by, w, h); label(c, s, bx + w / 2, by + h - 6); };
     const HC = 1000;
@@ -70,12 +70,12 @@ export const CastSheet: React.FC = () => {
     box(724, 1238, 345, 250, "ustaz azan", () => { const x = 896 - 0.06 * HC, yy = 1380 + 0.88 * HC; ustaz(c, p, x, yy, HC, f, {}, { t, act: "azan", seed: 8 }); });
     // ---- row 7: kapcai details + rider + buluh
     y = 1742; ground(c, y);
-    kapcai(c, p, 80, y, 190, f, { t, headlight: 1, tail: 1, basket: true, spin: 0.4 }); label(c, "kapcai: lights, basket, key, plate", 200, y + 16);
-    const rL = 150, rx = 440, rr = kapcaiRider(rx, y, rL, rL / 0.75, 1);
+    kapcai(c, p, 75, y, 180, f, { t, headlight: 1, tail: 1, basket: true, spin: 0.4 }); label(c, "kapcai: lights, basket, key, plate", 200, y + 16);
+    const rL = 140, rx = 375, rr = kapcaiRider(rx, y, rL, rL / 0.75, 1);
     kapcai(c, p, rx, y, rL, f, { t, tail: 0.8, spin: 1.2 });
     adik(c, p, rr.x, rr.y, rL / 0.75, f, { posture: "chair", sit: rr.sit, lean: rr.lean, reachF: rr.reachF, reachB: rr.reachB, gripF: rr.gripF, gripB: rr.gripB }, { t, helmet: "head" }); label(c, "rider (kapcaiRider)", rx + 80, y + 16);
-    kapcai(c, p, 680, y, 110, f, { t, kick: true, lean: 0.25, dir: -1 }); label(c, "kick+lean dir-1", 650, y + 16);
-    buluh(c, p, 930, y, 250, f, { t, seed: 1, sway: 1 }); label(c, "buluh", 930, y + 16);
+    kapcai(c, p, 700, y, 100, f, { t, kick: true, lean: 0.25, dir: -1 }); label(c, "kick+lean dir-1", 660, y + 16);
+    buluh(c, p, 935, y, 250, f, { t, seed: 1, sway: 1 }); label(c, "buluh", 930, y + 16);
     // ---- row 8: dark pass strip
     const pd = PAL.dark, fd = pd.fig; c.fillStyle = pd.wall; c.fillRect(0, 1765, 1080, 155); y = 1905; ground(c, y, "rgba(90,110,150,0.5)");
     const Ad = sizeFor("adult", "wide") * 0.2;
