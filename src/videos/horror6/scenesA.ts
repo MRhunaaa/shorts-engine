@@ -309,6 +309,27 @@ function stopPhase(period: number, a: number, ts: number, minDur: number, off = 
   return (t: number) => { if (t <= ts) return om * (t - a) + off; const x = Math.min(1, (t - ts) / D); return ph0 + om * D * (x - x * x * x + (x * x * x * x) / 2); };
 }
 
+/** forest crowns falling away down a slope (seen from above): pines, round crowns on trunks, tree ferns, hanging lianas; sorted far -> near */
+function crowns(k: C2, p: Pal, x0: number, x1: number, top: (x: number) => number, depthY: number, n: number, s: number, col: string, seed: number) {
+  const L: [number, number, number][] = [];
+  for (let i = 0; i < n; i++) { const x = x0 + hash(seed + i * 1.37) * (x1 - x0); L.push([x, top(x) + hash(seed + i * 2.9) * depthY, i]); }
+  L.sort((a, b) => a[1] - b[1]);
+  for (const [x, y, i] of L) {
+    const kind = hash(seed + i * 4.1), sc = s * (0.75 + 0.5 * hash(seed + i * 5.3));
+    if (kind < 0.35) pine(k, x, y + 170 * sc, 320 * sc, col, seed + i);
+    else if (kind < 0.55) treeFern(k, p, x, y + 130 * sc, 150 * sc, seed + i, col);
+    else {
+      k.strokeStyle = col; k.lineWidth = 9 * sc; k.beginPath(); k.moveTo(x - 4 * sc, y + 220 * sc); k.quadraticCurveTo(x + 10 * sc, y + 100 * sc, x + 4 * sc, y + 10 * sc); k.stroke();
+      shrub(k, x, y + 30 * sc, 95 * sc, seed + i, col, 30);
+      k.lineWidth = Math.max(1, 1.6 * sc); for (let j = 0; j < 3; j++) { const lx = x + (hash(seed + i + j * 3) - 0.5) * 130 * sc, ly = y + 20 * sc; k.beginPath(); k.moveTo(lx, ly); k.bezierCurveTo(lx + 12 * sc, ly + 60 * sc, lx - 12 * sc, ly + 120 * sc, lx + 4 * sc, ly + (150 + 90 * hash(i + j)) * sc); k.stroke(); }
+    }
+  }
+}
+function darkUnder(c: C2, p: Pal, y0 = 1040, y1 = 1720, a = 0.42) {
+  const g = c.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(0.55, lit(p) ? `rgba(24,16,10,${a})` : `rgba(0,0,0,${a * 0.8})`); g.addColorStop(1, lit(p) ? `rgba(24,16,10,${a * 0.75})` : `rgba(0,0,0,${a * 0.6})`);
+  c.fillStyle = g; c.fillRect(-400, y0, W + 800, y1 - y0 + 600);
+}
+
 // ================================================================== RAVINE (shared world of hook + lost: same place, night vs dusk)
 const RV = { HX: 400, GY: 1088, U: 0.25 * H };
 const rimLy = (x: number) => 250 + (x + 200) * 0.17 + 12 * Math.sin(x * 0.045);
@@ -487,7 +508,7 @@ function lostShot(): Shot {
     amb: (u, t) => lerp(0.3, 0.13, dk(t)),
     cam: (u, t) => {
       const k1 = move(t, TELEFON - 0.1, TELEFON + 1.0, 0, 1), k2 = move(t, HUBUNGI + 0.1, OB, 0, 1);
-      const z = lerp(lerp(move(t, OA, TELEFON, 1.18, 1.22), 1.32, k1), 1.24, k2), cx = lerp(lerp(500, 720, k1), 470, k2), cy = lerp(lerp(985, 760, k1), 980, k2);
+      const z = lerp(lerp(move(t, OA, TELEFON, 1.18, 1.22), 1.26, k1), 1.22, k2), cx = lerp(lerp(500, 570, k1), 480, k2), cy = lerp(lerp(985, 800, k1), 975, k2);
       return { z, cx, cy, rot: 0 };
     },
   };
@@ -593,7 +614,7 @@ function clMid(k: C2, p: Pal) {
 }
 function clGround(k: C2, p: Pal) {
   const x0 = -400, x1 = 3400;
-  k.fillStyle = pc(p, "#a8996a", "#121b30"); k.beginPath(); k.moveTo(x0, gyC(x0) - 40); for (let x = x0; x <= x1; x += 30) k.lineTo(x, gyC(x) - 40 + 6 * Math.sin(x * 0.02)); k.lineTo(x1, 2600); k.lineTo(x0, 2600); k.closePath(); k.fill();
+  k.fillStyle = pc(p, "#a8996a", "#121b30"); k.beginPath(); k.moveTo(x0, gyC(x0) - 40); for (let x = x0; x <= x1; x += 30) k.lineTo(x, gyC(x) - 40 + 6 * Math.sin(x * 0.02)); for (let x = x1; x >= x0; x -= 30) k.lineTo(x, gyC(x) + 70 + 10 * Math.sin(x * 0.017) + 6 * hash(x)); k.closePath(); k.fill();
   // grassland patches (the "padang") behind the trail: tall tussocks + wildflowers
   for (let i = 0; i < 360; i++) { const x = x0 + hash(i * 1.37) * (x1 - x0); tussock(k, x, gyC(x) - 30 - hash(i * 5.3) * 14, 70 + 80 * hash(i * 2.1), 12, 0.1 * (hash(i * 9) - 0.3), 1000 + i, pc(p, i % 3 ? "#a8975f" : "#c4b27a", "#111a2e"), 2.4); }
   for (let i = 0; i < 40; i++) { const x = x0 + hash(i * 4.7) * (x1 - x0); flower(k, p, x, gyC(x) - 26, 14, i); }
@@ -601,15 +622,24 @@ function clGround(k: C2, p: Pal) {
   k.fillStyle = pc(p, "#cfc19a", "#18233a"); k.beginPath(); k.moveTo(x0, gyC(x0) - 8); for (let x = x0; x <= x1; x += 40) k.lineTo(x, gyC(x) - 8 + 2 * Math.sin(x * 0.05)); for (let x = x1; x >= x0; x -= 40) k.lineTo(x, gyC(x) + 40 + 5 * Math.sin(x * 0.021)); k.closePath(); k.fill();
   if (lit(p)) { k.strokeStyle = "rgba(22,14,10,0.5)"; for (const [o, w] of [[6, 1.5], [18, 1.1], [30, 2]] as [number, number][]) { k.lineWidth = w; k.beginPath(); for (let x = x0; x <= x1; x += 20) { const y = gyC(x) + o + 2 * Math.sin(x * 0.04 + o); x === x0 ? k.moveTo(x, y) : k.lineTo(x, y); } k.stroke(); } }
   for (let i = 0; i < 12; i++) { const x = x0 + 200 + i * 300 + 60 * hash(i); k.strokeStyle = pc(p, "#6c5840", "#0a0f1c"); k.lineWidth = 7; k.beginPath(); k.moveTo(x, gyC(x) + 34); k.quadraticCurveTo(x + 40, gyC(x + 40) + 4, x + 120, gyC(x + 120) + 28); k.stroke(); }
-  pebbles(k, p, x0, x1, 1000, 1180, 300, 61, 5);
-  // slope below the trail: ferns, rocks, grass, mushrooms on a rotting log
-  for (let i = 0; i < 380; i++) { const x = x0 + hash(i * 2.21) * (x1 - x0), dy = 70 + Math.pow(hash(i * 4.4), 0.8) * 900, s = 0.7 + dy / 500; tussock(k, x, gyC(x) + dy, 55 * s, 11, 0.1, 1500 + i, pc(p, i % 2 ? "#9a8b58" : "#b5a46e", "#0f1729"), 2.4 * s); }
-  for (let i = 0; i < 22; i++) { const x = x0 + 80 + i * 170 + 60 * hash(i * 3), dy = 160 + 600 * hash(i * 7); rock(k, p, x, gyC(x) + dy, 90 + 90 * hash(i), 40 + 40 * hash(i * 5), 1100 + i); }
-  for (let i = 0; i < 26; i++) { const x = x0 + hash(i * 6.1) * (x1 - x0), dy = 120 + 700 * hash(i * 2.9); fernClump(k, x, gyC(x) + dy, 110 + 60 * hash(i), 5, 1300 + i, pc(p, "#5f6e40", "#08101c")); }
-  for (let i = 0; i < 4; i++) { const x = x0 + 500 + i * 900, y = gyC(x) + 420; rootLine(k, [[x, y], [x + 120, y - 16], [x + 260, y - 8]], 26, 18, pc(p, "#6e5a40", "#070b14")); for (let j = 0; j < 4; j++) mushroom(k, p, x + 60 + j * 34, y - 18, 18 + 8 * hash(j + i), (hash(j) - 0.5) * 0.4); }
-  litter(k, p, x0, 1050, x1 - x0, 1200, 500, 71, 1.1);
+  for (let i = 0; i < 300; i++) { const x = x0 + hash(i * 2.3) * (x1 - x0); pebbles(k, p, x, x + 1, gyC(x) + hash(i * 3.9) * 50, gyC(x) + 51, 1, i + 61, 5); }
+  litter(k, p, x0, 0, x1 - x0, 1, 0, 71, 1);
+  for (let i = 0; i < 260; i++) { const x = x0 + hash(i * 6.7) * (x1 - x0); litter(k, p, x, gyC(x) + 4 + hash(i * 1.9) * 50, 1, 1, 1, 71 + i, 1.1); }
+  // the lip: roots hanging over, rocks + ferns at the edge
+  for (let i = 0; i < 46; i++) { const x = x0 + hash(i * 3.3) * (x1 - x0), y = gyC(x) + 66; rootLine(k, [[x, y], [x + 8, y + 40], [x - 4, y + 80 + 70 * hash(i)]], 4, 1.4, pc(p, "#5a4630", "#060a12")); }
+  for (let i = 0; i < 18; i++) { const x = x0 + 60 + i * 215 + 60 * hash(i * 3); rock(k, p, x, gyC(x) + 74, 70 + 60 * hash(i), 30 + 20 * hash(i * 5), 1100 + i); }
+  for (let i = 0; i < 22; i++) { const x = x0 + hash(i * 6.1) * (x1 - x0); fernClump(k, x, gyC(x) + 70, 80 + 40 * hash(i), 4, 1300 + i, pc(p, "#5f6e40", "#08101c")); }
   signboard(k, p, SIGN1, gyC(SIGN1) - 26, 1.25, ["GUNUNG JERAI", "PUNCAK"], true);
   signboard(k, p, SIGN2, gyC(SIGN2) - 26, 1.25, ["PADANG", "TOK SHEIKH"], true);
+}
+function clGorge(k: C2, p: Pal, layer: number) {
+  const x0 = -400, x1 = [2200, 2600, 3200][layer], col = [pc(p, "#aea88e", "#1a2440"), pc(p, "#8a866a", "#121a30"), pc(p, "#5e6046", "#0a1020")][layer];
+  if (layer === 0) { // valley floor far below: a stream glint winding through the haze
+    k.fillStyle = pc(p, "#bdb59a", "#1c2844"); k.fillRect(x0, 1500, x1 - x0, 900);
+    k.strokeStyle = pc(p, "#f4eee0", "#4a5a80"); k.lineWidth = 6; k.beginPath(); for (let x = x0; x <= x1; x += 30) { const y = gyC(x) + 1000 + 60 * Math.sin(x * 0.004); x === x0 ? k.moveTo(x, y) : k.lineTo(x, y); } k.stroke();
+  }
+  crowns(k, p, x0, x1, (x) => gyC(x) + [260, 140, 60][layer], [1100, 900, 700][layer], [70, 60, 46][layer], [0.42, 0.65, 0.95][layer], col, 5000 + layer * 300);
+  fogSheet(k, p, 1150 + layer * 120, 2300, [0.55, 0.45, 0.3][layer], x0, x1);
 }
 const climbPose = (t: number): SidePose => ({ dir: 1, walk: phC(t), stride: CL.ST, idle: { t, seed: 5, amount: 0.3 }, head: 0.04 });
 function climbShot(): Shot {
@@ -630,6 +660,15 @@ function climbShot(): Shot {
         c.strokeStyle = c.fillStyle as string; c.lineWidth = 6; c.beginPath(); c.moveTo(x + 6, y + 10); c.quadraticCurveTo(x - 10, y + 6 + 8 * Math.sin(t * 3), x - 4, y - 14 + 6 * Math.sin(t * 3)); c.stroke(); }
       c.restore();
       fogBand(c, p, 950, 140, (lit(p) ? 0.22 : 0.3) * (0.5 + ms), t * 0.8, 6);
+      // the gorge below the trail: three depths of forest crowns falling away, mist between them
+      L(0.75); c.save(); scroll(0.3); cached(c, p, "h6_cl_g0", -400, 1100, 2600, 1300, 0.4, (k) => clGorge(k, p, 0)); c.restore();
+      fogBand(c, p, 1350, 150, (lit(p) ? 0.3 : 0.34) * (0.5 + ms), t * 0.5, 31);
+      L(0.85); c.save(); scroll(0.55); cached(c, p, "h6_cl_g1", -400, 1050, 3000, 1350, 0.45, (k) => clGorge(k, p, 1)); c.restore();
+      fogBand(c, p, 1550, 170, (lit(p) ? 0.26 : 0.3) * (0.5 + ms), t * 0.6, 33);
+      L(0.95); c.save(); scroll(0.8); cached(c, p, "h6_cl_g2", -400, 1000, 3600, 1400, 0.5, (k) => clGorge(k, p, 2)); c.restore();
+      L(1); darkUnder(c, p);
+      // swifts over the gorge
+      for (let i = 0; i < 3; i++) { const q = (t * 0.12 + i * 0.33) % 1; flyer(c, lerp(1150, -80, q), 1300 + 80 * i + 30 * Math.sin(q * 9 + i), 9, 0.5 + 0.5 * Math.sin(t * 12 + i), pc(p, "#3a3228", "#060a14"), false); }
       L(1); c.save(); scroll(1);
       cached(c, p, "h6_cl_gnd", -400, 700, 3800, 1600, 0.6, (k) => clGround(k, p));
       const v0 = X - 300, v1 = X + 1400;
@@ -650,6 +689,7 @@ function climbShot(): Shot {
       capOn(c, p, J, p.fig);
       // falling leaf crossing in front
       { const f = ((t - CA) * 0.12) % 1, x = 900 - f * 500, y = 300 + f * 900; c.save(); c.translate(x, y); c.rotate(f * 10); c.fillStyle = pc(p, "#8e7150", "#0c1222"); c.beginPath(); c.moveTo(-10, 0); c.quadraticCurveTo(0, -6 * Math.cos(f * 14), 10, 0); c.quadraticCurveTo(0, 6, -10, 0); c.fill(); c.restore(); }
+      L(1.6); for (let i = 0; i < 3; i++) { const gx = (((i * 610 - X * 1.5) % 1830) + 1830) % 1830 - 300; rock(c, p, gx, 2010, 280 + 60 * hash(i), 160, 4000 + i, pc(p, "#6e6656", "#080d18"), 0.7); fernClump(c, gx + 130, 1890, 150, 5, 4100 + i, pc(p, "#4e5a36", "#060c18"), Math.sin(t * 0.8 + i) * br); }
       fg(c, p, L, () => { for (let i = 0; i < 22; i++) { const gx = (((i * 97 - X * 1.4) % 1500) + 1500) % 1500 - 210, sw = 0.12 * Math.sin(t * 1.2 + i) + 0.15 * br; c.beginPath(); c.moveTo(gx, 2000); c.quadraticCurveTo(gx + 10, 1880, gx + 20 + sw * 120, 1790 - 60 * hash(i)); c.lineTo(gx + 12, 2000); c.fill(); } }, 6);
     },
     lights: () => [
@@ -669,7 +709,8 @@ const fPh = stopPhase(1.15, 6.1, TG - 0.05, 0.35, Math.PI / 2);
 const fX = (t: number) => FL.X0 + STEPK * (fPh(t) - fPh(FA));
 const panK = (t: number) => move(t, JT, JT + 2.0, 0, 1);
 const PANY = 2900, PANX = 130;
-const edgeX = (y: number) => (y < 1600 ? lerp(FL.LIP + 20, 690, (y - 1060) / 540) : y < 2600 ? lerp(690, 600, (y - 1600) / 1000) : lerp(600, 520, clamp((y - 2600) / 1500))) + 18 * Math.sin(y * 0.013);
+const edgeX = (y: number) => (y < 1420 ? lerp(FL.LIP + 20, 250, smooth01((y - 1060) / 360)) : 250 - 40 * clamp((y - 1420) / 2800)) + 18 * Math.sin(y * 0.013);
+function smooth01(x: number) { const v = clamp(x); return v * v * (3 - 2 * v); }
 function flSky(k: C2, p: Pal) {
   const g = k.createLinearGradient(0, -200, 0, 2600); g.addColorStop(0, pc(p, "#c4bca4", "#1a2640")); g.addColorStop(0.3, pc(p, "#ece2c6", "#344462")); g.addColorStop(0.5, pc(p, "#8e8676", "#141c30")); g.addColorStop(1, pc(p, "#3a362e", "#04060c"));
   k.fillStyle = g; k.fillRect(-200, -200, 1480, 2800);
@@ -683,6 +724,8 @@ function flFar(k: C2, p: Pal) {
   const pts: P2[] = [[640, 980]]; for (let y = 980; y <= 3700; y += 120) pts.push([640 - 60 * Math.sin(y * 0.002) + 20 * hash(y), y]); pts.push([1400, 3700], [1400, 980]);
   cliff(k, p, pts, 77, pc(p, "#8a8070", "#0b111d"), [560, 980, 840, 2720], 2.2, -0.05);
   for (let i = 0; i < 26; i++) fernClump(k, 650 + hash(i * 3) * 700, 1100 + hash(i * 5) * 2400, 70 + 40 * hash(i), 4, 610 + i, pc(p, "#5f6a42", "#08101c"));
+  crowns(k, p, 600, 1400, () => 920, 2700, 90, 0.5, pc(p, "#7e7a64", "#141c30"), 6100);
+  k.strokeStyle = pc(p, "#f4eee0", "#4a5a80"); k.lineWidth = 5; k.beginPath(); k.moveTo(700, 3500); k.quadraticCurveTo(900, 3580, 1000, 3700); k.stroke();
   const dk = k.createLinearGradient(0, 1600, 0, 3700); dk.addColorStop(0, "rgba(0,0,0,0)"); dk.addColorStop(1, pc(p, "rgba(30,24,18,0.75)", "rgba(0,0,0,0.6)")); k.fillStyle = dk; k.fillRect(600, 1600, 840, 2100);
 }
 function flNear(k: C2, p: Pal) {
@@ -695,14 +738,18 @@ function flNear(k: C2, p: Pal) {
   // near cliff face
   const pts: P2[] = [[-220, FL.GY + 20], [FL.LIP + 20, FL.GY + 14]]; for (let y = 1100; y <= 4300; y += 80) pts.push([edgeX(y), y]); pts.push([-220, 4300]);
   cliff(k, p, pts, 88, pc(p, "#958a76", "#0c121e"), [-220, 1060, 1000, 3240], 0.6, 0.1);
-  for (let i = 0; i < 30; i++) { const y = 1150 + hash(i * 3.7) * 3000, x = edgeX(y) - 40 - hash(i * 2.1) * 500; fernClump(k, x, y, 80 + 50 * hash(i), 4, 700 + i, pc(p, "#5f6e40", "#08101c")); }
+  for (let i = 0; i < 30; i++) { const y = 1150 + hash(i * 3.7) * 3000, x = edgeX(y) - 20 - hash(i * 2.1) * 200; fernClump(k, x, y, 80 + 50 * hash(i), 4, 700 + i, pc(p, "#5f6e40", "#08101c")); }
   for (let i = 0; i < 18; i++) { const y = 1100 + hash(i * 5.1) * 3000, x = edgeX(y) - 10; rootLine(k, [[x, y], [x + 14, y + 50], [x + 6, y + 110 + 60 * hash(i)]], 4, 1.5, pc(p, "#5a4630", "#060a12")); }
-  for (let i = 0; i < 6; i++) { const y = 1500 + i * 450, x = edgeX(y) - 220 - 120 * hash(i); shrub(k, x, y, 44, 720 + i, pc(p, "#6c7448", "#0a1220")); }
+  for (let i = 0; i < 6; i++) { const y = 1500 + i * 450, x = edgeX(y) - 50 - 80 * hash(i); shrub(k, x, y, 44, 720 + i, pc(p, "#6c7448", "#0a1220")); }
   // gorge floor far below: boulders, stream, mist
   k.fillStyle = pc(p, "#6a6252", "#070b14"); k.fillRect(-220, 4250, 1700, 700);
   for (let i = 0; i < 6; i++) rock(k, p, -100 + i * 230 + 60 * hash(i), 4380 + 120 * hash(i * 3), 220 + 120 * hash(i * 2), 110 + 60 * hash(i * 4), 740 + i, pc(p, "#7e7666", "#0b111d"), 0.6);
   k.fillStyle = pc(p, "#6e7a7c", "#0c1426"); k.beginPath(); k.moveTo(560, 4300); k.quadraticCurveTo(700, 4600, 640, 4950); k.lineTo(800, 4950); k.quadraticCurveTo(820, 4600, 640, 4300); k.closePath(); k.fill();
   fernClump(k, 120, 4320, 130, 5, 760, pc(p, "#5f6e40", "#08101c")); fernClump(k, 900, 4350, 120, 5, 761, pc(p, "#5f6e40", "#08101c"));
+}
+function flMid(k: C2, p: Pal) {
+  crowns(k, p, 180, 1350, () => 1180, 2900, 80, 0.85, pc(p, "#6a6850", "#0e1628"), 6400);
+  for (let i = 0; i < 6; i++) fogSheet(k, p, 1400 + i * 480, 1700 + i * 480, 0.35, 150, 1380);
 }
 function fallFigure(t: number) {
   const s1 = settle(t, TG, TG + 0.7, 0, 1, 0.06), k2 = move(t, TG + 0.35, TG + 1.3, 0, 1), ph = fPh(t);
@@ -722,7 +769,10 @@ function fallShot(): Shot {
       for (let i = 0; i < 3; i++) drip(c, p, 700 + i * 160, 1500 + i * 500, 1700 + i * 500, t, 2.2 + 0.4 * i, 90 + i, 1.4);
       c.restore();
       fogBand(c, p, 900, 160, (lit(p) ? 0.25 : 0.3) * (0.5 + ms), t * 0.6, 11);
-      L(1); c.save(); pan(1);
+      L(0.8); c.save(); pan(0.75); cached(c, p, "h6_fl_mid", 150, 1100, 1250, 3600, 0.45, (k) => flMid(k, p)); c.restore();
+      fogBand(c, p, 1450, 180, (lit(p) ? 0.24 : 0.3) * (0.5 + ms), t * 0.5, 35);
+      L(1); darkUnder(c, p, 1060, 1700, 0.36);
+      c.save(); pan(1);
       cached(c, p, "h6_fl_near", -220, 800, 1700, 4150, 0.5, (k) => flNear(k, p));
       // live grass at the trail edge
       for (let i = 0; i < 18; i++) { const x = -150 + i * 50 + 20 * hash(i); tussock(c, x, FL.GY - 4, 70 + 50 * hash(i * 3), 10, 0.08 * Math.sin(t * 1.1 + i) + 0.1 * br, 3300 + i, pc(p, "#b09f66", "#121b30"), 2.3); }

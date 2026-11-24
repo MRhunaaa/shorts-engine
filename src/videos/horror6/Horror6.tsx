@@ -298,7 +298,7 @@ const EndCard: React.FC<{ t: number }> = ({ t }) => {
   if (t < SMASH) return null;
   const st = CUE("stampEnd");
   return <AbsoluteFill style={{ background: "#000" }}>
-    <Stamp text="BAGITAHU SESEORANG" size={74} t0={st} t={t} top={760} />
+    <Stamp text="BAGITAHU SESEORANG" size={58} t0={st} t={t} top={760} />
     <FadeLine text="TINTA SULUH" size={48} t0={st + 0.7} t={t} top={990} color="#efe6cf" spacing={10} />
     <FadeLine text="kisah seram yang benar-benar berlaku" size={32} t0={st + 1.2} t={t} top={1070} color="#8a8070" />
     <FadeLine text="Sumber: Utusan Malaysia · Sinar Harian · RTM (1/7/2026)" size={24} t0={st + 1.6} t={t} top={1135} color="#6f6656" spacing={1} />
