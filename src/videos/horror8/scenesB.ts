@@ -9,7 +9,7 @@ import {
   move, settle, walkPhase, breathPhase, heartPulse, cricketsOn, breeze, flick, mist,
 } from "./types";
 import { lit, fogBand, hash, clamp, lerp, cuts } from "./kit";
-import { stanley, penyelamat, penduduk, keluarga, puteriKatanya, bunga, phoneHands, sizeFor, walkDistance, SidePose, Joints } from "./cast";
+import { stanley, penyelamat, penduduk, keluarga, puteriKatanya, bunga, phoneHands, sizeFor, walkDistance, headlampOf, clingHolds, SidePose, Joints } from "./cast";
 
 const TAU = Math.PI * 2;
 type P2 = [number, number];
@@ -274,6 +274,20 @@ function log(g: C2, p: Pal, x: number, y: number, len: number, r: number, seed: 
   g.fillStyle = K(p, "rgba(110,120,70,0.6)", "rgba(14,24,40,0.8)"); for (let k = 0; k < 6; k++) { g.beginPath(); g.ellipse(x + len * hs(k, seed + 1), y - r * 0.85, len * 0.06, r * 0.18, 0, 0, TAU); g.fill(); }
   mushrooms(g, p, x + len * 0.6, y - r * 0.8, Math.max(0.6, r / 22), seed + 3); bracket(g, p, x + len * 0.3, y - r * 0.1, Math.max(0.5, r / 30), seed, 1);
 }
+/** near foreground floor (parallax 1.3): big litter, snaking roots with highlights, mossy stones, large ferns at the edges */
+function nearGround(g: C2, p: Pal, y0: number, seed: number, o: { ferns?: boolean; wet?: boolean } = {}) {
+  const gg = g.createLinearGradient(0, y0, 0, H + PAD); gg.addColorStop(0, K(p, "rgba(110,94,66,0)", "rgba(8,12,22,0)")); gg.addColorStop(0.15, K(p, "#6a5a40", "#070b15")); gg.addColorStop(1, K(p, "#4a3e2c", "#03050b")); g.fillStyle = gg; g.fillRect(-PAD, y0, W + 2 * PAD, H + PAD - y0);
+  broadLeaves(g, p, -PAD, W + PAD, y0 + 40, H + PAD, 260, 2.2, 3.8, seed); litter(g, p, -PAD, W + PAD, y0 + 40, H + PAD, 220, 2, 3.6, seed + 1);
+  for (let k = 0; k < 3; k++) { const yy = y0 + 160 + k * 170, a: P2 = [-PAD, yy + 40 * hs(k, seed + 2)], b: P2 = [W + PAD, yy + 60 * hs(k, seed + 3)], m: P2 = [300 + 500 * hs(k, seed + 4), yy - 60];
+    g.strokeStyle = K(p, "#5a4a32", "#060a14"); g.lineWidth = 16 + 10 * hs(k, seed + 5); g.beginPath(); g.moveTo(a[0], a[1]); g.quadraticCurveTo(m[0], m[1], b[0], b[1]); g.stroke();
+    if (lit(p)) { g.strokeStyle = "rgba(250,240,214,0.45)"; g.lineWidth = 3; g.beginPath(); g.moveTo(a[0], a[1] - 7); g.quadraticCurveTo(m[0], m[1] - 8, b[0], b[1] - 7); g.stroke(); }
+    g.fillStyle = K(p, "rgba(110,120,70,0.6)", "rgba(14,24,40,0.8)"); for (let j = 0; j < 4; j++) { const f = 0.15 + j * 0.22, q = 1 - f, x = q * q * a[0] + 2 * q * f * m[0] + f * f * b[0], y = q * q * a[1] + 2 * q * f * m[1] + f * f * b[1]; g.beginPath(); g.ellipse(x, y - 8, 30, 8, 0, 0, TAU); g.fill(); } }
+  for (let k = 0; k < 5; k++) rock(g, p, 80 + k * 230 + 60 * hs(k, seed + 6), y0 + 200 + 300 * hs(k, seed + 7), 24 + 20 * hs(k, seed + 8), seed + k);
+  if (o.wet) { g.fillStyle = K(p, "#c4beac", "#18223a"); g.beginPath(); g.ellipse(700, y0 + 300, 160, 22, 0, 0, TAU); g.fill(); }
+  mushrooms(g, p, 760, y0 + 230, 2, seed + 9); pitcher(g, p, 200, y0 + 260, 2.2, seed + 10);
+  if (o.ferns !== false) { fern(g, -20, H + 40, 380, 0, seed + 11, LEAF(p, 0)); fern(g, W + 20, H + 60, 360, 0, seed + 12, LEAF(p, 2)); fern(g, 520, H + 120, 260, 0, seed + 13, LEAF(p, 1)); }
+  for (let k = 0; k < 26; k++) tuft(g, hs(k, seed + 14) * (W + 2 * PAD) - PAD, y0 + 80 + hs(k, seed + 15) * (H - y0), 30 + 30 * hs(k, seed + 16), 6, 0.06, LEAF(p, k), seed + k, 2.2);
+}
 function stars(g: C2, p: Pal, n: number, y1: number, seed: number) {
   for (let i = 0; i < n; i++) { const s = hs(i, seed + 2) > 0.9 ? 2.4 : 1.4; g.fillStyle = K(p, "rgba(255,252,240,0.55)", "rgba(200,212,240,0.8)"); g.fillRect(hs(i, seed) * (W + 2 * PAD) - PAD, hs(i, seed + 1) * (y1 + PAD) - PAD, s, s); }
 }
@@ -404,7 +418,7 @@ function torchPose(x: number, y: number, h: number, d: 1 | -1, aim: P2, extra: S
 }
 const cone = (o: P2, aim: P2, w: number, i: number, col: RGB = TORCH, beam = 0.7): Light => ({ k: "cone", ox: o[0], oy: o[1], tx: aim[0], ty: aim[1], w, r: w * 1.3, i, col, beam });
 /** headlamp point on a figure (helmet front), from joints or a fallback */
-const lampOf = (J: Joints | null, fb: P2, d: number, h: number): P2 => (J ? [J.head[0] + d * 0.06 * h, J.head[1] - 0.04 * h] : fb);
+const lampOf = (J: Joints | null, fb: P2, _d: number, _h: number): P2 => { if (!J) return fb; const q = headlampOf(J); return [q.x, q.y]; };
 const lensOf = (J: Joints | null, fb: P2): P2 => (J?.lens ? [J.lens[0], J.lens[1]] : fb);
 
 // =================================================================================================
@@ -422,7 +436,8 @@ const DA_P = [
   { id: "a0", x: -60, y: 1140, seed: 11, kind: 0 }, { id: "a1", x: 180, y: 1185, seed: 12, kind: 1 },
   { id: "a2", x: 430, y: 1225, seed: 13, kind: 0 }, { id: "a3", x: 690, y: 1265, seed: 14, kind: 1 },
 ];
-const daPos = (S: typeof DA_P[number], t: number) => { const ph = walkPhase(t) ?? 0, h = DA_H(S.y), ph2 = ph * (0.96 + 0.08 * hs(S.seed, 1)) + S.seed; return { x: S.x + walkDistance(ph * (0.96 + 0.08 * hs(S.seed, 1)), h), ph: ph2, h }; };
+const DA_PH0 = walkPhase(DYA) ?? 0;
+const daPos = (S: typeof DA_P[number], t: number) => { const ph = (walkPhase(t) ?? DA_PH0) - DA_PH0, h = DA_H(S.y), ph2 = ph * (0.96 + 0.08 * hs(S.seed, 1)) + S.seed; return { x: S.x + walkDistance(ph * (0.96 + 0.08 * hs(S.seed, 1)), h), ph: ph2, h }; };
 const daAim = (S: typeof DA_P[number], x: number, h: number, t: number): P2 => [x + 1.1 * h + 70 * Math.sin(t * 0.8 + S.seed), S.y - 0.15 * h + 40 * Math.sin(t * 0.55 + S.seed * 2)];
 function daFar(g: C2, p: Pal) {
   g.fillStyle = K(p, "#8c8878", "#050811"); g.fillRect(-PAD, -PAD, W + 2 * PAD, H + 2 * PAD);
@@ -467,13 +482,15 @@ function drawDaysA(c: C2, p: Pal, t: number, L: LayerFn) {
     const o = lensOf(J, [x + 0.3 * h, S.y - 0.62 * h]); for (let k = 0; k < 2; k++) { const an = t * (1.3 + 0.3 * k) + k * 3 + S.seed; moth(c, p, o[0] + 26 + Math.cos(an) * 18, o[1] - 6 + Math.sin(an * 1.3) * 10, 0.55, t, k + S.seed); }
   }
   fogBand(c, p, 1300, 60, 0.25 * mi, t, 7);
+  L(1.3); full(c, p, "dy:a-near", (g) => nearGround(g, p, 1380, 701));
+  for (let k = 0; k < 6; k++) firefly(c, p, 80 + hs(k, 51) * 900 + 20 * Math.sin(t * 0.4 + k), 1420 + hs(k, 52) * 260, t, k + 80, cr);
   rain(c, p, t, 60, -PAD, W + PAD, -PAD, H + PAD, 0.18, 30, 0.1);
   L(1.6); c.save(); c.filter = "blur(7px)"; const fc = K(p, "#120b08", "#02040a");
   leafSpray(c, -30, 1720, 3, -0.5, Math.sin(t * 0.7) * bz, 1, fc); leafSpray(c, 1110, 1680, 3, -2.6, Math.sin(t * 0.6 + 1) * bz, 2, fc); leafSpray(c, 1120, 140, 2.6, 2.4, Math.sin(t * 0.5) * bz, 3, fc);
   c.restore(); c.filter = "none";
 }
 function daysALights(t: number): Light[] {
-  const ls: Light[] = [{ k: "spot", x: 700, y: 200, r: 900, i: 0.1, col: MOON }, { k: "spot", x: 540, y: 1300, r: 700, i: 0.05, col: MOON }];
+  const ls: Light[] = [{ k: "spot", x: 700, y: 200, r: 900, i: 0.1, col: MOON }, { k: "spot", x: 540, y: 1500, r: 800, i: 0.12, col: MOON }];
   for (const S of DA_P) {
     const { x, h } = daPos(S, t), aim = daAim(S, x, h, t), J = jget("dy-" + S.id, t), f = flick(t + S.seed);
     const o = lensOf(J, [x + 0.3 * h, S.y - 0.62 * h]); ls.push(cone(o, aim, 70 + 0.06 * h, 0.85 * f, TORCH, 0.8));
@@ -483,7 +500,7 @@ function daysALights(t: number): Light[] {
   return ls;
 }
 // ---- b) day 3: rain on limestone
-const DB_R1 = { x: 190, y: 1080, h: Math.round(ADULT * 0.8), seed: 21 }, DB_R2 = { x: 760, y: 1250, h: ADULT, seed: 22 };
+const DB_R1 = { x: 170, y: 1170, h: Math.round(ADULT * 0.8), seed: 21 }, DB_R2 = { x: 760, y: 1250, h: ADULT, seed: 22 };
 function dbBack(g: C2, p: Pal) {
   const gr = g.createLinearGradient(0, -PAD, 0, 1100); gr.addColorStop(0, K(p, "#a8a69c", "#0c1220")); gr.addColorStop(1, K(p, "#8e8a7c", "#0a0f1c")); g.fillStyle = gr; g.fillRect(-PAD, -PAD, W + 2 * PAD, H + 2 * PAD);
   trunkRow(g, p, 950, 14, 26, 41, DF(p, 4)); canopyBand(g, 220, 160, 43, DF(p, 4));
@@ -527,6 +544,8 @@ function drawDaysB(c: C2, p: Pal, t: number, L: LayerFn) {
   { const S = DB_R1; shadowAt(c, p, S.x, S.y, S.h * 0.1); const J = penyelamat(c, p, S.x, S.y, S.h, p.fig, { dir: 1, head: 0.1, idle: { t, seed: S.seed, amount: 0.4 } }, { t, seed: S.seed, act: "radio" }); jset("db-r1", t, J); }
   { const S = DB_R2, a: P2 = [S.x - 0.25 * S.h, S.y - 0.95 * S.h], b: P2 = [S.x - 0.12 * S.h, S.y - 0.72 * S.h]; shadowAt(c, p, S.x, S.y, S.h * 0.12);
     const J = penyelamat(c, p, S.x, S.y, S.h, p.fig, { dir: -1, head: -0.3, lean: 0.15, reachF: a, reachB: b, gripF: "rope", gripB: "rope", idle: { t, seed: S.seed, amount: 0.4 } }, { t, seed: S.seed, act: "rope" }); jset("db-r2", t, J); }
+  L(1.3); full(c, p, "dy:b-near", (g) => nearGround(g, p, 1420, 711, { wet: true }));
+  for (let k = 0; k < 3; k++) rings(c, p, 640 + k * 50, 1720 + 6 * hs(k, 5), t, 0.5 + 0.3 * hs(k, 6), k + 4, 1.6);
   rain(c, p, t, 260, -PAD, W + PAD, -PAD, H + PAD, 0.42, 54, 0.2);
   L(1.6); c.save(); c.filter = "blur(8px)"; const fc = K(p, "#120b08", "#02040a");
   leafSpray(c, -20, 1760, 3.2, -0.4, Math.sin(t * 0.9) * bz, 5, fc); leafSpray(c, 1100, 1800, 3, -2.7, Math.sin(t * 0.8) * bz, 6, fc);
@@ -537,14 +556,14 @@ function daysBLights(t: number): Light[] {
   const J1 = jget("db-r1", t), J2 = jget("db-r2", t);
   const l1 = lampOf(J1, [DB_R1.x + 30, DB_R1.y - 0.93 * DB_R1.h], 1, DB_R1.h), l2 = lampOf(J2, [DB_R2.x - 40, DB_R2.y - 0.93 * DB_R2.h], -1, DB_R2.h);
   return [
-    { k: "spot", x: 540, y: 300, r: 1300, i: 0.5, col: NOONGREY }, { k: "spot", x: 300, y: 1000, r: 600, i: 0.25, col: NOONGREY },
+    { k: "spot", x: 540, y: 300, r: 1300, i: 0.5, col: NOONGREY }, { k: "spot", x: 300, y: 1000, r: 600, i: 0.25, col: NOONGREY }, { k: "spot", x: 540, y: 1650, r: 800, i: 0.22, col: NOONGREY },
     cone(l1, [l1[0] + 260, l1[1] + 160], 50, 0.35, HEADLAMP, 0.45), cone(l2, [l2[0] - 220, l2[1] - 260], 50, 0.35, HEADLAMP, 0.45),
   ];
 }
 const NOONGREY: RGB = [215, 220, 225];
 // ---- c) day 6 dusk at the SAR tent
 const DC_H = persp(760, 1300, ADULT);
-const DC_SIT = { x: 250, y: 1300, seed: 31 }, DC_MAP = { x: 560, y: 1250, seed: 32 }, DC_RAD = { x: 70, y: 1210, seed: 33 };
+const DC_SIT = { x: 290, y: 1300, seed: 31 }, DC_MAP = { x: 560, y: 1250, seed: 32 }, DC_RAD = { x: 140, y: 1200, seed: 33 };
 const BOARD = { x: 640, y: 690, w: 300, h: 250 };
 function dcBack(g: C2, p: Pal) {
   const gr = g.createLinearGradient(0, -PAD, 0, 1000); gr.addColorStop(0, K(p, "#8a8070", "#0a0e1c")); gr.addColorStop(0.7, K(p, "#c8b090", "#2a2238")); gr.addColorStop(1, K(p, "#b09878", "#141626")); g.fillStyle = gr; g.fillRect(-PAD, -PAD, W + 2 * PAD, H + 2 * PAD);
@@ -598,6 +617,11 @@ function dcCamp(g: C2, p: Pal) {
   // red-and-white tape on the poles
   for (let k = 0; k < 8; k++) { g.fillStyle = k % 2 ? K(p, "#f0ead8", "#26304a") : K(p, "#b84030", "#1a1020"); g.fillRect(60 + k * 20, 1150, 20, 8); }
   litter(g, p, -PAD, W + PAD, 1200, 1900, 300, 1, 2.6, 85);
+  // gear on the ground: backpacks, rubber boots, a jerry can, a second helmet, a coiled hose of rope
+  for (let k = 0; k < 3; k++) { const x = 420 + k * 110, y = 1330 + 20 * hs(k, 3); g.fillStyle = K(p, ["#5a6a4a", "#7a4a34", "#3a4a6a"][k], "#0a101e"); g.beginPath(); g.ellipse(x, y - 40, 42, 52, 0.1 * k, 0, TAU); g.fill(); g.fillRect(x - 40, y - 40, 80, 40); g.strokeStyle = ink(p); g.lineWidth = 2; g.stroke(); g.strokeStyle = K(p, "#2a2420", "#04070d"); g.lineWidth = 4; g.beginPath(); g.arc(x, y - 92, 14, Math.PI, TAU); g.stroke(); }
+  for (let k = 0; k < 4; k++) { const x = 790 + k * 34; g.fillStyle = K(p, "#2a2420", "#04070d"); g.fillRect(x, 1270, 22, 60); g.fillRect(x, 1318, 34, 12); }
+  g.fillStyle = K(p, "#a8402e", "#160c18"); g.fillRect(940, 1260, 70, 90); g.fillStyle = K(p, "#2a2420", "#04070d"); g.fillRect(955, 1248, 30, 12);
+  for (let k = 0; k < 30; k++) { const x = hs(k, 7) * W, y = 1400 + hs(k, 8) * 450; g.fillStyle = K(p, "#5a4a30", "#0a1020"); g.beginPath(); g.ellipse(x, y, 12 + 10 * hs(k, 9), 4, 0, 0, TAU); g.fill(); } // boot prints in the mud
   for (let k = 0; k < 24; k++) tuft(g, hs(k, 91) * (W + 2 * PAD) - PAD, 1240 + hs(k, 92) * 500, 18 + 22 * hs(k, 93), 5, 0.05, LEAF(p, k), k + 120, 1.4);
 }
 function drawDaysC(c: C2, p: Pal, t: number, L: LayerFn) {
@@ -627,6 +651,7 @@ function drawDaysC(c: C2, p: Pal, t: number, L: LayerFn) {
     const J = penduduk(c, p, S.x, S.y, h, p.fig, { dir: 1, head: 0.25, idle: { t, seed: S.seed, amount: 0.4 } }, { t, seed: S.seed, act: "stand" }); jset("dc-rad", t, J); } });
   ppl.sort((a, b) => a.y - b.y).forEach((q) => q.f());
   fogBand(c, p, 1240, 50, 0.2 * mi, t, 6);
+  L(1.3); full(c, p, "dy:c-near", (g) => nearGround(g, p, 1460, 721));
   L(1.6); c.save(); c.filter = "blur(8px)"; const fc = K(p, "#120b08", "#02040a");
   for (let k = 0; k < 6; k++) tuft(c, -20 + k * 18, 1960, 200 + 40 * hs(k, 1), 5, 0.05 * Math.sin(t * 0.7 + k) * bz, fc, k + 900, 6);
   for (let k = 0; k < 5; k++) tuft(c, 1060 + k * 16, 1960, 170 + 40 * hs(k, 2), 5, 0.05 * Math.sin(t * 0.6 + k) * bz, fc, k + 950, 6);
@@ -637,7 +662,7 @@ function daysCLights(t: number): Light[] {
   return [
     { k: "spot", x: 300, y: 700, r: 1100, i: 0.42, col: DUSK }, { k: "spot", x: lx, y: 780, r: 520, i: 0.75 * flick(t), col: LAMP },
     { k: "spot", x: BOARD.x + BOARD.w / 2, y: BOARD.y + BOARD.h / 2, r: 260, i: 0.35, col: LAMP },
-    { k: "spot", x: 990, y: 780, r: 300, i: 0.4 * bc, col: BEACON },
+    { k: "spot", x: 990, y: 780, r: 300, i: 0.4 * bc, col: BEACON }, { k: "spot", x: 540, y: 1450, r: 700, i: 0.3, col: DUSK },
   ];
 }
 function drawDays(c: C2, p: Pal, _u: number, t: number, L: LayerFn) { const s = dSec(t); if (s === 0) drawDaysA(c, p, t, L); else if (s === 1) drawDaysB(c, p, t, L); else drawDaysC(c, p, t, L); }
@@ -652,10 +677,10 @@ const [CRA, CRB] = SHOT_RANGE("cry");
 const C_SU = CUE("suara"), C_TO = CUE("tolong"), C_MED = C_SU - 0.3;
 const CR_H = persp(720, 1260, ADULT);
 const CR_V = [
-  { id: "v0", x: 110, y: 1190, seed: 41, act: "call" as const }, { id: "v1", x: 300, y: 1240, seed: 42, act: "stand" as const },
-  { id: "v2", x: 500, y: 1215, seed: 43, act: "cupEar" as const }, { id: "v3", x: 690, y: 1260, seed: 44, act: "stand" as const },
+  { id: "v0", x: 90, y: 1175, seed: 41, act: "call" as const }, { id: "v1", x: 250, y: 1265, seed: 42, act: "stand" as const },
+  { id: "v2", x: 450, y: 1205, seed: 43, act: "cupEar" as const }, { id: "v3", x: 590, y: 1285, seed: 44, act: "stand" as const },
 ];
-const WALL = (y: number) => 790 - (y - 1240) * 0.3; // the foot of the slope wall (x) at height y
+const WALL = (y: number) => 730 - (y - 1240) * 0.12; // the foot of the slope wall (x) at height y
 function crBack(g: C2, p: Pal) {
   const gr = g.createLinearGradient(0, -PAD, 0, 1100); gr.addColorStop(0, K(p, "#9a988c", "#0a101e")); gr.addColorStop(1, K(p, "#c8c2ae", "#1a2440")); g.fillStyle = gr; g.fillRect(-PAD, -PAD, W + 2 * PAD, H + 2 * PAD);
   trunkRow(g, p, 980, 18, 18, 101, DF(p, 4)); canopyBand(g, 300, 220, 103, DF(p, 4));
@@ -715,6 +740,7 @@ function drawCryWide(c: C2, p: Pal, t: number, L: LayerFn) {
     const J = penduduk(c, p, S.x, S.y, h, p.fig, pose, { t, seed: S.seed, act, old: S.id === "v1" }); jset("cr-" + S.id, t, J);
   }
   fogBand(c, p, 1260, 70, 0.3 * mi, t, 6);
+  L(1.3); full(c, p, "cr:near", (g) => nearGround(g, p, 1400, 731));
   L(1.6); c.save(); c.filter = "blur(8px)"; const fc = K(p, "#120b08", "#02040a");
   leafSpray(c, -30, 1700, 3.2, -0.45, Math.sin(t * 0.7) * bz, 7, fc); leafSpray(c, -40, 160, 2.8, 0.5, Math.sin(t * 0.5) * bz, 8, fc);
   c.restore(); c.filter = "none";
@@ -747,7 +773,7 @@ function cryLights(_u: number, t: number): Light[] {
   return [
     { k: "spot", x: 250, y: 250, r: 1200, i: 0.42, col: DAWN }, { k: "spot", x: 450, y: 1150, r: 650, i: 0.25, col: JUNGLE },
     cone([100, -120], [380, 1200], 120, 0.32, DAWN, 0.7), cone([420, -140], [700, 1180], 90, 0.22, DAWN, 0.6),
-    { k: "spot", x: 900, y: 700, r: 400, i: 0.12 + 0.12 * move(t, C_TO, C_TO + 1, 0, 1), col: DAWN },
+    { k: "spot", x: 900, y: 700, r: 520, i: 0.22 + 0.18 * move(t, C_TO, C_TO + 1, 0, 1), col: DAWN }, { k: "spot", x: 400, y: 1550, r: 700, i: 0.2, col: JUNGLE },
   ];
 }
 
@@ -761,8 +787,8 @@ const [FOA, FOB] = SHOT_RANGE("found");
 const F_LE = CUE("lereng"), F_TR = CUE("tigaRatus"), F_LM = CUE("lemah");
 const SL_H = Math.round(ADULT * 0.72);
 const SX = (y: number) => 700 + (960 - y) * 0.176; // slope face x at height y
-const ST = { x: SX(1300) - 30, y: 1300 };
-const R1 = { x: SX(1060) - 46, y: 1060, h: Math.round(SL_H * 0.96), seed: 51 }, R2 = { x: SX(560) - 28, y: 560, h: Math.round(SL_H * 0.9), seed: 52 };
+const ST = { x: SX(1300 - 0.9 * SL_H) - 0.26 * SL_H - 4, y: 1300 };
+const R1 = { x: SX(715) - 34, y: 715, h: Math.round(SL_H * 0.96), seed: 51 }, R2 = { x: SX(-200) - 28, y: -200, h: Math.round(SL_H * 0.9), seed: 52 };
 const ANCH: P2 = [930, -PAD];
 const fReveal = (t: number) => settle(t, F_LE - 0.2, F_LE + 1.0, 0, 1, 0.03);
 function faceRoots(g: C2, p: Pal, y0: number, y1: number, sx: (y: number) => number, scale: number, seed: number) {
@@ -794,11 +820,11 @@ function foAFace(g: C2, p: Pal) {
   for (let k = 0; k < 4; k++) pitcher(g, p, SX(450 + k * 380) - 10, 450 + k * 380, 1.3, 260 + k);
   for (let k = 0; k < 5; k++) bracket(g, p, SX(300 + k * 330) + 2, 300 + k * 330, 1.2, 270 + k, -1);
   // the root steps and holds he's on
-  rootSteps(g, p, [[ST.x + 30, ST.y + 4], [ST.x + 40, ST.y - 230], [SX(820) - 20, 820], [SX(780) - 26, 780]], 90, 281);
+  { const hh = clingHolds(ST.x, ST.y, SL_H, 1); rootSteps(g, p, [[ST.x + 30, ST.y + 4], [ST.x + 60, ST.y - 0.36 * SL_H], [hh.far[0], hh.far[1] + 6], [hh.near[0], hh.near[1] + 6]], 90, 281); }
   // the trunk the rope is anchored to (at the top right)
   trunk(g, p, 980, 520, 80, 282, { top: -PAD - 10, butt: 3, moss: 0.9 });
 }
-const stHands = (t: number): [P2, P2] => [[SX(800) - 24, 800 + 3 * Math.sin(t * 0.6)], [SX(860) - 30, 860]];
+const stHands = (_t: number): [P2, P2] => { const h = clingHolds(ST.x, ST.y, SL_H, 1); return [h.far, h.near]; };
 function drawFoundA(c: C2, p: Pal, t: number, L: LayerFn) {
   const mi = mist(t), bz = breeze(t), rv = fReveal(t);
   L(0.6); full(c, p, "fo:a-sky", (g) => foASky(g, p), 0.7);
@@ -812,12 +838,12 @@ function drawFoundA(c: C2, p: Pal, t: number, L: LayerFn) {
   const r2a: P2 = J2p ? [J2p.anchF.c[0], J2p.anchF.c[1]] : [R2.x + 20, R2.y - 0.6 * R2.h], r1h: P2 = J1p ? [J1p.hip[0], J1p.hip[1]] : [R1.x, R1.y - 0.5 * R1.h];
   rope(c, p, [ANCH, r2a, [R2.x + 10, R2.y - 0.45 * R2.h], r1h], 3, 14);
   // people: R2 high anchoring the rope, R1 lowered beside Stanley (behind him), Stanley clinging in front
-  { const h = R2.h, a: P2 = [R2.x + 0.18 * h, R2.y - 0.95 * h], b: P2 = [R2.x + 0.1 * h, R2.y - 0.7 * h];
+  if (R2.y > 0) { const h = R2.h, a: P2 = [R2.x + 0.18 * h, R2.y - 0.95 * h], b: P2 = [R2.x + 0.1 * h, R2.y - 0.7 * h];
     const J = penyelamat(c, p, R2.x, R2.y, h, p.fig, { dir: 1, lean: -0.22, head: 0.35 + 0.1 * Math.sin(t * 0.7), reachF: a, reachB: b, gripF: "rope", gripB: "rope", idle: { t, seed: R2.seed, amount: 0.35 } }, { t, seed: R2.seed, act: "rope" }); jset("fo-r2", t, J); }
   const [hF, hB] = stHands(t);
-  { const h = R1.h, reach = lerp2([R1.x + 0.2 * h, R1.y - 0.55 * h], [hF[0] - 30, hF[1] - 20], rv), up: P2 = [R1.x + 0.08 * h, R1.y - 1.0 * h];
-    const J = penyelamat(c, p, R1.x, R1.y, h, p.fig, { dir: 1, lean: -0.12, head: lerp(-0.1, 0.5, rv), reachF: up, gripF: "rope", reachB: reach, gripB: rv > 0.6 ? "open" : "relaxed", idle: { t, seed: R1.seed, amount: 0.3 } }, { t, seed: R1.seed, act: "rope" }); jset("fo-r1", t, J); }
-  { const J = stanley(c, p, ST.x, ST.y, SL_H, p.fig, { dir: 1, lean: 0.14, head: lerp(0.15, -0.25, rv), reachF: hF, reachB: hB, gripF: "fist", gripB: "fist", breath: breathPhase(t), idle: { t, seed: 3, amount: 0.15 } }, { t, act: "cling", weak: 0.8, pack: true }); jset("fo-st", t, J);
+  { const h = R1.h, reach = lerp2([R1.x + 0.2 * h, R1.y - 0.55 * h], [R1.x - 0.12 * h, R1.y - 0.32 * h], rv), up: P2 = [R1.x + 0.08 * h, R1.y - 1.0 * h];
+    const J = penyelamat(c, p, R1.x, R1.y, h, p.fig, { dir: 1, lean: -0.12 + 0.25 * rv, head: lerp(-0.1, 0.75, rv), reachF: up, gripF: "rope", reachB: reach, gripB: rv > 0.6 ? "open" : "relaxed", idle: { t, seed: R1.seed, amount: 0.3 } }, { t, seed: R1.seed, act: "rope" }); jset("fo-r1", t, J); }
+  { void hB; const J = stanley(c, p, ST.x, ST.y, SL_H, p.fig, { dir: 1, head: lerp(0.2, -0.15, rv), breath: breathPhase(t), idle: { t, seed: 3, amount: 0.15 } }, { t, act: "cling", weak: 0.8, pack: true }); jset("fo-st", t, J);
     if (rv > 0.3) { const J1 = jget("fo-r1", t); if (J1) { c.globalAlpha = clamp((rv - 0.3) * 2); rope(c, p, [[J1.hip[0], J1.hip[1]], [J.sh[0] + 6, J.sh[1] + 20]], 2.5, 10); c.globalAlpha = 1; } } }
   // dirt crumbs trickling down under his feet
   for (let k = 0; k < 5; k++) { const q = ((t * 0.8 + k * 0.23) % 1); c.fillStyle = K(p, "#5a4630", "#0a1020"); c.fillRect(ST.x + 20 + 4 * k - q * 18, ST.y + 6 + q * 260, 3, 3); }
@@ -828,7 +854,7 @@ function drawFoundA(c: C2, p: Pal, t: number, L: LayerFn) {
 function foundALights(t: number): Light[] {
   const rv = fReveal(t), J1 = jget("fo-r1", t), J2 = jget("fo-r2", t), JS = jget("fo-st", t);
   const tgt: P2 = JS ? [JS.head[0], JS.head[1] + 40] : [ST.x, ST.y - 0.7 * SL_H];
-  const l1 = lampOf(J1, [R1.x + 30, R1.y - 0.93 * R1.h], 1, R1.h), l2 = lampOf(J2, [R2.x + 30, R2.y - 0.93 * R2.h], 1, R2.h);
+  const l1 = lampOf(J1, [R1.x + 30, R1.y - 0.93 * R1.h], 1, R1.h), l2 = lampOf(J2, [SX(-40) - 60, -60], 1, R2.h);
   const scan1: P2 = [SX(1300) - 120 + 140 * Math.sin((t - FOA) * 1.3), 1400 + 80 * Math.sin((t - FOA) * 0.9)], scan2: P2 = [SX(1000) - 200 + 120 * Math.sin((t - FOA) * 1.1 + 1), 1150];
   return [
     { k: "spot", x: 200, y: 200, r: 1300, i: 0.3, col: DAWN }, { k: "spot", x: 300, y: 1500, r: 700, i: 0.15, col: DAWN },
@@ -845,7 +871,7 @@ function foBSky(g: C2, p: Pal) {
   canopyBand(g, 760, 160, 301, DF(p, 4)); canopyBand(g, 900, 180, 302, DF(p, 4));
   g.fillStyle = K(p, "#a89a7a", "#121a2e"); g.beginPath(); g.ellipse(TENT.x, TENT.y + 10, 170, 36, 0, 0, TAU); g.fill();
   // the tent canopy (tiny), truck, vehicles, poles
-  g.fillStyle = K(p, "#4a6a8a", "#0c1830"); g.beginPath(); g.moveTo(TENT.x - 50, TENT.y - 8); g.lineTo(TENT.x, TENT.y - 34); g.lineTo(TENT.x + 50, TENT.y - 8); g.closePath(); g.fill(); g.strokeStyle = ink(p); g.lineWidth = 1.5; g.stroke();
+  g.fillStyle = K(p, "#c87a4a", "#1c1424"); g.beginPath(); g.moveTo(TENT.x - 70, TENT.y - 8); g.lineTo(TENT.x, TENT.y - 44); g.lineTo(TENT.x + 70, TENT.y - 8); g.closePath(); g.fill(); g.strokeStyle = ink(p); g.lineWidth = 1.5; g.stroke();
   g.strokeStyle = DF(p, 1); g.lineWidth = 2; for (const dx of [-46, 46]) { g.beginPath(); g.moveTo(TENT.x + dx, TENT.y - 8); g.lineTo(TENT.x + dx, TENT.y + 12); g.stroke(); }
   g.fillStyle = K(p, "#8a3a2c", "#140c18"); g.fillRect(TENT.x + 70, TENT.y - 18, 56, 26); g.fillStyle = DF(p, 1); g.fillRect(TENT.x - 130, TENT.y - 10, 40, 18);
   for (let k = 0; k < 5; k++) { g.fillStyle = DF(p, 1); g.fillRect(TENT.x - 30 + k * 16, TENT.y - 2, 3, 12); g.beginPath(); g.arc(TENT.x - 29 + k * 16, TENT.y - 5, 2.4, 0, TAU); g.fill(); }
@@ -861,7 +887,7 @@ function foBNear(g: C2, p: Pal) {
   faceRoots(g, p, -PAD, H + PAD, (y) => FB_SX(y) - 10, 0.6, 311);
   g.save(); g.scale(-1, 1); for (let k = 0; k < 10; k++) fern(g, -FB_SX(100 + k * 180) + 8, 100 + k * 180, 50 + 30 * hs(k, 3), 0, 320 + k, LEAF(p, k)); g.restore();
   limestone(g, p, 80, 1500, 300, 260, 331, { moss: 0.8 }); limestone(g, p, 120, 600, 240, 200, 332, { tone: 2 });
-  trunk(g, p, 1000, 1800, 120, 333, { butt: 4, fig: true, moss: 0.8, epi: true, col: DF(p, 1) }); trunk(g, p, 560, 1900, 60, 334, { butt: 3, col: DF(p, 1) });
+  trunk(g, p, 1000, 1800, 120, 333, { butt: 4, fig: true, moss: 0.8, epi: true, col: DF(p, 1) }); 
   liana(g, p, [560, 200], [1000, 340], 240, 5, 335, DF(p, 1)); liana(g, p, [FB_SX(400), 400], [560, 600], 200, 4, 336, DF(p, 1));
   for (let k = 0; k < 3; k++) rattan(g, p, 700 + k * 120, 1880, 260, -2.0 + 0.4 * k, 340 + k, DF(p, 1));
 }
@@ -880,7 +906,7 @@ function drawFoundB(c: C2, p: Pal, t: number, L: LayerFn) {
   const sx = FB_SX(1100) - 12;
   penyelamat(c, p, FB_SX(760) - 8, 760, Math.round(FB_H * 0.95), p.fig, { dir: -1, lean: -0.2, head: 0.4, gripF: "rope", gripB: "rope", idle: { t, seed: 52, amount: 0.3 } }, { t, seed: 52, act: "rope" });
   penyelamat(c, p, FB_SX(1010) - 10, 1010, FB_H, p.fig, { dir: -1, lean: -0.1, head: 0.5, idle: { t, seed: 51, amount: 0.3 } }, { t, seed: 51, act: "rope" });
-  stanley(c, p, sx, 1100, FB_H, p.fig, { dir: -1, lean: 0.12, head: -0.2, breath: breathPhase(t), idle: { t, seed: 3, amount: 0.15 } }, { t, act: "cling", weak: 0.8, pack: true });
+  stanley(c, p, sx, 1100, FB_H, p.fig, { dir: -1, head: -0.2, breath: breathPhase(t), idle: { t, seed: 3, amount: 0.15 } }, { t, act: "cling", weak: 0.8, pack: true });
   rope(c, p, [[FB_SX(400), 400], [FB_SX(760) + 4, 700], [FB_SX(1010) + 2, 960]], 1.5, 6);
   for (let k = 0; k < 4; k++) butterfly(c, p, 600 + 140 * Math.sin(t * 0.3 + k * 1.7), 1300 + 120 * Math.sin(t * 0.4 + k), 0.7, t, k);
   fogBand(c, p, 1500, 120, 0.35 * mi, t, 8);
@@ -935,7 +961,7 @@ function drawFoundC(c: C2, p: Pal, t: number, L: LayerFn) {
   for (let k = 0; k < 3; k++) drip(c, p, CSX(500 + k * 240) + 10, 500 + k * 240, 200, t, 1.2 + 0.4 * hs(k, 3), k + 9);
   L(1);
   const [hF, hB] = clHands(t);
-  const J = stanley(c, p, CL.x, CL.y, CL_H, p.fig, { dir: 1, lean: 0.06, head: -0.12, reachF: hF, reachB: hB, gripF: "fist", gripB: "fist", breath: breathPhase(t), eye: 0.35 + 0.15 * Math.sin(t * 0.4), idle: { t, seed: 3, amount: 0.12 } }, { t, act: "cling", weak: 0.9, pack: true });
+  const J = stanley(c, p, CL.x, CL.y, CL_H, p.fig, { dir: 1, lean: 0.06, roll: 0, head: -0.12, reachF: hF, reachB: hB, gripF: "rope", gripB: "rope", breath: breathPhase(t), eye: 0.35 + 0.15 * Math.sin(t * 0.4), idle: { t, seed: 3, amount: 0.12 } }, { t, act: "cling", weak: 0.9, pack: true });
   jset("fo-cl", t, J);
   const wr = J.AF.ha, sw = 0.18 * Math.sin((t - F_LM) * 1.6) + 0.06 * Math.sin(t * 2.7);
   bottle(c, p, wr[0] + 10, wr[1] + 20, 1.05, sw);
@@ -964,7 +990,7 @@ const foundLights = (_u: number, t: number) => (t < F_TR ? foundALights(t) : t <
 const [RUA, RUB] = SHOT_RANGE("rumour");
 const R_TU = CUE("tular"), R_KA = CUE("katanya"), R_GA = CUE("gadis"), R_PU = CUE("puteri"), R_BU = CUE("bunga");
 const PHONES = [
-  { x: 540, y: 860, s: 520, tilt: 0, d: 0, seed: 1 }, { x: 220, y: 720, s: 380, tilt: -0.14, d: 0.05, seed: 2 }, { x: 860, y: 700, s: 400, tilt: 0.12, d: 0.15, seed: 3 },
+  { x: 540, y: 905, s: 470, tilt: 0, d: 0, seed: 1 }, { x: 220, y: 720, s: 380, tilt: -0.14, d: 0.05, seed: 2 }, { x: 860, y: 700, s: 400, tilt: 0.12, d: 0.15, seed: 3 },
   { x: 250, y: 1060, s: 360, tilt: 0.1, d: 0.25, seed: 4 }, { x: 840, y: 1050, s: 370, tilt: -0.1, d: 0.32, seed: 5 },
 ];
 const smokeIn = (t: number) => move(t, R_KA, R_KA + 1.8, 0, 1);
@@ -1035,6 +1061,8 @@ function drawRumour(c: C2, p: Pal, _u: number, t: number, L: LayerFn) {
     for (let k = 0; k < 7; k++) { const x = 120 + k * 140 + 20 * Math.sin(t * 0.3 + k), w = 26 + 20 * hs(k, 3); c.fillStyle = K(p, "#3a2018", "#05060c"); c.beginPath(); c.moveTo(x - w / 2, 1300); for (let j = 0; j <= 10; j++) { const y = 1300 - j * 90; c.lineTo(x - w / 2 + 10 * Math.sin(t * 0.8 + j + k), y); } for (let j = 10; j >= 0; j--) { const y = 1300 - j * 90; c.lineTo(x + w / 2 + 10 * Math.sin(t * 0.8 + j + k + 0.5), y); } c.closePath(); c.fill(); }
     c.restore();
     smoke(c, p, cx, cy, 380, t, si * (1 - 0.4 * ds), ds);
+    // pale backlit haze inside the swirl so the smoke silhouettes read (hearsay seen as a vision, never solid)
+    { const ha = si * (1 - 0.7 * ds) * (0.55 + 0.1 * Math.sin(t * 0.7)); for (const [hx, hy, hr] of [[400, 900, 380], [780, 960, 300]] as [number, number, number][]) { const gr = c.createRadialGradient(hx, hy, 0, hx, hy, hr); gr.addColorStop(0, K(p, `rgba(246,226,206,${0.75 * ha})`, `rgba(150,80,80,${0.45 * ha})`)); gr.addColorStop(1, K(p, "rgba(246,226,206,0)", "rgba(150,80,80,0)")); c.fillStyle = gr; c.fillRect(hx - hr, hy - hr, 2 * hr, 2 * hr); } }
     hikerSmoke(c, p, 790, 1240, Math.round(ADULT * 0.98), t, si * 0.42 * (1 - ds));
     const offer = move(t, R_BU - 0.2, R_BU + 0.8, 0, 1);
     puteriKatanya(c, p, 380, 1230, Math.round(ADULT * 1.04), { t, vis: vis * si, offer, dissolve: ds, dir: 1 });
@@ -1194,6 +1222,8 @@ function drawQuestion(c: C2, p: Pal, _u: number, t: number, L: LayerFn) {
   for (let k = 0; k < 6; k++) firefly(c, p, FL.x - 260 + hs(k, 21) * 520 + 14 * Math.sin(t * 0.5 + k), 860 + hs(k, 22) * 160, t, k + 70, cr);
   frog(c, p, 860, 1300, 0.8, t, 5, cr); leech(c, p, 230, 1150, 1.1, t, 4);
   fogBand(c, p, 1250, 70, 0.35 * mi, t, 7);
+  L(1.3); full(c, p, "qu:near", (g) => nearGround(g, p, 1420, 741));
+  for (let k = 0; k < 5; k++) firefly(c, p, 100 + hs(k, 61) * 880 + 20 * Math.sin(t * 0.4 + k), 1460 + hs(k, 62) * 240, t, k + 90, cr);
   L(1.6); c.save(); c.filter = "blur(8px)"; const fc = K(p, "#120b08", "#02040a");
   leafSpray(c, -30, 1720, 3.2, -0.45, Math.sin(t * 0.7) * bz, 17, fc); leafSpray(c, 1110, 1660, 3.2, -2.6, Math.sin(t * 0.6) * bz, 18, fc); leafSpray(c, 1120, 120, 2.8, 2.4, Math.sin(t * 0.5) * bz, 19, fc);
   c.restore(); c.filter = "none";
@@ -1201,7 +1231,7 @@ function drawQuestion(c: C2, p: Pal, _u: number, t: number, L: LayerFn) {
 function questionLights(_u: number, t: number): Light[] {
   return [
     { k: "spot", x: 760, y: 120, r: 1100, i: 0.18, col: MOON }, { k: "spot", x: FL.x, y: 820, r: 360, i: 0.42 + 0.08 * heartPulse(t), col: MOON },
-    cone([820, -160], [FL.x, 900], 140, 0.28, MOON, 0.6), { k: "spot", x: 250, y: 800, r: 200, i: 0.15, col: MOON },
+    cone([820, -160], [FL.x, 900], 140, 0.28, MOON, 0.6), { k: "spot", x: 250, y: 800, r: 200, i: 0.15, col: MOON }, { k: "spot", x: 540, y: 1550, r: 700, i: 0.12, col: MOON },
   ];
 }
 
@@ -1210,10 +1240,10 @@ const [ENA, ENB] = SHOT_RANGE("end");
 export const SHOTS_B: Shot[] = [
   { name: "days", a: DYA, b: DYB, draw: drawDays, lights: daysLights, dust: 0.4,
     amb: (_u, t) => [0.1, 0.24, 0.2][dSec(t)],
-    cam: cuts([{ a: DYA, z0: 1.12, z1: 1.18, cx0: 520, cy0: 980, cx1: 580, cy1: 990 }, { a: D3, z0: 1.1, z1: 1.16, cx0: 520, cy0: 1000, cy1: 980 }, { a: D6, z0: 1.12, z1: 1.18, cx0: 560, cy0: 980, cx1: 540 }], DYB) },
+    cam: cuts([{ a: DYA, z0: 1.12, z1: 1.18, cx0: 520, cy0: 900, cx1: 580, cy1: 910 }, { a: D3, z0: 1.1, z1: 1.16, cx0: 520, cy0: 960, cy1: 940 }, { a: D6, z0: 1.12, z1: 1.18, cx0: 560, cy0: 960, cx1: 540 }], DYB) },
   { name: "cry", a: CRA, b: CRB, draw: drawCry, lights: cryLights, dust: 0.6,
     amb: () => 0.2,
-    cam: cuts([{ a: CRA, z0: 1.08, z1: 1.14, cx0: 520, cy0: 1000, cx1: 540 }, { a: C_MED, z0: 1.1, z1: 1.14, cx0: 560, cy0: 980 }, { a: C_TO, z0: 1.12, z1: 1.16, cx0: 600, cy0: 1000, cx1: 640, cy1: 900 }], CRB) },
+    cam: cuts([{ a: CRA, z0: 1.08, z1: 1.14, cx0: 520, cy0: 900, cx1: 540, cy1: 890 }, { a: C_MED, z0: 1.1, z1: 1.14, cx0: 560, cy0: 980 }, { a: C_TO, z0: 1.12, z1: 1.16, cx0: 580, cy0: 900, cx1: 620, cy1: 820 }], CRB) },
   { name: "found", a: FOA, b: FOB, draw: drawFound, lights: foundLights, dust: 0.5,
     amb: (_u, t) => (t < F_TR ? 0.14 : t < F_LM ? 0.22 : 0.16),
     cam: cuts([{ a: FOA, z0: 1.2, z1: 1.12, cx0: 620, cy0: 820, cx1: 600, cy1: 1000 }, { a: F_TR, z0: 1.3, z1: 1.05, cx0: 380, cy0: 1000, cx1: 540, cy1: 960 }, { a: F_LM, z0: 1.06, z1: 1.1, cx0: 560, cy0: 920 }], FOB) },

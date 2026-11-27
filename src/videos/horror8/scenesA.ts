@@ -262,7 +262,9 @@ function root(c: C2, p: Pal, pts: P2[], w0: number, w1: number, fill: string, se
   const n = pts.length; c.fillStyle = fill; c.beginPath();
   const side = (sd: number) => pts.map(([x, y], i) => { const q = i / (n - 1), w = lerp(w0, w1, q) * (0.9 + 0.2 * hash(seed + i)); return [x, y + sd * w * 0.5] as P2; });
   const top = side(-1), bot = side(1).reverse(); [...top, ...bot].forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.closePath(); c.fill();
-  c.strokeStyle = pc(p, "rgba(246,238,214,0.65)", "rgba(110,135,180,0.35)"); c.lineWidth = Math.max(1, w0 * 0.08); c.beginPath(); top.forEach(([x, y], i) => (i ? c.lineTo(x, y + w0 * 0.1) : c.moveTo(x, y + w0 * 0.1))); c.stroke();
+  c.fillStyle = shade(p, 0.35); c.beginPath(); pts.forEach(([x, y], i) => { const w = lerp(w0, w1, i / (n - 1)); if (i) c.lineTo(x, y + w * 0.1); else c.moveTo(x, y + w * 0.1); }); [...side(1)].reverse().forEach(([x, y]) => c.lineTo(x, y)); c.closePath(); c.fill();
+  if (lit(p)) { c.strokeStyle = p.ink; c.lineWidth = 1.4; c.beginPath(); [...top, ...bot, top[0]].forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.stroke(); }
+  c.strokeStyle = pc(p, "rgba(246,238,214,0.35)", "rgba(110,135,180,0.22)"); c.lineWidth = Math.max(1, w0 * 0.06); c.beginPath(); top.forEach(([x, y], i) => (i ? c.lineTo(x, y + w0 * 0.1) : c.moveTo(x, y + w0 * 0.1))); c.stroke();
   if (lit(p)) { c.strokeStyle = "rgba(30,20,10,0.55)"; c.lineWidth = 1; for (let i = 1; i < n - 1; i++) { const [x, y] = pts[i], w = lerp(w0, w1, i / (n - 1)); c.beginPath(); c.moveTo(x - 3, y - w * 0.3); c.lineTo(x + 3, y + w * 0.3); c.stroke(); } }
 }
 /** flagging tape tied to a twig: knot + two fluttering tails */
@@ -301,8 +303,8 @@ function shoePrint(k: C2, p: Pal, x: number, y: number, s: number, rot: number, 
   sole(1.12); k.fillStyle = pc(p, "#8a6a48", "#0d1424"); k.fill(); // pushed-up mud rim
   sole(1); k.fillStyle = pc(p, "#3a2a1a", "#04070e"); k.fill(); // depression
   k.save(); sole(1); k.clip();
-  k.fillStyle = pc(p, "#5e4428", "#070b16"); for (let row = 0; row < 12; row++) for (let col = 0; col < 4; col++) { const lx = -132 * s + row * 24 * s, ly = (-40 + col * 24) * s + (row % 2) * 8 * s; if (Math.abs(lx) < 30 * s && row % 3 === 1) continue; k.save(); k.translate(lx, ly); k.rotate(row % 2 ? 0.5 : -0.5); k.fillRect(-7 * s, -4 * s, 14 * s, 8 * s); k.restore(); } // tread lugs
-  if (water > 0) { k.fillStyle = pc(p, `rgba(196,206,206,${0.75 * water})`, `rgba(70,96,140,${0.6 * water})`); k.beginPath(); k.ellipse(-90 * s, 4 * s, 60 * s, 34 * s, 0, 0, TAU); k.fill(); k.beginPath(); k.ellipse(70 * s, -4 * s, 54 * s, 30 * s, 0.1, 0, TAU); k.fill(); }
+  k.fillStyle = pc(p, "#8a6a46", "#0b1222"); for (let row = 0; row < 12; row++) for (let col = 0; col < 4; col++) { const lx = -132 * s + row * 24 * s, ly = (-40 + col * 24) * s + (row % 2) * 8 * s; if (Math.abs(lx) < 30 * s && row % 3 === 1) continue; k.save(); k.translate(lx, ly); k.rotate(row % 2 ? 0.5 : -0.5); k.fillRect(-7 * s, -4 * s, 14 * s, 8 * s); k.restore(); } // tread lugs
+  if (water > 0) { k.fillStyle = pc(p, `rgba(150,160,156,${0.6 * water})`, `rgba(50,70,110,${0.5 * water})`); k.beginPath(); k.ellipse(-100 * s, 10 * s, 40 * s, 22 * s, 0.2, 0, TAU); k.fill(); }
   k.restore();
   if (lit(p)) { k.strokeStyle = p.ink; k.lineWidth = 2.2; sole(1); k.stroke(); k.strokeStyle = "rgba(240,224,190,0.6)"; k.lineWidth = 2; k.beginPath(); k.ellipse(0, -2, 150 * s * 1.08, 58 * s * 1.08, 0, Math.PI * 1.05, Math.PI * 1.9); k.stroke(); }
   k.restore();
@@ -327,7 +329,7 @@ function hkMid(k: C2, p: Pal) {
   fern(k, p, 225, 420, 160, -0.4, 0, LEAF(p), 2); fern(k, p, 225, 420, 140, -1.3, 0, LEAF2(p), 2); fern(k, p, 890, 560, 150, Math.PI + 0.5, 0, LEAF(p), 2);
 }
 function hkGround(k: C2, p: Pal) {
-  const g = k.createLinearGradient(0, 780, 0, 2030); g.addColorStop(0, pc(p, "#6a5236", "#070c18")); g.addColorStop(1, pc(p, "#54402a", "#04070e")); k.fillStyle = g; k.fillRect(-250, 780, 1580, 1250);
+  const g = k.createLinearGradient(0, 780, 0, 2030); g.addColorStop(0, pc(p, "rgba(106,82,54,0)", "rgba(7,12,24,0)")); g.addColorStop(0.07, pc(p, "#6a5236", "#070c18")); g.addColorStop(1, pc(p, "#54402a", "#04070e")); k.fillStyle = g; k.fillRect(-250, 780, 1580, 1250);
   litter(k, p, -250, 1330, 820, 1000, 380, 21, 0.6); litter(k, p, -250, 1330, 990, 1700, 520, 41, 1.1);
   // fallen log behind with mushrooms + moss
   { k.fillStyle = BARK2(p); k.beginPath(); k.moveTo(330, 850); k.lineTo(860, 830); k.lineTo(868, 866); k.lineTo(334, 884); k.closePath(); k.fill(); k.fillStyle = MOSS(p); k.beginPath(); k.moveTo(330, 852); k.quadraticCurveTo(600, 826, 860, 832); k.lineTo(860, 842); k.quadraticCurveTo(600, 838, 330, 862); k.fill(); k.fillStyle = pc(p, "#c8b088", "#121a2c"); k.beginPath(); k.ellipse(864, 848, 9, 18, 0, 0, TAU); k.fill(); mushrooms(k, p, 450, 848, 16, 6, 3); mushrooms(k, p, 720, 840, 12, 4, 9); }
@@ -338,7 +340,7 @@ function hkGround(k: C2, p: Pal) {
   root(k, p, [[1250, 900], [1050, 920], [880, 970], [720, 990], [600, 1060], [420, 1120]], 38, 16, RT, 11);
   root(k, p, [[-100, 1300], [180, 1230], [420, 1260], [700, 1220]], 40, 14, RT2, 13);
   // the PRINT (deep, fresh, water pooled) + a second one up the trail; small puddles; a few pebbles
-  shoePrint(k, p, PRINT[0], PRINT[1], 1, -0.42, 1); shoePrint(k, p, 860, 860, 0.62, -0.5, 0.5);
+  shoePrint(k, p, PRINT[0], PRINT[1], 1.25, -0.42, 0.45); shoePrint(k, p, 880, 856, 0.7, -0.5, 0.25);
   for (let i = 0; i < 30; i++) { const x = 380 + hash(i * 3.3) * 420, y = 900 + hash(i * 5.5) * 140; k.fillStyle = pc(p, "#9a8a70", "#101828"); k.beginPath(); k.ellipse(x, y, 3 + 4 * hash(i), 2 + 2 * hash(i * 2), 0, 0, TAU); k.fill(); }
   // seedlings, moss tufts and a fern crozier along the trail edges
   for (let i = 0; i < 14; i++) { const x = -150 + hash(i * 7.1) * 1400, y = 900 + hash(i * 2.7) * 250; if (Math.abs(x - PRINT[0]) < 200) continue; k.strokeStyle = LEAF2(p); k.lineWidth = 1.5; k.beginPath(); k.moveTo(x, y); k.lineTo(x + 2, y - 26); k.stroke(); leaf(k, p, x + 2, y - 26, 16, -0.6, 0.35, LEAF3(p)); leaf(k, p, x + 2, y - 22, 14, Math.PI + 0.6, 0.35, LEAF(p)); }
@@ -365,7 +367,7 @@ function hkWideMtn(k: C2, p: Pal) {
   crowns(k, -250, 1330, (x) => MT(x) + 4, 9, 5, mfill);
   if (lit(p)) { k.save(); k.beginPath(); k.moveTo(-250, 1100); for (let x = -250; x <= 1330; x += 6) k.lineTo(x, MT(x)); k.lineTo(1330, 1100); k.clip();
     for (let i = 0; i < 900; i++) { const x = -250 + hash(i * 2.3) * 1580, y = MT(x) + 10 + hash(i * 4.9) * 420; k.fillStyle = hash(i * 7) > 0.5 ? "rgba(110,124,90,0.55)" : "rgba(40,48,34,0.5)"; k.beginPath(); k.arc(x, y, 3 + 5 * hash(i), 0, TAU); k.fill(); }
-    for (const [cx, cy, w] of [[560, 520, 70], [660, 500, 50], [470, 600, 60], [740, 560, 40]] as [number, number, number][]) { k.fillStyle = "rgba(210,200,176,0.55)"; k.beginPath(); k.moveTo(cx - w, cy); k.lineTo(cx + w, cy - 10); k.lineTo(cx + w * 0.8, cy + 50); k.lineTo(cx - w * 0.9, cy + 56); k.fill(); k.strokeStyle = "rgba(60,50,36,0.5)"; k.lineWidth = 1; for (let j = 0; j < 8; j++) { k.beginPath(); k.moveTo(cx - w + j * w * 0.25, cy); k.lineTo(cx - w + j * w * 0.25 + 3, cy + 52); k.stroke(); } }
+    for (const [cx, cy, w] of [[560, 520, 70], [660, 500, 50], [470, 600, 60], [740, 560, 40]] as [number, number, number][]) { for (let j = 0; j < 14; j++) { const sx = cx - w + j * w * 0.14, sl = 20 + 34 * hash(j + cx); k.strokeStyle = `rgba(206,196,172,${0.18 + 0.2 * hash(j * 3 + cy)})`; k.lineWidth = 3 + 3 * hash(j); k.beginPath(); k.moveTo(sx, cy + 4 * hash(j)); k.lineTo(sx + 2, cy + sl); k.stroke(); } }
     k.restore(); }
   // the trail zigzag on the slope (faint)
   k.strokeStyle = pc(p, "rgba(220,206,170,0.35)", "rgba(40,56,90,0.4)"); k.lineWidth = 2; k.setLineDash([8, 6]); k.beginPath(); TRAIL.forEach(([x, y], i) => (i ? k.lineTo(x, y) : k.moveTo(x, y))); k.stroke(); k.setLineDash([]);
@@ -411,7 +413,7 @@ function hookShot(): Shot {
         web(c, p, 300, 760, 70, t, 5);
         L(1); cached(c, p, "h8_hk_gnd", -250, 780, 1580, 1250, 0.6, (k) => hkGround(k, p));
         // the dropped ribbon across the root by the print (pink tape, wet, one end lifting a little in the breeze)
-        { const rx = 700, ry = 1022, lift = 4 * br * (0.5 + 0.5 * Math.sin(t * 0.9)); c.fillStyle = PINK(p); c.beginPath(); c.moveTo(rx - 120, ry + 30); c.bezierCurveTo(rx - 60, ry - 10, rx - 20, ry + 20, rx + 30, ry - 6); c.bezierCurveTo(rx + 70, ry - 26, rx + 110, ry - 8 - lift, rx + 150, ry - 20 - lift * 2); c.lineTo(rx + 152, ry - 9 - lift * 2); c.bezierCurveTo(rx + 112, ry + 3 - lift, rx + 72, ry - 14, rx + 32, ry + 6); c.bezierCurveTo(rx - 18, ry + 32, rx - 58, ry + 2, rx - 118, ry + 42); c.closePath(); c.fill();
+        { const rx = 700, ry = 1022, lift = 4 * br * (0.5 + 0.5 * Math.sin(t * 0.9)); c.fillStyle = PINK(p); c.beginPath(); c.moveTo(rx - 120, ry + 24); c.bezierCurveTo(rx - 60, ry - 16, rx - 20, ry + 14, rx + 30, ry - 12); c.bezierCurveTo(rx + 70, ry - 32, rx + 110, ry - 14 - lift, rx + 150, ry - 26 - lift * 2); c.lineTo(rx + 154, ry - 4 - lift * 2); c.bezierCurveTo(rx + 112, ry + 8 - lift, rx + 72, ry - 8, rx + 32, ry + 12); c.bezierCurveTo(rx - 18, ry + 38, rx - 58, ry + 8, rx - 118, ry + 48); c.closePath(); c.fill();
           if (lit(p)) { c.strokeStyle = "rgba(80,20,30,0.6)"; c.lineWidth = 1.2; c.stroke(); c.fillStyle = "rgba(255,255,255,0.45)"; for (let i = 0; i < 6; i++) { c.beginPath(); c.arc(rx - 90 + i * 40, ry + 18 - i * 6, 1.6, 0, TAU); c.fill(); } }
           c.fillStyle = PINK(p); c.beginPath(); c.arc(rx - 120, ry + 36, 6, 0, TAU); c.fill(); // knot torn off the twig
           drip(c, p, rx + 150, ry - 12 - lift * 2, ry + 26, t, 1.9, 0.3); }
@@ -466,19 +468,19 @@ function hookShot(): Shot {
       if (seg === 0) {
         const b = beamI(t) * flick(t, []), ls: Light[] = [
           { k: "spot", x: 640, y: 560, r: 900, i: 0.22 + 0.1 * (1 - beamI(t)), col: MOON }, { k: "spot", x: PRINT[0], y: PRINT[1], r: 380, i: 0.16 + 0.22 * (1 - beamI(t)), col: MOON },
-          { k: "spot", x: 160, y: 520, r: 380, i: 0.12, col: MOON }, { k: "spot", x: 980, y: 480, r: 360, i: 0.1, col: MOON },
+          { k: "spot", x: 160, y: 520, r: 380, i: 0.12, col: MOON }, { k: "spot", x: 980, y: 480, r: 360, i: 0.1, col: MOON }, { k: "spot", x: 540, y: 1480, r: 760, i: 0.16, col: MOON }, { k: "spot", x: 700, y: 1030, r: 220, i: 0.22, col: MOON },
         ];
         if (b > 0.01) ls.push({ k: "cone", ox: -60, oy: 420, tx: PRINT[0] + 20, ty: PRINT[1] + 10, w: 250, r: 330, i: 0.95 * b, col: HEADLAMP, beam: 0.9 });
         return ls;
       }
       if (seg === 1) {
-        const ls: Light[] = [{ k: "spot", x: 880, y: 330, r: 700, i: 0.42, col: MOON }, { k: "spot", x: 560, y: 900, r: 900, i: 0.18, col: MOON }, { k: "spot", x: 540, y: 1300, r: 700, i: 0.08, col: MOON }];
+        const ls: Light[] = [{ k: "spot", x: 880, y: 330, r: 700, i: 0.42, col: MOON }, { k: "spot", x: 560, y: 900, r: 900, i: 0.18, col: MOON }, { k: "spot", x: 540, y: 1350, r: 800, i: 0.16, col: MOON }];
         for (let i = 0; i < 7; i++) { const [x, y] = trailAt(torchQ(i, t)); ls.push({ k: "spot", x, y, r: 60, i: 0.4, col: TORCH }); }
         ls.push({ k: "spot", x: 960, y: 1060, r: 90, i: 0.3 * (0.5 + 0.5 * Math.sin((t - DIJUMPAI) * 2.4)), col: BEACON });
         return ls;
       }
       const q = sst(PUTERI_H - 0.05, PUTERI_H + 0.45, t);
-      return [{ k: "spot", x: 560, y: 680, r: 900, i: 0.16, col: MOON }, { k: "cone", ox: 760, oy: -200, tx: 560, ty: 760, w: 170, r: 260, i: 0.25 + 0.65 * q, col: MOON, beam: 0.7 }, { k: "spot", x: 560, y: 1000, r: 420, i: 0.18, col: MOON }];
+      return [{ k: "spot", x: 560, y: 680, r: 900, i: 0.16, col: MOON }, { k: "cone", ox: 760, oy: -200, tx: 560, ty: 760, w: 170, r: 260, i: 0.25 + 0.65 * q, col: MOON, beam: 0.7 }, { k: "spot", x: 560, y: 1000, r: 420, i: 0.18, col: MOON }, { k: "spot", x: 540, y: 1500, r: 800, i: 0.14, col: MOON }];
     },
     amb: (u, t) => (hSeg(t) === 1 ? 0.12 : 0.07),
     cam: cuts([{ a: HA, z0: 1.06, z1: 1.15, cx0: 545, cy0: 930, cx1: 560, cy1: 935 }, { a: DIJUMPAI, z0: 1.05, z1: 1.1, cx0: 560, cy0: 880, cx1: 580, cy1: 860 }, { a: PUTERI_H, z0: 1.1, z1: 1.16, cx0: 560, cy0: 880, cx1: 560, cy1: 860 }], HB),
@@ -502,9 +504,10 @@ function bauMountain(k: C2, p: Pal) {
   k.save(); k.beginPath(); k.moveTo(-250, 1000); for (let x = -250; x <= 1330; x += 5) k.lineTo(x, SINGAI(x)); k.lineTo(1330, 1000); k.clip();
   for (let i = 0; i < 1500; i++) { const x = -250 + hash(i * 2.3) * 1580, y = SINGAI(x) + 6 + Math.pow(hash(i * 4.9), 0.8) * 500, r = 3 + 6 * hash(i); k.fillStyle = lit(p) ? (hash(i * 7) > 0.55 ? "rgba(150,160,120,0.6)" : "rgba(70,80,56,0.55)") : (hash(i * 7) > 0.5 ? "rgba(20,30,50,0.6)" : "rgba(4,8,18,0.5)"); k.beginPath(); k.arc(x, y, r, 0, TAU); k.fill(); }
   const cliffs: [number, number, number, number][] = [[650, 520, 70, 90], [740, 560, 50, 70], [560, 610, 60, 60], [820, 640, 40, 50], [430, 700, 50, 40]];
-  for (const [cx, cy, w, h] of cliffs) { k.fillStyle = pc(p, "#d8ccb0", "#1c2640"); k.beginPath(); k.moveTo(cx - w, cy + 6); k.lineTo(cx - w * 0.6, cy - 4); k.lineTo(cx + w * 0.5, cy - 8); k.lineTo(cx + w, cy + 4); k.lineTo(cx + w * 0.85, cy + h); k.lineTo(cx - w * 0.9, cy + h * 0.9); k.closePath(); k.fill();
-    if (lit(p)) { k.strokeStyle = "rgba(70,60,44,0.55)"; k.lineWidth = 1; for (let j = 0; j < 12; j++) { const x = cx - w * 0.85 + j * w * 0.15; k.beginPath(); k.moveTo(x, cy); k.lineTo(x + 2, cy + h * (0.6 + 0.4 * hash(j + cx))); k.stroke(); } }
-    crowns(k, cx - w, cx + w, () => cy - 2, 6, cx, mf); }
+  for (const [cx, cy, w, h] of cliffs) { for (let j = 0; j < 22; j++) { const x = cx - w + (j / 22) * 2 * w + 4 * hash(j * 1.7 + cx), top = cy + 10 * Math.sin(j * 0.9 + cx) , len = h * (0.35 + 0.65 * hash(j * 2.9 + cy)) * (1 - Math.pow(Math.abs(j / 11 - 1), 2) * 0.6);
+      k.strokeStyle = lit(p) ? `rgba(${200 + 30 * hash(j)},${190 + 30 * hash(j)},${165 + 25 * hash(j)},${0.5 + 0.3 * hash(j * 5)})` : `rgba(28,38,64,${0.5 + 0.3 * hash(j * 5)})`; k.lineWidth = 2 * w / 22 + 1; k.beginPath(); k.moveTo(x, top); k.lineTo(x + 1.5, top + len); k.stroke();
+      if (lit(p) && j % 3 === 0) { k.strokeStyle = "rgba(60,52,40,0.45)"; k.lineWidth = 1; k.beginPath(); k.moveTo(x + 2, top + 2); k.lineTo(x + 3, top + len * 0.9); k.stroke(); } }
+    crowns(k, cx - w, cx + w, (x) => cy - 2 + 6 * Math.sin(x * 0.2), 6, cx, mf); crowns(k, cx - w, cx + w, (x) => cy + h * (0.75 + 0.2 * Math.sin(x * 0.13)), 7, cx + 1, mf); }
   k.restore();
   // valley floor tree line at the foot (rubber + secondary forest)
   const vf = pc(p, "#5c6650", "#081022"); k.fillStyle = vf; k.fillRect(-250, 930, 1580, 80); crowns(k, -250, 1330, (x) => 935 - 10 * Math.sin(x * 0.02), 12, 44, vf);
@@ -574,11 +577,11 @@ function bauRoad(k: C2, p: Pal) {
 }
 function bauSign(c: C2, p: Pal, t: number) {
   // brown tourism sign, crisp white text, on two galvanised posts, a bit of weathering, a ribbon of grass at the foot
-  const x = 90, y = 905, w = 420, h = 132;
+  const x = 150, y = 905, w = 420, h = 132;
   c.fillStyle = pc(p, "#9a9a94", "#1a2440"); c.fillRect(x + 50, y + h, 12, 210); c.fillRect(x + w - 62, y + h, 12, 210);
   c.fillStyle = pc(p, "#5a3a22", "#120e1a"); c.fillRect(x, y, w, h);
   c.strokeStyle = pc(p, "#f4ecda", "#4a5a7a"); c.lineWidth = 4; c.strokeRect(x + 8, y + 8, w - 16, h - 16);
-  c.fillStyle = pc(p, "#f4ecda", "#6a7a9a"); c.font = "700 50px 'DejaVu Sans', Arial, sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("GUNUNG SINGAI", x + w / 2, y + h * 0.42);
+  c.fillStyle = pc(p, "#f4ecda", "#6a7a9a"); c.font = "700 44px 'DejaVu Sans', Arial, sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("GUNUNG SINGAI", x + w / 2, y + h * 0.42);
   c.font = "600 22px 'DejaVu Sans', Arial, sans-serif"; c.fillText("BAU · SARAWAK", x + w / 2, y + h * 0.78);
   c.beginPath(); c.moveTo(x + w - 46, y + h * 0.78 - 10); c.lineTo(x + w - 26, y + h * 0.78); c.lineTo(x + w - 46, y + h * 0.78 + 10); c.closePath(); c.fill();
   if (lit(p)) { c.strokeStyle = p.ink; c.lineWidth = 2; c.strokeRect(x, y, w, h); c.fillStyle = "rgba(120,70,30,0.35)"; c.fillRect(x + w - 70, y + h - 8, 40, 8); c.fillRect(x + 20, y, 30, 5); }
@@ -683,6 +686,9 @@ function climbTrail(k: C2, p: Pal) {
   // a fallen log with mushrooms below the trail + moss; the trail's wooden plank steps (old, nailed) near the far end
   { const x = 300, y = cGY(300) + 300; k.fillStyle = BARK2(p); k.beginPath(); k.moveTo(x - 260, y + 60); k.lineTo(x + 280, y - 70); k.lineTo(x + 290, y - 30); k.lineTo(x - 250, y + 100); k.fill(); mushrooms(k, p, x, y - 10, 20, 7, 12); }
   for (let i = 0; i < 6; i++) { const x = 1700 + i * 70, y = cGY(x); k.fillStyle = pc(p, "#9a7a52", "#0d1424"); k.fillRect(x - 30, y - 2, 64, 12); if (lit(p)) { k.strokeStyle = p.ink; k.lineWidth = 1.2; k.strokeRect(x - 30, y - 2, 64, 12); k.fillStyle = "#3a3a3a"; k.fillRect(x - 24, y + 2, 3, 3); k.fillRect(x + 26, y + 2, 3, 3); } }
+  // a small stream below the trail with stones (runs down the slope)
+  k.fillStyle = pc(p, "#8a96a0", "#122038"); k.beginPath(); for (let x = x0; x <= x1; x += 40) k.lineTo(x, cGY(x) + 560 + 30 * Math.sin(x * 0.006)); for (let x = x1; x >= x0; x -= 40) k.lineTo(x, cGY(x) + 620 + 30 * Math.sin(x * 0.006)); k.closePath(); k.fill();
+  for (let i = 0; i < 70; i++) { const x = x0 + hash(i * 3.9) * (x1 - x0), y = cGY(x) + 560 + 30 * Math.sin(x * 0.006) + hash(i * 1.3) * 60; rock(k, p, x, y + 10, 30 + 40 * hash(i), 14 + 14 * hash(i * 2), 900 + i, 0.4); }
   // the root steps exactly under Stanley's footprints (feet never slide)
   cFeet().forEach((g, i) => rootStep(k, p, CX0 + g + 0.04 * CH, cGY, 0.2 * CH, 0.035 * CH, 400 + i));
 }
@@ -724,6 +730,7 @@ function climbShot(): Shot {
         leech(c, p, 1240, cGY(1240) - 120, 16, t, 0.1, -0.4);
         for (let i = 0; i < 5; i++) { const q = ((t - CA) * 0.18 + i * 0.2) % 1, lx = wx - 400 + i * 220 + 40 * Math.sin(q * 6 + i), ly = gy - 900 + q * 900; leaf(c, p, lx, ly, 16, q * 8 + i, 0.35, pc(p, "#b08a50", "#0e1628"), false); }
         web(c, p, 980, cGY(980) - 330, 54, t, 9);
+        for (let i = 0; i < 26; i++) { const x = panX - 200 + ((i * 97 + t * 60) % 1500), y = cGY(x) + 575 + 30 * Math.sin(x * 0.006) + 8 * (i % 5), g = 0.4 + 0.6 * Math.pow(pos(Math.sin(t * 2 + i)), 2); c.fillStyle = pc(p, `rgba(255,252,236,${0.6 * g})`, `rgba(140,170,220,${0.4 * g})`); c.fillRect(x, y, 14 + 10 * g, 2); } // stream glints flowing
         // STANLEY (foot-locked on the root steps, sheared to the slope)
         { groundShadow(c, p, wx + 0.05 * CH, gy + 4, 0.2 * CH, 0.025 * CH, 0.45);
           c.save(); c.translate(wx, gy); c.transform(1, -CS, 0, 1, 0, 0); c.translate(-wx, -gy);
@@ -749,7 +756,7 @@ function climbShot(): Shot {
       if (!cClose(t)) {
         const panX = cWX(t) - CX0, ls: Light[] = [{ k: "spot", x: 600, y: 700, r: 1100, i: 0.3, col: JUNGLE }, { k: "spot", x: 640, y: 1300, r: 800, i: 0.2, col: JUNGLE }];
         for (let i = 0; i < 4; i++) { const ax = 300 + i * 650 - panX * 0.8, g = 0.6 + 0.4 * Math.sin(t * 0.4 + i); if (ax < -500 || ax > 1600) continue; ls.push({ k: "cone", ox: ax + 380, oy: -250, tx: ax, ty: 1150, w: 120, r: 220, i: 0.55 * g, col: NOON_L, beam: 0.6 }); }
-        ls.push({ k: "spot", x: 640, y: 1090 - 0.6 * CH, r: 0.5 * CH, i: 0.35, col: NOON_L });
+        ls.push({ k: "spot", x: 640, y: 1090 - 0.6 * CH, r: 0.5 * CH, i: 0.35, col: NOON_L }, { k: "spot", x: 520, y: 1520, r: 820, i: 0.3, col: JUNGLE });
         return ls;
       }
       return [{ k: "spot", x: 540, y: 800, r: 1000, i: 0.35, col: JUNGLE }, { k: "cone", ox: 900, oy: -300, tx: 560, ty: 1020, w: 260, r: 380, i: 0.65, col: NOON_L, beam: 0.5 }, { k: "spot", x: 540, y: 1400, r: 700, i: 0.15, col: JUNGLE }];
@@ -785,13 +792,6 @@ function phoneBody(c: C2, p: Pal, t: number) {
   if (lit(p)) { c.strokeStyle = "rgba(160,160,150,0.5)"; c.lineWidth = 1; for (let i = 0; i < 16; i++) { const y = 700 + i * 60; c.beginPath(); c.moveTo(800 + (1700 - y) * 0.02, y); c.lineTo(880 + (1700 - y) * 0.06, y); c.stroke(); } }
   c.fillStyle = strap; c.fillRect(640, 1010 + br * 0.6, 200, 18); c.fillStyle = pc(p, "#c8b070", "#1a2440"); c.fillRect(700, 1004 + br * 0.6, 40, 30); c.fillStyle = strap; c.fillRect(708, 1012 + br * 0.6, 24, 14);
   { const sx = 860, sy = 1120 + br * 0.5, sway = 0.12 * Math.sin(t * 1.3); c.save(); c.translate(sx, sy); c.rotate(sway); c.strokeStyle = pc(p, "#d8d0c0", "#2a3858"); c.lineWidth = 5; c.beginPath(); c.ellipse(0, 24, 10, 22, 0, 0, TAU); c.stroke(); c.fillStyle = pc(p, "#e8a040", "#2a2230"); c.fillRect(-6, 48, 12, 34); c.restore(); }
-  // forearms from the frame bottom to the phone (hands drawn by phoneHands)
-  const arm = pc(p, "#c89a74", "#141a2c"), slv = shirt;
-  c.fillStyle = arm; c.beginPath(); c.moveTo(150, 2100); c.quadraticCurveTo(250, 1400, PHC[0] - PHS * 0.22, PHC[1] + PHS * 0.38); c.lineTo(PHC[0] - PHS * 0.05, PHC[1] + PHS * 0.45); c.quadraticCurveTo(380, 1500, 360, 2100); c.fill();
-  c.beginPath(); c.moveTo(720, 2100); c.quadraticCurveTo(640, 1400, PHC[0] + PHS * 0.2, PHC[1] + PHS * 0.42); c.lineTo(PHC[0] + PHS * 0.32, PHC[1] + PHS * 0.36); c.quadraticCurveTo(820, 1400, 900, 2100); c.fill();
-  if (lit(p)) { c.strokeStyle = "rgba(90,56,30,0.45)"; c.lineWidth = 1; for (let i = 0; i < 26; i++) { const q = hash(i * 3.7), x = lerp(240, PHC[0] - 60, q) + 30 * hash(i), y = lerp(1900, PHC[1] + 200, q); c.beginPath(); c.moveTo(x, y); c.lineTo(x + 4, y - 6); c.stroke(); } } // arm hair
-  c.fillStyle = slv; c.beginPath(); c.moveTo(120, 2100); c.quadraticCurveTo(170, 1800, 220, 1700); c.lineTo(400, 1720); c.quadraticCurveTo(390, 1900, 400, 2100); c.fill(); // short sleeve hem (near arm)
-  c.fillStyle = pc(p, "#2a2c30", "#04070e"); c.fillRect(PHC[0] - PHS * 0.2, PHC[1] + PHS * 0.5, 70, 26); c.fillStyle = pc(p, "#7a8a9a", "#1a2440"); c.fillRect(PHC[0] - PHS * 0.2 + 16, PHC[1] + PHS * 0.5 + 4, 38, 18); // sports watch on the wrist
 }
 function phoneTrail(k: C2, p: Pal) {
   // the empty trail winding up to a bend behind a buttress tree; rope rail; roots; forest walls
@@ -800,7 +800,9 @@ function phoneTrail(k: C2, p: Pal) {
   k.fillStyle = MUD(p); k.beginPath(); k.moveTo(380, 2100); k.bezierCurveTo(460, 1500, 760, 1200, 620, 980); k.quadraticCurveTo(600, 860, 720, 800); k.lineTo(760, 806); k.quadraticCurveTo(660, 880, 700, 990); k.bezierCurveTo(860, 1240, 700, 1600, 820, 2100); k.closePath(); k.fill();
   k.fillStyle = SOIL(p); k.fillRect(-250, 1900, 1580, 200);
   litter(k, p, -250, 1330, 820, 2100, 600, 111, 1.4);
-  for (let i = 0; i < 9; i++) { const y = 1000 + i * 110, x = 560 + 140 * Math.sin(i * 0.8); root(k, p, [[x - 160, y + 10], [x - 40, y - 6], [x + 80, y + 4], [x + 200, y - 4]], 16 + i * 3, 8 + i, i % 2 ? BARK(p) : BARK2(p), 700 + i); }
+  for (let i = 0; i < 8; i++) { const y = 990 + i * 120 + 40 * hash(i * 2.1), x = 560 + 140 * Math.sin(i * 0.8) + 60 * (hash(i) - 0.5), a = (hash(i * 3.3) - 0.5) * 0.5, l0 = 120 + 100 * hash(i * 4.1), l1 = 140 + 120 * hash(i * 5.7), w = 14 + i * 3 + 8 * hash(i);
+    root(k, p, [[x - l0, y + 10 - a * l0 + 12 * hash(i + 1)], [x - l0 * 0.4, y - 8 - a * l0 * 0.4], [x + l1 * 0.3, y + 6 + a * l1 * 0.3], [x + l1 * 0.7, y - 6 + a * l1 * 0.7], [x + l1, y + 14 + a * l1]], w, w * 0.4, i % 2 ? BARK(p) : BARK2(p), 700 + i);
+    if (i % 3 === 1) root(k, p, [[x + 20, y + 4], [x + 90, y + 40], [x + 170, y + 60 + 30 * hash(i)]], w * 0.6, w * 0.25, BARK2(p), 730 + i); }
   trunk(k, p, 860, 830, 230, -300, 120, BARK2(p), 0.9);
   trunk(k, p, 140, 1100, 160, -300, 121, BARK(p), 0.7);
   for (let i = 0; i < 10; i++) fern(k, p, i < 5 ? 150 + i * 40 : 900 + (i - 5) * 50, 1250 + (i % 5) * 120, 260, i < 5 ? -0.8 : Math.PI + 0.8, 0, i % 2 ? LEAF(p) : LEAF2(p), 3);
@@ -819,9 +821,9 @@ function phoneShot(): Shot {
         if (seg === 0) {
           L(0.85); phoneBody(c, p, t);
           // his face above (profile looking down at the phone): cap brim, screen light on the chin, a sweat bead sliding down the temple
-          { const hx = 830, hy = 470 + 3 * Math.sin(((t - PA) / 3.2) * TAU); c.fillStyle = pc(p, "#c89a74", "#141a2c"); c.beginPath(); c.moveTo(800, 560); c.quadraticCurveTo(780, 620, 790, 660); c.lineTo(900, 660); c.quadraticCurveTo(880, 600, 880, 540); c.fill(); // neck
-            drawHead(c, hx, hy, 230, pc(p, "#c89a74", "#141a2c"), { ...STAN_LOOK, hairFill: pc(p, "#2a3040", "#05080f"), line: lit(p) ? "#3a2416" : undefined }, { pitch: 0.5, dir: -1, blink: Math.pow(pos(Math.sin(t * 1.9)), 40), gaze: -0.6 });
-            const sq = ((t - PA) * 0.12) % 1; c.fillStyle = pc(p, "rgba(255,255,250,0.85)", "rgba(150,180,230,0.5)"); c.beginPath(); c.ellipse(hx + 48, hy - 20 + sq * 70, 3, 5, 0, 0, TAU); c.fill(); }
+          { const hx = 930, hy = 300 + 4 * Math.sin(((t - PA) / 3.2) * TAU); c.fillStyle = pc(p, "#c89a74", "#141a2c"); c.beginPath(); c.moveTo(850, 470); c.quadraticCurveTo(820, 600, 790, 700); c.lineTo(1100, 720); c.quadraticCurveTo(1060, 600, 1040, 460); c.fill(); // neck
+            drawHead(c, hx, hy, 600, pc(p, "#c89a74", "#141a2c"), { ...STAN_LOOK, hairFill: pc(p, "#2a3040", "#05080f"), line: lit(p) ? "#3a2416" : undefined }, { pitch: 0.5, dir: -1, blink: Math.pow(pos(Math.sin(t * 1.9)), 40), gaze: -0.6 });
+            const sq = ((t - PA) * 0.12) % 1; c.fillStyle = pc(p, "rgba(255,255,250,0.85)", "rgba(150,180,230,0.5)"); c.beginPath(); c.ellipse(hx + 120, hy - 40 + sq * 160, 5, 8, 0, 0, TAU); c.fill(); }
           L(1); const taps = [UPDATE - 0.9, UPDATE - 0.55, UPDATE - 0.18];
           phoneHands(c, p, PHC[0], PHC[1], PHS, { t, screen: "sent", glow: 0.95, taps, tilt: -0.06 + 0.02 * Math.sin(t * 0.6), seed: 3 });
           // a mosquito circling then landing on the wrist; signal: a faint 'sent' tick glow pulse after the send
@@ -844,7 +846,7 @@ function phoneShot(): Shot {
     lights: (u, t) => {
       const seg = pSeg(t);
       if (seg === 0) { const tapG = 0.08 * Math.max(...[UPDATE - 0.9, UPDATE - 0.55, UPDATE - 0.18].map((a) => Math.exp(-Math.pow((t - a) / 0.08, 2))));
-        return [{ k: "spot", x: PHC[0], y: PHC[1], r: 520, i: 0.75 + tapG, col: PHONE }, { k: "spot", x: 820, y: 560, r: 280, i: 0.55, col: PHONE }, { k: "spot", x: 540, y: 300, r: 900, i: 0.25, col: JUNGLE }, { k: "cone", ox: 1100, oy: -300, tx: 820, ty: 900, w: 200, r: 300, i: 0.3, col: NOON_L, beam: 0.4 }]; }
+        return [{ k: "spot", x: PHC[0], y: PHC[1], r: 520, i: 0.75 + tapG, col: PHONE }, { k: "spot", x: 820, y: 420, r: 420, i: 0.6, col: PHONE }, { k: "spot", x: 540, y: 300, r: 900, i: 0.25, col: JUNGLE }, { k: "cone", ox: 1100, oy: -300, tx: 820, ty: 900, w: 200, r: 300, i: 0.3, col: NOON_L, beam: 0.4 }]; }
       if (seg === 1) return [{ k: "spot", x: 540, y: 840, r: 700, i: 0.85, col: PHONE }, { k: "spot", x: 540, y: 400, r: 800, i: 0.15, col: JUNGLE }];
       const fade = 1 - sst(P_WIDE, PB, t) * 0.75;
       return [{ k: "spot", x: 600, y: 900, r: 1000, i: 0.32 * fade, col: JUNGLE }, { k: "cone", ox: 1000, oy: -300, tx: 700, ty: 860, w: 160, r: 260, i: 0.5 * fade, col: NOON_L, beam: 0.6 * fade }, { k: "spot", x: 600, y: 1500, r: 800, i: 0.18 * fade, col: JUNGLE }];
@@ -860,7 +862,7 @@ const KJ: Pj = { f: 1150, hy: 520, hc: 1.5, cx: 540 };
 const KJ2: Pj = { f: 1150, hy: 560, hc: 1.5, cx: 540 };
 const kSeg = (t: number) => (t < OPERASI ? 0 : 1);
 const walkM = (t: number, t0: number) => { const a = walkPhase(t0) ?? 0, b = walkPhase(t); return b === null ? 0 : walkDistance(Math.max(0, b - a), 1.7, { stride: 0.85 }); };
-const FR_A = { Z: 3.2, X0: -1.9 }, FR_B = { Z: 3.7, X: 1.15 }, CAR = { Z: 4.7, X: 0.15 };
+const FR_A = { Z: 3.2, X0: -1.3 }, FR_B = { Z: 3.7, X: 1.15 }, CAR = { Z: 4.7, X: 0.15 };
 const WALK0 = 18.03;
 const frA_X = (t: number) => FR_A.X0 + walkM(t, WALK0);
 const sweep = (t: number, i: number) => (t < KERETA ? 0.5 * Math.sin(t * 0.9 + i * 2) : 0);
@@ -878,7 +880,8 @@ function carPark(k: C2, p: Pal) {
   { const [x, y] = PJ(KJ, -4.2, 0, 11), s = SC(KJ, 11); k.fillStyle = pc(p, "#3a3a3a", "#05080f"); k.fillRect(x - 0.05 * s, y - 5 * s, 0.1 * s, 5 * s); k.fillRect(x - 0.05 * s, y - 5 * s, 0.9 * s, 0.08 * s); k.fillStyle = pc(p, "#ffe0a0", "#6a5030"); k.beginPath(); k.ellipse(x + 0.8 * s, y - 4.9 * s, 0.18 * s, 0.06 * s, 0, 0, TAU); k.fill(); } // lamp post
   { const [x, y] = PJ(KJ, 3.4, 0, 8), s = SC(KJ, 8); k.fillStyle = pc(p, "#4a6a4a", "#08101e"); k.fillRect(x, y - 0.9 * s, 0.5 * s, 0.9 * s); k.fillStyle = pc(p, "#2a3a2a", "#04080f"); k.fillRect(x - 0.03 * s, y - 0.95 * s, 0.56 * s, 0.07 * s); } // bin
   // the start-of-trail opening at the right (dark gap in the forest, two posts)
-  { const [x, y] = PJ(KJ, 4.5, 0, 12), s = SC(KJ, 12); k.fillStyle = pc(p, "#141a14", "#010205"); k.beginPath(); k.ellipse(x, y - 1.4 * s, 1.1 * s, 1.6 * s, 0, 0, TAU); k.fill(); k.fillStyle = pc(p, "#8a7050", "#0a1020"); k.fillRect(x - 1.1 * s, y - 1.2 * s, 0.12 * s, 1.2 * s); k.fillRect(x + 1.0 * s, y - 1.2 * s, 0.12 * s, 1.2 * s); }
+  { const [x, y] = PJ(KJ, 4.5, 0, 12), s = SC(KJ, 12); const og = k.createRadialGradient(x, y - 1.0 * s, 0, x, y - 1.0 * s, 1.4 * s); og.addColorStop(0, pc(p, "rgba(20,26,20,0.75)", "rgba(1,2,5,0.7)")); og.addColorStop(1, "rgba(0,0,0,0)"); k.fillStyle = og; k.fillRect(x - 1.5 * s, y - 2.5 * s, 3 * s, 2.6 * s);
+    k.fillStyle = pc(p, "#7a6448", "#0a1020"); for (let i = 0; i < 4; i++) k.fillRect(x - 0.6 * s + i * 0.05 * s, y - 0.1 * s - i * 0.18 * s, 1.2 * s - i * 0.1 * s, 0.06 * s); k.fillStyle = pc(p, "#8a7050", "#0a1020"); k.fillRect(x - 1.1 * s, y - 1.2 * s, 0.12 * s, 1.2 * s); k.fillRect(x + 1.0 * s, y - 1.2 * s, 0.12 * s, 1.2 * s); } // first log steps of the trail + posts
 }
 function sarPost(k: C2, p: Pal) {
   // SAR command post (Z 4-12): tent with table, map board, radios, generator, floodlight tripod, stretcher, ropes, cones, tape; the Bomba truck
@@ -919,7 +922,7 @@ function sarPost(k: C2, p: Pal) {
   }
   // generator (Z 6) with cable, floodlight tripod (Z 5.6), stretcher leaning on the truck, coiled ropes, cones, red-white tape posts
   { const Z = 6.4, s = SC(KJ2, Z), [x, y] = PJ(KJ2, 0.6, 0, Z); k.fillStyle = pc(p, "#c8a030", "#14121c"); k.fillRect(x, y - 0.55 * s, 0.8 * s, 0.55 * s); k.fillStyle = pc(p, "#2a2a2a", "#04070e"); k.fillRect(x + 0.05 * s, y - 0.5 * s, 0.7 * s, 0.08 * s); k.strokeStyle = k.fillStyle; k.lineWidth = 2; k.beginPath(); k.moveTo(x, y - 0.1 * s); k.bezierCurveTo(x - 0.6 * s, y + 0.2 * s, x - 1.2 * s, y - 0.1 * s, ...PJ(KJ2, -0.75, 0, 5.6)); k.stroke(); }
-  { const Z = 5.6, s = SC(KJ2, Z), [x, y] = PJ(KJ2, -0.75, 0, Z); k.strokeStyle = pc(p, "#5a5a5a", "#0a1020"); k.lineWidth = 0.035 * s; k.beginPath(); k.moveTo(x, y - 2.4 * s); k.lineTo(x - 0.35 * s, y); k.moveTo(x, y - 2.4 * s); k.lineTo(x + 0.35 * s, y); k.moveTo(x, y - 2.4 * s); k.lineTo(x + 0.05 * s, y + 0.05 * s); k.stroke(); k.fillStyle = pc(p, "#3a3a3a", "#05080f"); k.fillRect(x - 0.22 * s, y - 2.62 * s, 0.44 * s, 0.28 * s); k.fillStyle = pc(p, "#fff4d8", "#7a7050"); k.fillRect(x - 0.18 * s, y - 2.58 * s, 0.36 * s, 0.2 * s); }
+  { const Z = 5.6, s = SC(KJ2, Z), [x, y] = PJ(KJ2, -0.75, 0, Z); k.strokeStyle = pc(p, "#5a5a5a", "#0a1020"); k.lineWidth = 0.035 * s; k.beginPath(); k.moveTo(x, y - 1.8 * s); k.lineTo(x - 0.35 * s, y); k.moveTo(x, y - 1.8 * s); k.lineTo(x + 0.35 * s, y); k.moveTo(x, y - 1.8 * s); k.lineTo(x + 0.05 * s, y + 0.05 * s); k.stroke(); k.fillStyle = pc(p, "#3a3a3a", "#05080f"); k.fillRect(x - 0.22 * s, y - 2.02 * s, 0.44 * s, 0.28 * s); k.fillStyle = pc(p, "#fff4d8", "#7a7050"); k.fillRect(x - 0.18 * s, y - 1.98 * s, 0.36 * s, 0.2 * s); }
   { const Z = 9.6, s = SC(KJ2, Z), [x, y] = PJ(KJ2, 4.4, 0, Z); k.save(); k.translate(x, y); k.rotate(-0.25); k.fillStyle = pc(p, "#e07a2a", "#1a1222"); k.fillRect(-0.3 * s, -2.1 * s, 0.6 * s, 2.1 * s); k.strokeStyle = pc(p, "#2a2a2a", "#04070e"); k.lineWidth = 2; for (let i = 1; i < 7; i++) { k.beginPath(); k.moveTo(-0.3 * s, -i * 0.3 * s); k.lineTo(0.3 * s, -i * 0.3 * s); k.stroke(); } k.restore(); } // basket stretcher
   for (const [X, Z] of [[-1.6, 4.4], [2.4, 5.0]] as P2[]) { const [x, y] = PJ(KJ2, X, 0, Z), s = SC(KJ2, Z); k.strokeStyle = pc(p, "#d8c8a0", "#1a2440"); k.lineWidth = 0.035 * s; for (let i = 0; i < 6; i++) { k.beginPath(); k.ellipse(x, y - 0.08 * s - i * 0.035 * s, 0.32 * s, 0.09 * s, 0, 0, TAU); k.stroke(); } } // coiled ropes
   for (const [X, Z] of [[1.2, 3.8], [3.0, 4.4], [-5.0, 6]] as P2[]) { const [x, y] = PJ(KJ2, X, 0, Z), s = SC(KJ2, Z); k.fillStyle = pc(p, "#e86a2a", "#1a1222"); k.beginPath(); k.moveTo(x - 0.15 * s, y); k.lineTo(x, y - 0.5 * s); k.lineTo(x + 0.15 * s, y); k.fill(); k.fillStyle = pc(p, "#f4ecda", "#2a3450"); k.fillRect(x - 0.07 * s, y - 0.3 * s, 0.14 * s, 0.07 * s); } // cones
@@ -945,16 +948,16 @@ function carShot(): Shot {
         { const q = (t - KA) / 3; flyer(c, lerp(-100, 1180, q), 300 + 60 * Math.sin(q * 4), 18, 0.5 + 0.5 * Math.sin(t * 3.4), pc(p, "#141420", "#020308"), true); }
         L(1);
         // HIS CAR (dew on it, revealed by the torches at [kereta]); dew glints brighten in the beams
-        { const s = SC(KJ, CAR.Z), [x, y] = PJ(KJ, CAR.X, 0, CAR.Z), Lc = 4.0 * s; groundShadow(c, p, x, y + 4, Lc * 0.52, 0.05 * Lc, 0.55);
+        { const s = SC(KJ, CAR.Z), [x, y] = PJ(KJ, CAR.X, 0, CAR.Z), Lc = 2.2 * 1.7 * s; groundShadow(c, p, x, y + 4, Lc * 0.52, 0.05 * Lc, 0.55);
           kereta(c, p, x, y, Lc, pc(p, "#8a8e96", "#0c1426"), { t, dir: -1, headlight: 0, door: 0, dusty: 0.6 });
-          const rv = sst(KERETA - 0.3, KERETA + 0.5, t); for (let i = 0; i < 60; i++) { const dx = (hash(i * 3.7) - 0.5) * 0.62 * Lc, dy = 0.2 * Lc + hash(i * 5.3) * 0.14 * Lc, g = (0.25 + 0.75 * rv) * (0.4 + 0.6 * Math.pow(pos(Math.sin(t * 1.3 + i * 2.1)), 3)); c.fillStyle = pc(p, `rgba(255,252,240,${0.8 * g})`, `rgba(160,190,240,${0.4 * g})`); c.beginPath(); c.arc(x + dx, y - dy, 1.2 + 1.4 * hash(i), 0, TAU); c.fill(); }
-          for (let i = 0; i < 5; i++) leaf(c, p, x + (hash(i * 9.1) - 0.5) * 0.5 * Lc, y - 0.355 * Lc + 2, 14, hash(i) * 3, 0.35, pc(p, "#9a7a48", "#0e1628"), false); } // fallen leaves on the roof
+          const rv = sst(KERETA - 0.3, KERETA + 0.5, t); for (let i = 0; i < 60; i++) { const dx = -lerp(-0.42, 0.17, hash(i * 3.7)) * Lc, dy = 0.3 * Lc + hash(i * 5.3) * 0.09 * Lc, g = (0.25 + 0.75 * rv) * (0.4 + 0.6 * Math.pow(pos(Math.sin(t * 1.3 + i * 2.1)), 3)); c.fillStyle = pc(p, `rgba(255,252,240,${0.8 * g})`, `rgba(160,190,240,${0.4 * g})`); c.beginPath(); c.arc(x + dx, y - dy, 1.2 + 1.4 * hash(i), 0, TAU); c.fill(); }
+          for (let i = 0; i < 5; i++) leaf(c, p, x + (hash(i * 9.1) - 0.5) * 0.5 * Lc, y - 0.405 * Lc + 2, 14, hash(i) * 3, 0.35, pc(p, "#9a7a48", "#0e1628"), false); } // fallen leaves on the roof
         // friend B (Z 3.7): torch, then the phone at his ear after [kereta]; friend A walks toward the car with his torch on it
         { const s = SC(KJ, FR_B.Z), [x, y] = PJ(KJ, FR_B.X, 0, FR_B.Z), Hp = 1.72 * s, ph = t > KERETA + 0.5; groundShadow(c, p, x, y + 3, 0.17 * Hp, 0.02 * Hp, 0.45);
-          JK[1] = kawan(c, p, x, y, Hp, p.fig, { dir: -1, torchOn: ph ? 0 : 1, head: 0.05, idle: { t, seed: 4, amount: 0.5 } }, { t, seed: 4, act: ph ? "phone" : "torch" }); }
+          JK[1] = kawan(c, p, x, y, Hp, p.fig, { dir: -1, torchOn: ph ? 0 : 1, head: 0.05, idle: { t, seed: 8, amount: 0.5 } }, { t, seed: 8, act: ph ? "phone" : "torch" }); }
         { const s = SC(KJ, FR_A.Z), X = frA_X(t), [x, y] = PJ(KJ, X, 0, FR_A.Z), Hp = 1.7 * s, wp = walkPhase(t); groundShadow(c, p, x, y + 3, 0.17 * Hp, 0.02 * Hp, 0.45);
-          JK[0] = kawan(c, p, x, y, Hp, p.fig, { dir: 1, walk: t >= WALK0 ? wp ?? undefined : undefined, stride: 0.85, torchOn: 1, head: 0.08 + 0.1 * sweep(t, 0), idle: { t, seed: 2, amount: 0.5 } }, { t, seed: 2, act: "torch" }); }
-        L(1.4); { const y0 = 1500; c.fillStyle = pc(p, "#5a5040", "#05080f"); c.fillRect(-250, y0, 1580, 600); litter(c, p, -250, 1330, y0, 2030, 50, 151, 2); }
+          JK[0] = kawan(c, p, x, y, Hp, p.fig, { dir: 1, walk: t >= WALK0 ? wp ?? undefined : undefined, stride: 0.85, torchOn: 1, head: 0.08 + 0.1 * sweep(t, 0), idle: { t, seed: 5, amount: 0.5 } }, { t, seed: 5, act: "torch" }); }
+        L(1.4); litter(c, p, -250, 1330, 1500, 2030, 50, 151, 2);
         fg(c, p, L, () => { fern(c, p, -60, 1300, 380, -0.5, 0.5 * Math.sin(t * 0.6) * br, p.fig, 6); fern(c, p, 1150, 1500, 340, Math.PI + 0.6, 0.4 * Math.sin(t * 0.7) * br, p.fig, 6); }, 8);
         return;
       }
@@ -963,7 +966,7 @@ function carShot(): Shot {
       fogBand(c, p, PJ(KJ2, 0, 0, 14)[1] - 40, 70, lit(p) ? 0.25 : 0.3, t, 6);
       // the light bar beacon (slow rotation), its glow sweeping the truck roof; the floodlight with moths; generator vibration haze
       { const s = SC(KJ2, 10), [x, y] = PJ(KJ2, 1.2, 0, 10), r1 = pos(Math.sin((t - OPERASI) * 2.2)), r2 = pos(Math.sin((t - OPERASI) * 2.2 + Math.PI)); glowDot(c, x - 1.1 * s, y - 2.7 * s, 70, 0.8 * r1, "255,70,50"); glowDot(c, x - 0.5 * s, y - 2.7 * s, 70, 0.8 * r2, "255,70,50"); c.fillStyle = `rgba(255,${lit(p) ? 120 : 80},90,${0.5 + 0.5 * Math.max(r1, r2)})`; c.fillRect(x - 1.35 * s, y - 2.74 * s, 1.1 * s, 0.1 * s); }
-      { const [fx, fy] = PJ(KJ2, -0.75, 2.5, 5.6); for (let m = 0; m < 8; m++) { const a = t * (1.3 + 0.2 * m) + m * 1.9; moth(c, p, fx + Math.cos(a) * 40, fy - 10 + Math.sin(a * 1.4) * 26, 3.5, 0.5 + 0.5 * Math.sin(t * 22 + m), Math.sin(a)); } }
+      { const [fx, fy] = PJ(KJ2, -0.75, 1.9, 5.6); for (let m = 0; m < 8; m++) { const a = t * (1.3 + 0.2 * m) + m * 1.9; moth(c, p, fx + Math.cos(a) * 40, fy - 10 + Math.sin(a * 1.4) * 26, 3.5, 0.5 + 0.5 * Math.sin(t * 22 + m), Math.sin(a)); } }
       { const [gx, gy] = PJ(KJ2, 1.0, 0.6, 6.4); for (let i = 0; i < 5; i++) { const q = (t * 0.6 + i / 5) % 1; c.fillStyle = pc(p, `rgba(200,200,190,${0.25 * (1 - q)})`, `rgba(70,80,100,${0.25 * (1 - q)})`); c.beginPath(); c.arc(gx + q * 20, gy - q * 50, 4 + q * 10, 0, TAU); c.fill(); } }
       fireflies(c, t, 6, 0, 1080, 560, 700, 61, 0.3 + 0.5 * cr);
       // the beacon's red sweep on the puddles
@@ -980,7 +983,7 @@ function carShot(): Shot {
       people.push({ Z: 3.4, draw: () => { const s = SC(KJ2, 3.4), Hp = 1.7 * s, [x, y] = PJ(KJ2, 1.9, 0, 3.4); groundShadow(c, p, x, y + 3, 0.17 * Hp, 0.02 * Hp, 0.45); penyelamat(c, p, x, y, Hp, p.fig, { dir: -1, head: 0.25, idle: { t, seed: 33, amount: 0.5 } }, { t, seed: 33, act: "stand" }); } });
       people.push({ Z: 5.0, draw: () => { const s = SC(KJ2, 5.0), Hp = 1.74 * s, [x, y] = PJ(KJ2, 3.1, 0, 5.0); groundShadow(c, p, x, y + 3, 0.17 * Hp, 0.02 * Hp, 0.45); const q = settle(t, OPERASI + 0.5, OPERASI + 1.4, 0, 1); penyelamat(c, p, x, y, Hp, p.fig, { dir: 1, idle: { t, seed: 35, amount: 0.5 } }, { t, seed: 35, act: q > 0.5 ? "point" : "torch" }); } });
       people.sort((a, b) => b.Z - a.Z).forEach((q) => q.draw());
-      L(1.4); { const y0 = 1560; c.fillStyle = pc(p, "#5a5040", "#05080f"); c.fillRect(-250, y0, 1580, 600); litter(c, p, -250, 1330, y0, 2030, 40, 161, 2); }
+      L(1.4); litter(c, p, -250, 1330, 1560, 2030, 40, 161, 2);
       fg(c, p, L, () => { c.fillRect(1040, -100, 50, 1500); fern(c, p, -60, 1250, 360, -0.4, 0.4 * Math.sin(t * 0.6) * br, p.fig, 6); }, 8);
     },
     lights: (u, t) => {
@@ -989,10 +992,10 @@ function carShot(): Shot {
         const [lx, ly] = PJ(KJ, -4.2, 4.9, 11);
         const ls: Light[] = [{ k: "spot", x: 700, y: 250, r: 800, i: 0.25, col: MOON }, { k: "spot", x: 540, y: 1000, r: 900, i: 0.12, col: MOON }, { k: "spot", x: lx + 50, y: ly + 120, r: 260, i: 0.45, col: WARM }];
         ls.push({ k: "spot", x: cx, y: cy - 0.25 * 4 * s, r: 380, i: 0.15 + 0.5 * rv, col: TORCH });
-        JK.forEach((J, i) => { if (!J || i > 1) return; if (i === 1 && t > KERETA + 0.5) return; const L0 = torchConeOf(J, 520, 150, 0.8 * flick(t + i), TORCH, 0.7); if (L0) ls.push(L0); });
+        JK.forEach((J, i) => { if (!J || i > 1) return; if (i === 1 && t > KERETA + 0.5) return; const L0 = torchConeOf(J, 520, 150, 0.8 * flick(t + i), TORCH, 0.7); if (L0 && L0.k === "cone") { const sw0 = 0.5 + 0.5 * Math.sin(t * 0.9 + i * 2), aim = sst(KERETA - 0.5, KERETA + 0.3, t), gx = lerp(lerp(150, 950, sw0), cx + (i ? 0.15 : -0.12) * 3.74 * s, aim), gy = lerp(PJ(KJ, 0, 0, 6)[1], cy - 0.3 * 3.74 * s, aim); ls.push({ ...L0, tx: gx, ty: gy }); } });
         return ls;
       }
-      const s = SC(KJ2, 10), [bx, by] = PJ(KJ2, 1.2, 0, 10), r1 = pos(Math.sin((t - OPERASI) * 2.2)), r2 = pos(Math.sin((t - OPERASI) * 2.2 + Math.PI)), [fx, fy] = PJ(KJ2, -0.75, 2.5, 5.6), [tx, ty] = PJ(KJ2, -1.9, 0, 5.2);
+      const s = SC(KJ2, 10), [bx, by] = PJ(KJ2, 1.2, 0, 10), r1 = pos(Math.sin((t - OPERASI) * 2.2)), r2 = pos(Math.sin((t - OPERASI) * 2.2 + Math.PI)), [fx, fy] = PJ(KJ2, -0.75, 1.9, 5.6), [tx, ty] = PJ(KJ2, -1.9, 0, 5.2);
       const ls: Light[] = [{ k: "spot", x: 600, y: 250, r: 800, i: 0.2, col: MOON },
         { k: "spot", x: bx - 1.1 * s, y: by - 2.6 * s, r: 520, i: 0.6 * r1, col: BEACON }, { k: "spot", x: bx - 0.5 * s, y: by - 2.6 * s, r: 520, i: 0.6 * r2, col: BEACON },
         { k: "cone", ox: fx, oy: fy, tx: fx + 140, ty: PJ(KJ2, 0, 0, 4.2)[1], w: 330, r: 420, i: 0.85, col: CARLIGHT, beam: 0.5 },
