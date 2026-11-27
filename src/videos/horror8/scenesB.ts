@@ -1246,7 +1246,7 @@ export const SHOTS_B: Shot[] = [
     cam: cuts([{ a: CRA, z0: 1.08, z1: 1.14, cx0: 520, cy0: 900, cx1: 540, cy1: 890 }, { a: C_MED, z0: 1.1, z1: 1.14, cx0: 560, cy0: 980 }, { a: C_TO, z0: 1.12, z1: 1.16, cx0: 580, cy0: 900, cx1: 620, cy1: 820 }], CRB) },
   { name: "found", a: FOA, b: FOB, draw: drawFound, lights: foundLights, dust: 0.5,
     amb: (_u, t) => (t < F_TR ? 0.14 : t < F_LM ? 0.22 : 0.16),
-    cam: cuts([{ a: FOA, z0: 1.2, z1: 1.12, cx0: 620, cy0: 820, cx1: 600, cy1: 1000 }, { a: F_TR, z0: 1.3, z1: 1.05, cx0: 380, cy0: 1000, cx1: 540, cy1: 960 }, { a: F_LM, z0: 1.06, z1: 1.1, cx0: 560, cy0: 920 }], FOB) },
+    cam: cuts([{ a: FOA, z0: 1.2, z1: 1.12, cx0: 620, cy0: 800, cx1: 600, cy1: 870 }, { a: F_TR, z0: 1.3, z1: 1.05, cx0: 380, cy0: 1000, cx1: 540, cy1: 960 }, { a: F_LM, z0: 1.06, z1: 1.1, cx0: 560, cy0: 920 }], FOB) },
   { name: "rumour", a: RUA, b: RUB, draw: drawRumour, lights: rumourLights, tint: "red", dust: 0.2,
     amb: (_u, t) => 0.14 + 0.06 * smokeIn(t),
     cam: (_u, t) => ({ z: move(t, RUA, RUB, 1.06, 1.14), cx: 540, cy: move(t, RUA, RUB, 940, 920), rot: 0.004 * Math.sin(t * 0.3) * smokeIn(t) }) },

@@ -783,12 +783,12 @@ function phoneBack(k: C2, p: Pal) {
 function phoneBody(c: C2, p: Pal, t: number) {
   const br = 6 * Math.sin(((t - PA) / 3.2) * TAU); // breathing
   const shirt = pc(p, "#6c7e94", "#0e1830"), shirt2 = pc(p, "#56677c", "#0a1226"), strap = pc(p, "#2a2c30", "#04070e");
-  c.fillStyle = shirt; c.beginPath(); c.moveTo(640, 640 + br); c.quadraticCurveTo(820, 600 + br, 980, 640 + br); c.lineTo(1200, 900); c.lineTo(1200, 2100); c.lineTo(520, 2100); c.quadraticCurveTo(560, 1300, 640, 640 + br); c.fill();
+  c.fillStyle = shirt; c.beginPath(); c.moveTo(600, -120); c.lineTo(1200, -120); c.lineTo(1200, 900); c.lineTo(1200, 2100); c.lineTo(520, 2100); c.quadraticCurveTo(540, 600, 600, -120); c.fill();
   if (lit(p)) { c.strokeStyle = "rgba(30,34,44,0.45)"; c.lineWidth = 1.4; for (let i = 0; i < 9; i++) { c.beginPath(); c.moveTo(700 + i * 50, 700 + br); c.quadraticCurveTo(690 + i * 52, 1100, 720 + i * 46, 1700); c.stroke(); } // fabric folds
     c.fillStyle = "rgba(30,40,56,0.25)"; c.beginPath(); c.ellipse(860, 900 + br, 90, 140, 0.2, 0, TAU); c.fill(); } // sweat patch
-  c.fillStyle = shirt2; c.beginPath(); c.moveTo(760, 620 + br); c.quadraticCurveTo(820, 660 + br, 900, 620 + br); c.lineTo(880, 600 + br); c.quadraticCurveTo(820, 630 + br, 780, 600 + br); c.fill(); // collar
+  c.fillStyle = shirt2; c.beginPath(); c.moveTo(640, 150 + br); c.quadraticCurveTo(760, 260 + br, 900, 170 + br); c.lineTo(890, 140 + br); c.quadraticCurveTo(760, 220 + br, 660, 130 + br); c.fill(); // collar (V of the neck below the brim)
   // shoulder strap (padded, ladder webbing), sternum strap with a buckle, a carabiner + whistle
-  c.fillStyle = strap; c.beginPath(); c.moveTo(880, 610 + br); c.quadraticCurveTo(820, 900, 760, 1700); c.lineTo(860, 1700); c.quadraticCurveTo(910, 900, 960, 630 + br); c.fill();
+  c.fillStyle = strap; c.beginPath(); c.moveTo(900, -120); c.quadraticCurveTo(820, 900, 760, 1700); c.lineTo(860, 1700); c.quadraticCurveTo(930, 900, 1000, -120); c.fill();
   if (lit(p)) { c.strokeStyle = "rgba(160,160,150,0.5)"; c.lineWidth = 1; for (let i = 0; i < 16; i++) { const y = 700 + i * 60; c.beginPath(); c.moveTo(800 + (1700 - y) * 0.02, y); c.lineTo(880 + (1700 - y) * 0.06, y); c.stroke(); } }
   c.fillStyle = strap; c.fillRect(640, 1010 + br * 0.6, 200, 18); c.fillStyle = pc(p, "#c8b070", "#1a2440"); c.fillRect(700, 1004 + br * 0.6, 40, 30); c.fillStyle = strap; c.fillRect(708, 1012 + br * 0.6, 24, 14);
   { const sx = 860, sy = 1120 + br * 0.5, sway = 0.12 * Math.sin(t * 1.3); c.save(); c.translate(sx, sy); c.rotate(sway); c.strokeStyle = pc(p, "#d8d0c0", "#2a3858"); c.lineWidth = 5; c.beginPath(); c.ellipse(0, 24, 10, 22, 0, 0, TAU); c.stroke(); c.fillStyle = pc(p, "#e8a040", "#2a2230"); c.fillRect(-6, 48, 12, 34); c.restore(); }
@@ -820,10 +820,11 @@ function phoneShot(): Shot {
         butterfly(c, p, 200 + 600 * ((t - PA) / 3.4), 420 + 40 * Math.sin(t * 1.4), 14, t * 8, 0.2, pc(p, "#d8b050", "#1a2440"));
         if (seg === 0) {
           L(0.85); phoneBody(c, p, t);
-          // his face above (profile looking down at the phone): cap brim, screen light on the chin, a sweat bead sliding down the temple
-          { const hx = 930, hy = 300 + 4 * Math.sin(((t - PA) / 3.2) * TAU); c.fillStyle = pc(p, "#c89a74", "#141a2c"); c.beginPath(); c.moveTo(850, 470); c.quadraticCurveTo(820, 600, 790, 700); c.lineTo(1100, 720); c.quadraticCurveTo(1060, 600, 1040, 460); c.fill(); // neck
-            drawHead(c, hx, hy, 600, pc(p, "#c89a74", "#141a2c"), { ...STAN_LOOK, hairFill: pc(p, "#2a3040", "#05080f"), line: lit(p) ? "#3a2416" : undefined }, { pitch: 0.5, dir: -1, blink: Math.pow(pos(Math.sin(t * 1.9)), 40), gaze: -0.6 });
-            const sq = ((t - PA) * 0.12) % 1; c.fillStyle = pc(p, "rgba(255,255,250,0.85)", "rgba(150,180,230,0.5)"); c.beginPath(); c.ellipse(hx + 120, hy - 40 + sq * 160, 5, 8, 0, 0, TAU); c.fill(); }
+          // no face (tight on chest + phone): only his cap brim peeking in at the top edge, its underside lit by the screen; a sweat drop falls from it
+          { const bob = 4 * Math.sin(((t - PA) / 3.2) * TAU); c.fillStyle = pc(p, "#2a3040", "#05080f"); c.beginPath(); c.moveTo(430, -120); c.lineTo(1180, -120); c.lineTo(1180, 40 + bob); c.quadraticCurveTo(820, 150 + bob, 470, 95 + bob); c.quadraticCurveTo(420, 40 + bob, 430, -120); c.fill();
+            if (lit(p)) { c.strokeStyle = "rgba(220,226,236,0.55)"; c.lineWidth = 2; c.beginPath(); c.moveTo(1180, 30 + bob); c.quadraticCurveTo(820, 138 + bob, 476, 84 + bob); c.stroke(); c.setLineDash([6, 7]); c.strokeStyle = "rgba(200,206,214,0.4)"; c.beginPath(); c.moveTo(1180, 14 + bob); c.quadraticCurveTo(820, 118 + bob, 500, 70 + bob); c.stroke(); c.setLineDash([]); }
+            const ug = c.createLinearGradient(0, 150 + bob, 0, 40 + bob); ug.addColorStop(0, `rgba(170,205,255,${lit(p) ? 0.5 : 0.25})`); ug.addColorStop(1, "rgba(170,205,255,0)"); c.fillStyle = ug; c.beginPath(); c.moveTo(1180, 40 + bob); c.quadraticCurveTo(820, 150 + bob, 470, 95 + bob); c.quadraticCurveTo(820, 110 + bob, 1180, 10 + bob); c.fill(); // screen glow on the brim underside
+            const sq = ((t - PA) * 0.35) % 1; c.fillStyle = pc(p, "rgba(255,255,250,0.85)", "rgba(150,180,230,0.5)"); c.beginPath(); c.ellipse(760, 128 + bob + sq * sq * 700, 4, 7, 0, 0, TAU); c.fill(); }
           L(1); const taps = [UPDATE - 0.9, UPDATE - 0.55, UPDATE - 0.18];
           phoneHands(c, p, PHC[0], PHC[1], PHS, { t, screen: "sent", glow: 0.95, taps, tilt: -0.06 + 0.02 * Math.sin(t * 0.6), seed: 3 });
           // a mosquito circling then landing on the wrist; signal: a faint 'sent' tick glow pulse after the send
@@ -831,7 +832,7 @@ function phoneShot(): Shot {
           if (t > UPDATE) glowDot(c, PHC[0] + PHS * 0.12, PHC[1] + PHS * 0.1, 90, 0.25 * (1 - sst(UPDATE, UPDATE + 0.8, t)), "190,220,255");
           fg(c, p, L, () => { fern(c, p, -80, 1500, 420, -0.6, 0.5 * Math.sin(t * 0.6) * br, p.fig, 6); }, 9);
         } else {
-          L(1); phoneHands(c, p, 540, 840, 640, { t, screen: "nosignal", glow: 0.9, tilt: 0.02, seed: 3 });
+          L(1); phoneHands(c, p, 540, 790, 580, { t, screen: "nosignal", glow: 0.9, tilt: 0.02, seed: 3 });
         }
         return;
       }
@@ -846,7 +847,7 @@ function phoneShot(): Shot {
     lights: (u, t) => {
       const seg = pSeg(t);
       if (seg === 0) { const tapG = 0.08 * Math.max(...[UPDATE - 0.9, UPDATE - 0.55, UPDATE - 0.18].map((a) => Math.exp(-Math.pow((t - a) / 0.08, 2))));
-        return [{ k: "spot", x: PHC[0], y: PHC[1], r: 520, i: 0.75 + tapG, col: PHONE }, { k: "spot", x: 820, y: 420, r: 420, i: 0.6, col: PHONE }, { k: "spot", x: 540, y: 300, r: 900, i: 0.25, col: JUNGLE }, { k: "cone", ox: 1100, oy: -300, tx: 820, ty: 900, w: 200, r: 300, i: 0.3, col: NOON_L, beam: 0.4 }]; }
+        return [{ k: "spot", x: PHC[0], y: PHC[1], r: 520, i: 0.75 + tapG, col: PHONE }, { k: "spot", x: 760, y: 140, r: 380, i: 0.5, col: PHONE }, { k: "spot", x: 540, y: 300, r: 900, i: 0.25, col: JUNGLE }, { k: "cone", ox: 1100, oy: -300, tx: 820, ty: 900, w: 200, r: 300, i: 0.3, col: NOON_L, beam: 0.4 }]; }
       if (seg === 1) return [{ k: "spot", x: 540, y: 840, r: 700, i: 0.85, col: PHONE }, { k: "spot", x: 540, y: 400, r: 800, i: 0.15, col: JUNGLE }];
       const fade = 1 - sst(P_WIDE, PB, t) * 0.75;
       return [{ k: "spot", x: 600, y: 900, r: 1000, i: 0.32 * fade, col: JUNGLE }, { k: "cone", ox: 1000, oy: -300, tx: 700, ty: 860, w: 160, r: 260, i: 0.5 * fade, col: NOON_L, beam: 0.6 * fade }, { k: "spot", x: 600, y: 1500, r: 800, i: 0.18 * fade, col: JUNGLE }];
