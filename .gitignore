@@ -5,3 +5,4 @@ public/*.wav
 *.mp3
 *.wav
 .env*
+graphify-out/

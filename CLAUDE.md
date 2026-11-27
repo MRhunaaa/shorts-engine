@@ -11,3 +11,10 @@ Remotion project that renders vertical Shorts fully from canvas code. One compos
 - Characters are code-drawn (side-view rig in `src/videos/horror2/rig.ts`, cast in `src/videos/horror3/cast.ts`).
 - Big builds: write the contract files first (types.ts, kit.ts, cast.ts signatures, BRIEF.md), then split shots across parallel agents, one file each, each doing QA stills on cue frames; the lead checks sizes, text zones and oddities before the full render.
 - True-story episodes: only facts the sources support, documentary voice, never claim the supernatural as fact; list sources.
+
+## Token-safe workflow (user rule, 2026-11-27): graphify + Obsidian vault on EVERY prompt
+1. Start of every task: `scripts/graph_refresh.sh` (rebuilds `graphify-out/graph.json` for the engine and `../vault/graphify-out/` for the vault).
+2. Find code with the graph, not by reading whole files: `graphify query "<question>" --budget 1500`, `graphify explain "<symbol>"`, `graphify path "A" "B"`, `graphify affected "X"`. Read only the line ranges the graph points to.
+3. Find project knowledge in the vault the same way: `graphify query "<topic>" --graph ../vault/graphify-out/graph.json`, then `graphify section "<heading>" --graph ../vault/graphify-out/graph.json` for the exact note text.
+4. End of every task: update the vault (HOME status board, video note, Production Log & Costs, Lessons Learned, Analytics) and re-run `scripts/graph_refresh.sh`.
+5. Token safety never lowers quality: the quality bar (rig v4, 80+ details/shot, typography v2, natural Malay, QA stills on cue frames) stays the same.
