@@ -232,9 +232,9 @@ const HookCard: React.FC<{ t: number }> = ({ t }) => {
   if (t >= HOOK_B) return null;
   const fin = 1 - ss(HOOK_B - 0.35, HOOK_B - 0.05, t), out1 = 1 - ss(CUE("kakakHook") - 0.35, CUE("kakakHook") - 0.05, t);
   const big = (txt: string, top: number, size: number, col: string) => <div style={{ position: "absolute", left: 0, right: 0, top, textAlign: "center",
-    fontFamily: TITLEF, fontWeight: 900, fontSize: size, lineHeight: 1, color: col, letterSpacing: 2, textShadow: "0 0 28px rgba(0,0,0,0.9), 0 5px 0 #000" }}>{txt}</div>;
+    fontFamily: TITLEF, fontWeight: 900, fontSize: size, lineHeight: 1, color: col, letterSpacing: 2, whiteSpace: "nowrap", textShadow: "0 0 28px rgba(0,0,0,0.9), 0 5px 0 #000" }}>{txt}</div>;
   return <AbsoluteFill style={{ opacity: fin }}>
-    <div style={{ opacity: out1 }}>{big("2 BUDAK, 5 TAHUN", 310, 112, "#f4ecda")}{big("HILANG", 450, 170, "#d4141a")}</div>
+    <div style={{ opacity: out1 }}>{big("2 BUDAK, 5 TAHUN", 330, 92, "#f4ecda")}{big("HILANG", 450, 170, "#d4141a")}</div>
     {t >= CUE("kakakHook") - 0.05 && <Stamp text="ADA 'KAKAK' BAWA?" size={76} t0={CUE("kakakHook") - 0.05} t={t} top={430} />}
     <div style={{ position: "absolute", left: 0, right: 0, top: 660, textAlign: "center", opacity: out1, fontFamily: TYPE, fontWeight: 700, fontSize: 30, letterSpacing: 6, color: "#efe6cf", textShadow: "0 0 14px #000" }}>SANTUBONG · KISAH BENAR</div>
   </AbsoluteFill>;
