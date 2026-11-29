@@ -9,7 +9,7 @@ import {
   move, settle, walkPhase, breathPhase, heartPulse, cricketsOn, breeze, flick, mist, win,
 } from "./types";
 import { lit, fogBand, hash, clamp, lerp, cuts, gust } from "./kit";
-import { jaslinda, plasticBag, periukKera, penyelamat, penduduk, sizeFor, walkDistance, headlampOf, SidePose, Joints } from "./cast";
+import { jaslinda, plasticBag, periukKera, penyelamat, penduduk, sizeFor, walkDistance, handAnchor, headlampOf, SidePose, Joints } from "./cast";
 
 const TAU = Math.PI * 2;
 type P2 = [number, number];
@@ -578,11 +578,11 @@ const GREY: RGB = [222, 226, 228];
 /** rounded montane crowns seen from above, rows back (small, pale) to front (big, dark) */
 function crowns(g: C2, p: Pal, y0: number, y1: number, rows: number, seed: number) {
   for (let r = 0; r < rows; r++) {
-    const f = r / (rows - 1), y = lerp(y0, y1, f), s = lerp(26, 120, f * f), col = DF(p, Math.max(0, Math.round(4 - f * 4))), n = Math.ceil((W + 2 * PAD) / (s * 1.4)) + 1;
+    const f = r / (rows - 1), y = lerp(y0, y1, f * (0.6 + 0.4 * f)), s = lerp(30, 150, f * f), col = DF(p, Math.max(0, Math.min(4, Math.round(4.4 - f * 4.4)))), n = Math.ceil((W + 2 * PAD) / (s * 0.95)) + 1;
     for (let i = 0; i < n; i++) {
-      const cx = -PAD + (i + hs(i, seed + r) * 0.6) * s * 1.4, cy = y + (hs(i, seed + r + 50) - 0.5) * s * 0.5;
-      g.fillStyle = col; for (let k = 0; k < 6; k++) { const a = (k / 6) * TAU + r; g.beginPath(); g.arc(cx + Math.cos(a) * s * 0.42, cy + Math.sin(a) * s * 0.22, s * (0.38 + 0.12 * hs(k, seed + i)), 0, TAU); g.fill(); }
-      g.beginPath(); g.arc(cx, cy - s * 0.15, s * 0.45, 0, TAU); g.fill();
+      const cx = -PAD + (i + (hs(i, seed + r) - 0.5) * 0.7) * s * 0.95, cy = y + (hs(i, seed + r + 50) - 0.5) * s * 0.8, sz = 0.8 + 0.45 * hs(i, seed + r + 70);
+      g.fillStyle = col; for (let k = 0; k < 7; k++) { const a = (k / 7) * TAU + r + i; g.beginPath(); g.arc(cx + Math.cos(a) * s * 0.42 * sz, cy + Math.sin(a) * s * 0.26 * sz, s * sz * (0.3 + 0.16 * hs(k, seed + i)), 0, TAU); g.fill(); }
+      g.beginPath(); g.arc(cx, cy - s * 0.2 * sz, s * 0.42 * sz, 0, TAU); g.fill();
       if (lit(p)) { g.strokeStyle = `rgba(250,244,226,${0.15 + 0.3 * f})`; g.lineWidth = Math.max(1, s * 0.03); g.beginPath(); g.arc(cx - s * 0.1, cy - s * 0.2, s * 0.4, Math.PI * 1.1, Math.PI * 1.6); g.stroke(); }
       if (f > 0.4 && hs(i, seed + r + 9) < 0.3) { g.strokeStyle = MOSS(p, i); g.lineWidth = Math.max(1, s * 0.02); for (let k = 0; k < 4; k++) { const bx = cx - s * 0.3 + k * s * 0.2; g.beginPath(); g.moveTo(bx, cy + s * 0.2); g.lineTo(bx + 2, cy + s * (0.45 + 0.2 * hs(k, i))); g.stroke(); } }
       if (f > 0.3 && hs(i, seed + r + 11) < 0.07) { g.strokeStyle = K(p, "#8a8270", "#0e1628"); g.lineWidth = Math.max(1.5, s * 0.04); g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + s * 0.1, cy - s * 0.9); g.lineTo(cx + s * 0.3, cy - s * 1.1); g.moveTo(cx + s * 0.06, cy - s * 0.6); g.lineTo(cx - s * 0.2, cy - s * 0.8); g.stroke(); } // dead snag
@@ -592,7 +592,7 @@ function crowns(g: C2, p: Pal, y0: number, y1: number, rows: number, seed: numbe
 function saBack(g: C2, p: Pal) {
   const sky = g.createLinearGradient(0, -PAD, 0, 900); sky.addColorStop(0, K(p, "#a8a496", "#060a14")); sky.addColorStop(1, K(p, "#d6d0be", "#101a2e")); g.fillStyle = sky; g.fillRect(-PAD, -PAD, W + 2 * PAD, H + 2 * PAD);
   for (let r = 0; r < 3; r++) { const y = 560 + r * 110, col = DF(p, 4 - r); g.fillStyle = col; g.beginPath(); g.moveTo(-PAD, H); for (let x = -PAD; x <= W + PAD; x += 20) g.lineTo(x, y - 160 * Math.pow(Math.sin((x + r * 300) / 520 + r), 2) - 40 * hs(Math.floor(x / 20), r + 3)); g.lineTo(W + PAD, H); g.fill(); }
-  crowns(g, p, 900, 1980, 9, 71);
+  crowns(g, p, 860, 2000, 16, 71);
 }
 const droneAt = (t: number): P2 => [move(t, SEA, S_HE, 330, 640), 700 + 14 * Math.sin(t * 1.1)];
 function drone(c: C2, p: Pal, x: number, y: number, s: number, t: number) {
@@ -620,7 +620,7 @@ function drawSearchA(c: C2, p: Pal, t: number, L: LayerFn) {
   drone(c, p, dx, dy, 1.4, t);
   // downwash: crowns under the drone shiver, a ring of disturbed mist
   const wx = dx + 60, wy = 1240;
-  for (let k = 0; k < 6; k++) leafSpray(c, wx - 200 + k * 80, wy + 40 * Math.sin(k * 1.7), 1.2, -1.6 + 0.3 * Math.sin(k), Math.sin(t * 9 + k) * 1.4, 70 + k, DF(p, 1));
+  c.fillStyle = DF(p, 1); for (let k = 0; k < 14; k++) { const a = (k / 14) * TAU, r = 90 + 50 * hs(k, 77), j = 4 * Math.sin(t * 11 + k * 1.7); c.beginPath(); c.ellipse(wx + Math.cos(a) * r * 1.6 + j, wy + Math.sin(a) * r * 0.35, 9, 3.5, a + j * 0.1, 0, TAU); c.fill(); }
   c.strokeStyle = K(p, "rgba(240,236,224,0.35)", "rgba(110,130,170,0.25)"); c.lineWidth = 2; for (let k = 0; k < 2; k++) { const q = ((t * 0.8 + k * 0.5) % 1); c.beginPath(); c.ellipse(wx, wy, 60 + q * 220, 14 + q * 40, 0, 0, TAU); c.globalAlpha = 1 - q; c.stroke(); c.globalAlpha = 1; }
   for (let k = 0; k < 5; k++) dew(c, p, 140 + k * 200 + 30 * hs(k, 3), 1380 + 120 * hs(k, 4), t, k);
   fogBand(c, p, 1500, 140, 0.45 * mi, t, 9);
@@ -758,3 +758,427 @@ function drawSearchD(c: C2, p: Pal, t: number, L: LayerFn) {
 function searchDLights(t: number): Light[] { return [{ k: "spot", x: 600, y: 1000, r: 650, i: 0.55, col: NOON }, cone([200, -100], [620, 1000], 200, 0.4 + 0.05 * Math.sin(t), NOON, 0.5), { k: "spot", x: 540, y: 1600, r: 600, i: 0.15, col: GREY }]; }
 function drawSearch(c: C2, p: Pal, _u: number, t: number, L: LayerFn) { const s = seSec(t); if (s === 0) drawSearchA(c, p, t, L); else if (s === 1) drawSearchB(c, p, t, L); else if (s === 2) drawSearchC(c, p, t, L); else drawSearchD(c, p, t, L); }
 const searchLights = (_u: number, t: number) => { const s = seSec(t); return s === 0 ? searchALights(t) : s === 1 ? searchBLights(t) : s === 2 ? searchCLights(t) : searchDLights(t); };
+
+// =================================================================================================
+// 2. FOUND (33.31-39.71): late afternoon, a jungle river near Kampung Lubuk Gaharu (Pos Musoh). Two Orang Asli men with a rod and a
+//    cast net walk the gravel bar; [jumpa] they stop, one points across the shallows: far away a small weak figure on the other bank;
+//    [lemah] medium: she staggers in the shallows with the plastic bag of plants; [menangis] she cries, hands at her face, the bag
+//    dropped; a man wades in to help. Faces only at medium distance.
+// =================================================================================================
+const [FOA, FOB] = SHOT_RANGE("found");
+const F_JU = CUE("jumpa"), F_LE = CUE("lemah"), F_ME = CUE("menangis");
+const foSec = (t: number) => (t < F_JU ? 0 : t < F_LE ? 1 : 2);
+const SUNL: RGB = [255, 196, 140];
+const FBANK = 935, FBAR = (x: number) => 1150 + 0.03 * x;
+function foBack(g: C2, p: Pal) {
+  const sky = g.createLinearGradient(0, -PAD, 0, 900); sky.addColorStop(0, K(p, "#b4a688", "#060a14")); sky.addColorStop(1, K(p, "#e2d2b2", "#121a2e")); g.fillStyle = sky; g.fillRect(-PAD, -PAD, W + 2 * PAD, H + 2 * PAD);
+  for (let r = 0; r < 2; r++) { g.fillStyle = DF(p, 4 - r); g.beginPath(); g.moveTo(-PAD, H); for (let x = -PAD; x <= W + PAD; x += 18) g.lineTo(x, 640 + r * 90 - 150 * Math.pow(Math.sin((x + r * 400) / 600 + 0.5), 2) - 25 * hs(Math.floor(x / 18), r + 5)); g.lineTo(W + PAD, H); g.fill(); }
+  canopyBand(g, FBANK - 20, 120, 501, DF(p, 3)); g.fillStyle = DF(p, 3); g.fillRect(-PAD, FBANK - 30, W + 2 * PAD, 40);
+  // Orang Asli stilt huts far on the right bank: bamboo walls, attap roofs, a ladder
+  for (let k = 0; k < 2; k++) { const hx = 820 + k * 150, hy = FBANK - 40 - k * 6, s = 0.9 - k * 0.15; g.fillStyle = DF(p, 2);
+    for (let q = 0; q < 4; q++) g.fillRect(hx - 40 * s + q * 26 * s, hy - 26 * s, 3 * s, 26 * s);
+    g.fillRect(hx - 44 * s, hy - 62 * s, 90 * s, 36 * s); g.beginPath(); g.moveTo(hx - 58 * s, hy - 60 * s); g.lineTo(hx, hy - 100 * s); g.lineTo(hx + 60 * s, hy - 60 * s); g.closePath(); g.fill();
+    if (lit(p)) { g.strokeStyle = "rgba(240,230,200,0.4)"; g.lineWidth = 1; for (let q = 0; q < 8; q++) { g.beginPath(); g.moveTo(hx - 40 * s + q * 11 * s, hy - 60 * s); g.lineTo(hx - 40 * s + q * 11 * s, hy - 28 * s); g.stroke(); } }
+    g.strokeStyle = DF(p, 2); g.lineWidth = 2; g.beginPath(); g.moveTo(hx + 50 * s, hy - 28 * s); g.lineTo(hx + 66 * s, hy + 2); g.stroke(); }
+  for (const [bx, n] of [[60, 9], [380, 7], [640, 8]] as const) bamboo(g, p, bx, FBANK + 4, 460, n, 510 + bx, DF(p, 2));
+  for (let k = 0; k < 3; k++) mossTree(g, p, 200 + k * 260, FBANK + 6, 380 + 80 * hs(k, 3), 520 + k * 9, { col: DF(p, 2), mcol: DF(p, 2), lean: (hs(k, 4) - 0.5) * 0.4, dmax: 3 });
+}
+function foRiver(g: C2, p: Pal) {
+  const wg = g.createLinearGradient(0, FBANK, 0, 1300); wg.addColorStop(0, K(p, "#8e8672", "#0a1222")); wg.addColorStop(0.15, K(p, "#c8bea2", "#132036")); wg.addColorStop(1, K(p, "#a49a80", "#0c1626")); g.fillStyle = wg; g.fillRect(-PAD, FBANK, W + 2 * PAD, 420);
+  g.fillStyle = K(p, "rgba(60,52,36,0.35)", "rgba(2,4,9,0.5)"); g.fillRect(-PAD, FBANK, W + 2 * PAD, 40); // bank reflection
+  if (lit(p)) { g.strokeStyle = "rgba(255,250,236,0.5)"; g.lineWidth = 1.5; for (let k = 0; k < 60; k++) { const x = hs(k, 3) * (W + 2 * PAD) - PAD, y = FBANK + 50 + hs(k, 4) * 200, l = 20 + 60 * hs(k, 5); g.beginPath(); g.moveTo(x, y); g.lineTo(x + l, y); g.stroke(); } }
+  // far gravel spit (where she comes out), boulders in the stream
+  g.fillStyle = K(p, "#b0a68c", "#141c30"); g.beginPath(); g.ellipse(820, FBANK + 30, 260, 22, 0, 0, TAU); g.fill();
+  for (let k = 0; k < 30; k++) { g.fillStyle = K(p, hs(k, 8) > 0.5 ? "#8a8270" : "#c4bca4", "#0e1628"); g.beginPath(); g.ellipse(600 + hs(k, 6) * 440, FBANK + 20 + hs(k, 7) * 26, 4, 2, 0, 0, TAU); g.fill(); }
+  for (let k = 0; k < 9; k++) { const bx = hs(k, 11) * W, by = FBANK + 60 + hs(k, 12) * 170; rock(g, p, bx, by, 14 + 26 * hs(k, 13) * (by - FBANK) / 200, 530 + k); }
+  // near gravel bar + pebbles
+  g.fillStyle = K(p, "#a89c80", "#0f1729"); g.beginPath(); g.moveTo(-PAD, FBAR(-PAD) - 10); for (let x = -PAD; x <= W + PAD; x += 30) g.lineTo(x, FBAR(x) - 14 - 8 * Math.sin(x / 70)); g.lineTo(W + PAD, H + PAD); g.lineTo(-PAD, H + PAD); g.fill();
+  for (let k = 0; k < 420; k++) { const x = hs(k, 21) * (W + 2 * PAD) - PAD, q = hs(k, 22), y = FBAR(x) - 6 + q * 260, s = 2 + 6 * q; g.fillStyle = K(p, ["#8a8270", "#c4bca4", "#6e6656", "#b0a690"][k % 4], k % 3 ? "#0c1424" : "#121b30"); g.beginPath(); g.ellipse(x, y, s, s * 0.55, hs(k, 23), 0, TAU); g.fill(); }
+  // near bank: dark earth, boulders, ferns, a beached bamboo raft, a fish trap
+  g.fillStyle = K(p, "#5a4c36", "#05080f"); g.beginPath(); g.moveTo(-PAD, 1420); g.quadraticCurveTo(540, 1360, W + PAD, 1440); g.lineTo(W + PAD, H + PAD); g.lineTo(-PAD, H + PAD); g.fill();
+  litter(g, p, -PAD, W + PAD, 1400, H + PAD, 300, 2, 3.4, 541);
+  for (let k = 0; k < 6; k++) rock(g, p, 60 + k * 200 + 60 * hs(k, 3), 1420 + 80 * hs(k, 4), 40 + 30 * hs(k, 5), 550 + k);
+  g.save(); g.translate(170, 1370); g.rotate(-0.06); for (let k = 0; k < 7; k++) { g.fillStyle = K(p, k % 2 ? "#a08a58" : "#8a7448", "#0a101e"); g.beginPath(); g.roundRect(-220, k * 11, 440, 10, 5); g.fill(); if (lit(p)) { g.strokeStyle = "rgba(40,30,16,0.6)"; g.lineWidth = 1; for (let n = 0; n < 4; n++) { g.beginPath(); g.moveTo(-200 + n * 120, k * 11); g.lineTo(-200 + n * 120, k * 11 + 10); g.stroke(); } } }
+  g.strokeStyle = K(p, "#4a3a26", "#04070d"); g.lineWidth = 4; for (const xx of [-180, 0, 180]) { g.beginPath(); g.moveTo(xx, -3); g.lineTo(xx + 6, 80); g.stroke(); } g.restore();
+  g.fillStyle = K(p, "#7a6440", "#0a101e"); g.beginPath(); g.ellipse(900, 1400, 34, 22, 0.3, 0, TAU); g.fill(); g.strokeStyle = ink(p); g.lineWidth = 1; for (let k = 0; k < 6; k++) { g.beginPath(); g.moveTo(870 + k * 10, 1384); g.lineTo(872 + k * 10, 1418); g.stroke(); } // bubu trap
+  for (let k = 0; k < 6; k++) fern(g, -60 + k * 230, 1560 + 60 * hs(k, 3), 220 + 60 * hs(k, 4), 0, 560 + k, LEAF(p, k));
+  for (let k = 0; k < 30; k++) tuft(g, hs(k, 571) * (W + 2 * PAD) - PAD, 1440 + hs(k, 572) * 400, 20 + 30 * hs(k, 573), 5, 0.05, LEAF(p, k), 580 + k, 1.6);
+}
+/** live water: drifting highlight dashes, rapids around boulders, sun glints, drifting leaves */
+function waterLive(c: C2, p: Pal, t: number, y0: number, y1: number, seed: number, glints: number) {
+  c.strokeStyle = K(p, "rgba(255,252,240,0.55)", "rgba(150,170,210,0.35)"); c.lineWidth = 1.6; c.beginPath();
+  for (let k = 0; k < 50; k++) { const y = y0 + hs(k, seed) * (y1 - y0), sp = 20 + 30 * hs(k, seed + 1), x = ((hs(k, seed + 2) * 1400 + t * sp) % 1400) - 160, l = 12 + 40 * (y - y0) / (y1 - y0); c.moveTo(x, y); c.lineTo(x + l, y + 1); }
+  c.stroke();
+  for (let k = 0; k < glints; k++) { const x = hs(k, seed + 5) * W, y = y0 + 20 + hs(k, seed + 6) * (y1 - y0 - 40), a = Math.pow(Math.max(0, Math.sin(t * (1.1 + hs(k, seed + 7)) + k * 2.3)), 6); if (a < 0.05) continue; c.fillStyle = K(p, `rgba(255,252,236,${0.9 * a})`, `rgba(255,214,170,${0.55 * a})`); c.beginPath(); c.ellipse(x, y, 7, 1.8, 0, 0, TAU); c.fill(); }
+  for (let k = 0; k < 4; k++) { const x = ((hs(k, seed + 8) * 1300 + t * 26) % 1300) - 110, y = y0 + 40 + hs(k, seed + 9) * (y1 - y0 - 60); c.fillStyle = K(p, "#8a6a3e", "#0e1626"); c.beginPath(); c.ellipse(x, y + 2 * Math.sin(t * 2 + k), 8, 3, 0.2 + 0.3 * Math.sin(t + k), 0, TAU); c.fill(); }
+}
+const FO_M = [{ seed: 91, x0: 0, y: FBAR(300) - 2, net: false }, { seed: 92, x0: -210, y: FBAR(100) + 8, net: true }];
+const FO_STR = 0.75;
+function foMan(c: C2, p: Pal, x: number, y: number, h: number, t: number, seed: number, pose: SidePose, net: boolean, act: "stand" | "point" = "stand") {
+  const J = penduduk(c, p, x, y, h, p.fig, pose, { t, seed, act });
+  const an = handAnchor(J, net ? "F" : "B"), d = pose.dir ?? 1;
+  c.strokeStyle = K(p, "#3a2e1e", "#04070d"); c.lineCap = "round";
+  if (!net) { // bamboo rod over the shoulder, line dangling from the tip
+    const tip: P2 = [an.x + d * 0.55 * h, an.y - 0.62 * h]; c.lineWidth = Math.max(2, 0.008 * h); c.beginPath(); c.moveTo(an.x - d * 0.12 * h, an.y + 0.14 * h); c.lineTo(tip[0], tip[1]); c.stroke();
+    c.strokeStyle = K(p, "rgba(40,30,20,0.6)", "rgba(150,170,210,0.4)"); c.lineWidth = 1; const sw = 0.03 * h * Math.sin(t * 1.4 + seed); c.beginPath(); c.moveTo(tip[0], tip[1]); c.quadraticCurveTo(tip[0] + sw, tip[1] + 0.15 * h, tip[0] + sw * 1.6, tip[1] + 0.28 * h); c.stroke();
+  } else { // folded cast net (jala) hanging over the forearm: lead weights at the hem
+    c.fillStyle = K(p, "rgba(70,60,44,0.8)", "rgba(10,16,30,0.9)"); c.beginPath(); c.moveTo(an.x - 0.03 * h, an.y - 0.01 * h); c.quadraticCurveTo(an.x - 0.07 * h, an.y + 0.14 * h, an.x - 0.02 * h, an.y + 0.24 * h); c.lineTo(an.x + 0.06 * h, an.y + 0.24 * h); c.quadraticCurveTo(an.x + 0.07 * h, an.y + 0.1 * h, an.x + 0.03 * h, an.y - 0.01 * h); c.closePath(); c.fill();
+    c.strokeStyle = K(p, "rgba(240,232,206,0.45)", "rgba(110,130,170,0.3)"); c.lineWidth = 1; for (let k = 0; k < 6; k++) { c.beginPath(); c.moveTo(an.x - 0.04 * h + k * 0.016 * h, an.y); c.lineTo(an.x - 0.03 * h + k * 0.016 * h, an.y + 0.23 * h); c.stroke(); }
+    c.fillStyle = K(p, "#2a2218", "#03050a"); for (let k = 0; k < 6; k++) { c.beginPath(); c.arc(an.x - 0.02 * h + k * 0.015 * h, an.y + 0.245 * h, 0.006 * h, 0, TAU); c.fill(); }
+  }
+  return J;
+}
+function drawFoundA(c: C2, p: Pal, t: number, L: LayerFn) {
+  const mi = mist(t), bz = breeze(t);
+  L(0.6); full(c, p, "fo:back", (g) => foBack(g, p), 0.7);
+  c.strokeStyle = K(p, "rgba(230,224,210,0.5)", "rgba(110,130,170,0.35)"); c.lineWidth = 3; for (let k = 0; k < 6; k++) { const q = ((t * 0.1 + k / 6) % 1); c.beginPath(); c.arc(880 + 8 * Math.sin(q * 6 + t), FBANK - 100 - q * 200, 6 + q * 18, 0, TAU); c.globalAlpha = 1 - q; c.stroke(); c.globalAlpha = 1; } // hut smoke
+  for (let k = 0; k < 3; k++) bird(c, p, 200 + ((t * 30 + k * 260) % 900), 420 + k * 40, 8, t * 8 + k, DF(p, 2));
+  fogBand(c, p, FBANK - 60, 70, 0.25 * mi, t, 3);
+  L(1); full(c, p, "fo:river", (g) => foRiver(g, p));
+  waterLive(c, p, t, FBANK + 40, FBAR(540) - 30, 600, 12);
+  kingfisher(c, p, 990, FBANK + 10, 1.2, t); c.strokeStyle = K(p, "#4a3a26", "#04070d"); c.lineWidth = 4; c.beginPath(); c.moveTo(1060, FBANK + 60); c.lineTo(980, FBANK + 26); c.stroke();
+  for (let k = 0; k < 3; k++) { const a = t * (0.7 + 0.2 * k) + k * 2; dragonfly(c, p, 300 + k * 260 + Math.cos(a) * 60, 1030 + Math.sin(a * 1.6) * 30, 1, t, k); }
+  const ph0 = TAU * (t - FOA) / 1.4;
+  for (const M of [...FO_M].sort((a, b) => a.y - b.y)) {
+    const h = Math.round(ADULT * 0.84 * (M.y / FBAR(300))), ph = ph0 + M.seed, x = M.x0 + walkDistance(ph0, h, { stride: FO_STR });
+    shadowAt(c, p, x, M.y, h * 0.12);
+    foMan(c, p, x, M.y, h, t, M.seed, { dir: 1, walk: ph, stride: FO_STR, head: 0.05, idle: { t, seed: M.seed, amount: 0.4 }, ...(M.net ? { gripF: "fist" as const, reachF: [x + 0.16 * h, M.y - 0.55 * h] as P2 } : { gripB: "fist" as const, reachB: [x + 0.08 * h, M.y - 0.74 * h] as P2 }) }, M.net);
+  }
+  L(1.6); c.save(); c.filter = "blur(8px)"; const fc = K(p, "#120b08", "#02040a");
+  leafSpray(c, -30, 1700, 3.2, -0.5, Math.sin(t * 0.7) * bz, 21, fc); leafSpray(c, 1110, 1640, 3, -2.6, Math.sin(t * 0.6 + 1) * bz, 22, fc); leafSpray(c, 1120, 140, 2.6, 2.4, Math.sin(t * 0.5) * bz, 23, fc);
+  c.restore(); c.filter = "none";
+}
+// ---- b) [jumpa]: they stop; one points; far away across the shallows a small staggering figure with a bag
+const FB_HER = { x: 870, y: FBANK + 30 };
+function drawFoundB(c: C2, p: Pal, t: number, L: LayerFn) {
+  const mi = mist(t), bz = breeze(t);
+  L(0.6); full(c, p, "fo:back", (g) => foBack(g, p), 0.7);
+  fogBand(c, p, FBANK - 60, 70, 0.25 * mi, t, 3);
+  L(1); full(c, p, "fo:river", (g) => foRiver(g, p));
+  waterLive(c, p, t, FBANK + 40, FBAR(540) - 30, 600, 12);
+  kingfisher(c, p, 990, FBANK + 10, 1.2, t);
+  // her: tiny, weak, stepping slowly toward the water (stagger, bag in the fist)
+  const hh = 250, sph = TAU * (t - F_JU) / 1.8, hx = FB_HER.x - walkDistance(sph, hh, { gait: "stagger" });
+  shadowAt(c, p, hx, FB_HER.y, hh * 0.12);
+  jaslinda(c, p, hx, FB_HER.y, hh, p.fig, { dir: -1, walk: sph }, { t, act: "stagger", weak: 0.9, pack: true, seed: 11 });
+  for (let k = 0; k < 2; k++) rings(c, p, hx - 10 + k * 20, FB_HER.y + 6, t, 1.4, k + 2, 0.7);
+  for (let k = 0; k < 2; k++) { const a = t * 0.8 + k * 3; dragonfly(c, p, 520 + k * 200 + Math.cos(a) * 50, 1050 + Math.sin(a * 1.5) * 25, 1, t, k + 4); }
+  // the two men, stopped at the water's edge; the front one points across
+  const M0 = FO_M[0], M1 = FO_M[1], h0 = Math.round(ADULT * 0.84), h1 = Math.round(ADULT * 0.84 * (M1.y / FBAR(300)));
+  const pt = settle(t, F_JU, F_JU + 0.6, 0, 1, 0.06);
+  shadowAt(c, p, 280, M1.y, h1 * 0.12); foMan(c, p, 280, M1.y, h1, t, M1.seed, { dir: 1, head: -0.08 * pt, gripF: "fist", reachF: [280 + 0.16 * h1, M1.y - 0.55 * h1], idle: { t, seed: M1.seed, amount: 0.3 } }, true);
+  shadowAt(c, p, 470, M0.y, h0 * 0.12);
+  foMan(c, p, 470, M0.y, h0, t, M0.seed, { dir: 1, head: -0.1 * pt, gripB: "fist", reachB: [470 + 0.08 * h0, M0.y - 0.74 * h0], ...(pt > 0.05 ? { gripF: "point" as const, reachF: [470 + (0.1 + 0.22 * pt) * h0, M0.y - (0.62 + 0.26 * pt) * h0] as P2 } : {}), idle: { t, seed: M0.seed, amount: 0.3 } }, false);
+  L(1.6); c.save(); c.filter = "blur(8px)"; const fc = K(p, "#120b08", "#02040a");
+  leafSpray(c, -30, 1700, 3.2, -0.5, Math.sin(t * 0.7) * bz, 21, fc); leafSpray(c, 1110, 1640, 3, -2.6, Math.sin(t * 0.6 + 1) * bz, 22, fc);
+  c.restore(); c.filter = "none";
+}
+function foundABLights(_t: number): Light[] { return [{ k: "spot", x: 980, y: 420, r: 1300, i: 0.5, col: SUNL }, cone([1300, 200], [500, 1150], 360, 0.35, DUSK, 0.6), { k: "spot", x: FB_HER.x, y: FB_HER.y - 120, r: 220, i: 0.3, col: SUNL }, { k: "spot", x: 400, y: 1600, r: 700, i: 0.15, col: DUSK }]; }
+// ---- c) medium: she staggers in the shallows [lemah], then cries [menangis]; a man wades in from the left
+const FC = { x: 640, y: 1640, h: 760 }, FCW = 1600;
+function fcBack(g: C2, p: Pal) {
+  const sky = g.createLinearGradient(0, -PAD, 0, 1200); sky.addColorStop(0, K(p, "#a89a7c", "#060a14")); sky.addColorStop(1, K(p, "#cfc0a0", "#0f172a")); g.fillStyle = sky; g.fillRect(-PAD, -PAD, W + 2 * PAD, H + 2 * PAD);
+  canopyBand(g, 1100, 700, 611, DF(p, 3)); g.fillStyle = DF(p, 3); g.fillRect(-PAD, 1090, W + 2 * PAD, H);
+  for (const [bx, n] of [[120, 11], [960, 9]] as const) bamboo(g, p, bx, 1560, 1200, n, 620 + bx, DF(p, 2));
+  mossTree(g, p, 470, 1560, 900, 631, { col: DF(p, 2), mcol: DF(p, 2), lean: 0.08, dmax: 3 });
+  g.fillStyle = DF(p, 2); g.fillRect(-PAD, 1500, W + 2 * PAD, 120);
+  for (let k = 0; k < 7; k++) fern(g, -40 + k * 190, 1560 + 20 * hs(k, 3), 160 + 60 * hs(k, 4), 0, 640 + k, DF(p, 1));
+  for (let k = 0; k < 3; k++) ginger(g, p, 250 + k * 330, 1560, 160, 650 + k);
+  // gravel edge + water
+  g.fillStyle = K(p, "#a89c80", "#0f1729"); g.fillRect(-PAD, 1570, W + 2 * PAD, 40);
+  for (let k = 0; k < 140; k++) { g.fillStyle = K(p, ["#8a8270", "#c4bca4", "#6e6656"][k % 3], "#0c1424"); g.beginPath(); g.ellipse(hs(k, 661) * (W + 2 * PAD) - PAD, 1574 + hs(k, 662) * 30, 5, 2.5, 0, 0, TAU); g.fill(); }
+}
+function fcWater(c: C2, p: Pal, t: number) {
+  const wg = c.createLinearGradient(0, FCW, 0, H + PAD); wg.addColorStop(0, K(p, "rgba(170,160,136,0.92)", "rgba(14,24,42,0.94)")); wg.addColorStop(1, K(p, "rgba(130,120,98,0.96)", "rgba(8,14,26,0.96)"));
+  c.fillStyle = wg; c.beginPath(); c.moveTo(-PAD, FCW); for (let x = -PAD; x <= W + PAD; x += 20) c.lineTo(x, FCW + 3 * Math.sin(x / 40 + t * 2)); c.lineTo(W + PAD, H + PAD); c.lineTo(-PAD, H + PAD); c.fill();
+  waterLive(c, p, t, FCW + 10, H, 700, 10);
+}
+function drawFoundC(c: C2, p: Pal, t: number, L: LayerFn) {
+  const bz = breeze(t), cry = t >= F_ME;
+  L(0.7); full(c, p, "fo:c-back", (g) => fcBack(g, p), 0.8);
+  for (let k = 0; k < 4; k++) beardLive(c, p, 200 + k * 220, 760 + 60 * hs(k, 3), 80, t, 140 + k, 0.4 * bz, DF(p, 2));
+  dragonfly(c, p, 860 + 40 * Math.cos(t), 1200 + 20 * Math.sin(t * 1.5), 1.3, t, 7);
+  L(1);
+  // she staggers a step (stagger) then stops and cries; the bag drops to the gravel when she cries
+  const sph = TAU * (t - F_LE) / 1.8, x = FC.x - (cry ? walkDistance(TAU * (F_ME - F_LE) / 1.8, FC.h, { gait: "stagger" }) : walkDistance(sph, FC.h, { gait: "stagger" }));
+  if (cry) plasticBag(c, p, x + 90, FCW - 0.95 * 0.24 * FC.h, 0.24 * FC.h, p.fig, { t, sway: -0.25, seed: 3 });
+  jaslinda(c, p, x, FC.y, FC.h, p.fig, cry ? { dir: -1, breath: breathPhase(t) } : { dir: -1, walk: sph }, { t, act: cry ? "cry" : "stagger", weak: 0.9, pack: true, seed: 11 });
+  // the helper wading in from the left (cropped, medium; neutral face, reaching out)
+  const mh = 820, mx = move(t, F_LE, FOB, -10, 150), mph = TAU * (t - F_LE) / 1.3;
+  penduduk(c, p, mx, 1780, mh, p.fig, { dir: 1, walk: mph, stride: 0.5, lean: 0.1, gripF: "open", reachF: [mx + 0.42 * mh, 1780 - 0.62 * mh], idle: { t, seed: 91, amount: 0.3 } }, { t, seed: 91, act: "stand" });
+  fcWater(c, p, t);
+  for (let k = 0; k < 3; k++) rings(c, p, x - 30 + k * 40, FCW + 8, t, 1.3, k + 7, 2.2); rings(c, p, mx + 40, FCW + 30, t, 1, 3, 2.6);
+  L(1.6); c.save(); c.filter = "blur(9px)"; const fc = K(p, "#120b08", "#02040a");
+  leafSpray(c, 1110, 1300, 3.2, -2.7, Math.sin(t * 0.6 + 1) * bz, 24, fc); leafSpray(c, 1120, 160, 2.8, 2.4, Math.sin(t * 0.5) * bz, 25, fc);
+  c.restore(); c.filter = "none";
+}
+function foundCLights(_t: number): Light[] { return [{ k: "spot", x: 900, y: 600, r: 1200, i: 0.45, col: SUNL }, { k: "spot", x: FC.x - 40, y: FC.y - 0.8 * FC.h, r: 420, i: 0.4, col: SUNL }, { k: "spot", x: 300, y: 1700, r: 600, i: 0.15, col: DUSK }]; }
+function drawFound(c: C2, p: Pal, _u: number, t: number, L: LayerFn) { const s = foSec(t); if (s === 0) drawFoundA(c, p, t, L); else if (s === 1) drawFoundB(c, p, t, L); else drawFoundC(c, p, t, L); }
+const foundLights = (_u: number, t: number) => (foSec(t) < 2 ? foundABLights(t) : foundCLights(t));
+
+// =================================================================================================
+// 3. SURVIVE (39.71-44.2): memory cuts. a) she sits slumped against a mossy trunk, breathing (breathPhase); [takMakan] CLOSE: her open
+//    hand with empty sweet wrappers; [airHutan] she kneels at a trickle and cups water (act drink); [periuk] CLOSE: a pitcher-plant cup
+//    tipped at her lips (act drink, seed >= 100), Nepenthes hanging crisp behind.
+// =================================================================================================
+const [SUA, SUB] = SHOT_RANGE("survive");
+const U_TM = CUE("takMakan"), U_AH = CUE("airHutan"), U_PE = CUE("periuk");
+const suSec = (t: number) => (t < U_TM ? 0 : t < U_AH ? 1 : t < U_PE ? 2 : 3);
+const SU_TREES: [number, number, number, number][] = [[300, 1060, 900, 0.06], [760, 1020, 700, -0.12], [1040, 1060, 760, 0.05]];
+const SUA_P = { x: 500, y: 1270 }, SUC_P = { x: 430, y: 1300 }, STREAM = { x: 720, y: 1300 };
+function suGround(g: C2, p: Pal) {
+  mGround(g, p, 1120, 701);
+  mossTree(g, p, 400, 1280, 980, 711, { col: K(p, "#4a3e2e", "#05080f"), mcol: MOSS(p, 1), lean: -0.05, dmax: 3 }); // her trunk
+  // trickle down mossy rocks into a small pool
+  for (let k = 0; k < 4; k++) rock(g, p, STREAM.x + 30 - k * 10, 960 + k * 90, 70 - k * 8, 720 + k);
+  mossCarpet(g, p, STREAM.x - 80, STREAM.x + 140, 940, 30, 730, 20);
+  g.fillStyle = K(p, "#b8b2a0", "#16203a"); g.beginPath(); g.ellipse(STREAM.x, STREAM.y, 130, 24, 0, 0, TAU); g.fill(); g.strokeStyle = ink(p); g.lineWidth = 1.5; g.stroke();
+  pitcher(g, p, STREAM.x + 170, 1250, 1.8, 731); pitcher(g, p, 160, 1180, 1.5, 732);
+}
+function streamLive(c: C2, p: Pal, t: number) {
+  c.strokeStyle = K(p, "rgba(255,252,240,0.7)", "rgba(150,175,215,0.5)"); c.lineWidth = 2;
+  for (let k = 0; k < 4; k++) { const x0 = STREAM.x + 34 - k * 10, y0 = 920 + k * 90; c.beginPath(); for (let j = 0; j <= 8; j++) { const yy = y0 + j * 11, xx = x0 + 3 * Math.sin(yy * 0.1 - t * 9 + k); j ? c.lineTo(xx, yy) : c.moveTo(xx, yy); } c.stroke(); }
+  for (let k = 0; k < 5; k++) drip(c, p, STREAM.x - 20 + k * 12, 900 + k * 80, 60, t, 0.9 + 0.2 * k, k);
+  rings(c, p, STREAM.x + 10, STREAM.y, t, 0.9, 1, 1.4); rings(c, p, STREAM.x - 40, STREAM.y + 4, t, 1.3, 2, 1.1);
+}
+function drawSurviveForest(c: C2, p: Pal, t: number, L: LayerFn, who: (c: C2) => void) {
+  const mi = mist(t), gs = gust(t);
+  L(0.6); full(c, p, "su:back", (g) => mBack(g, p, 741, 780, false), 0.7);
+  fogBand(c, p, 900, 160, 0.7 * mi, t, 2);
+  L(0.85); full(c, p, "su:mid", (g) => mMid(g, p, 751, SU_TREES));
+  for (let k = 0; k < 6; k++) beardLive(c, p, 80 + k * 180, 360 + 70 * hs(k, 3), 100, t, 160 + k, 0.5 + gs, DF(p, 2));
+  bird(c, p, 700 + 30 * Math.sin(t * 0.6), 520, 8, t * 7, DF(p, 2)); web(c, p, 880, 820, 44, t, 0.8);
+  fogBand(c, p, 1090, 90, 0.5 * mi, t, 5);
+  L(1); full(c, p, "su:ground", (g) => suGround(g, p));
+  streamLive(c, p, t);
+  for (let k = 0; k < 4; k++) beardLive(c, p, 330 + k * 40, 520 + 30 * k, 90, t, 170 + k, 0.4 + gs);
+  who(c);
+  for (let k = 0; k < 2; k++) { const a = t * 1.1 + k * 2; moth(c, p, 820 + Math.cos(a) * 40, 780 + Math.sin(a * 1.4) * 30, 0.7, t, k); }
+  for (let k = 0; k < 6; k++) dew(c, p, 100 + k * 170, 1180 + 40 * hs(k, 5), t, k + 9);
+  leech(c, p, 920, 1240, 1, t, 5); frog(c, p, STREAM.x + 120, STREAM.y + 10, 0.6, t, 4, 0.4);
+  L(1.3); full(c, p, "su:near", (g) => nearGround(g, p, 1440, 761));
+  L(1.6); c.save(); c.filter = "blur(8px)"; const fc = K(p, "#120b08", "#02040a");
+  leafSpray(c, -30, 1720, 3.2, -0.5, Math.sin(t * 0.7) * (0.6 + gs), 31, fc); leafSpray(c, 1110, 1680, 3, -2.6, Math.sin(t * 0.6 + 1) * (0.6 + gs), 32, fc);
+  c.restore(); c.filter = "none";
+}
+function drawSurviveA(c: C2, p: Pal, t: number, L: LayerFn) {
+  drawSurviveForest(c, p, t, L, (c) => { shadowAt(c, p, SUA_P.x + 60, SUA_P.y, 120); jaslinda(c, p, SUA_P.x, SUA_P.y, ADULT, p.fig, { dir: 1, breath: breathPhase(t) }, { t, act: "sit", weak: 0.85, seed: 11 }); });
+}
+function drawSurviveC(c: C2, p: Pal, t: number, L: LayerFn) {
+  const h = Math.round(ADULT * 1.1);
+  drawSurviveForest(c, p, t, L, (c) => { shadowAt(c, p, SUC_P.x + 80, SUC_P.y, 140); jaslinda(c, p, SUC_P.x + 110, SUC_P.y, h, p.fig, { dir: 1, breath: breathPhase(t) }, { t, act: "drink", weak: 0.8, seed: 11 }); });
+}
+// ---- b) CLOSE: an open hand (fleece cuff, muddy, scratched) holding empty sweet wrappers, over moss
+function hcBack(g: C2, p: Pal) {
+  g.fillStyle = K(p, "#5a5038", "#05080f"); g.fillRect(-PAD, -PAD, W + 2 * PAD, H + 2 * PAD);
+  for (let r = 0; r < 6; r++) mossCarpet(g, p, -PAD, W + PAD, 300 + r * 280, 60 + r * 6, 801 + r, 50);
+  litter(g, p, -PAD, W + PAD, -PAD, H + PAD, 300, 3, 5, 811);
+  for (let k = 0; k < 4; k++) fern(g, -40 + k * 380, 1800, 320, 0, 820 + k, LEAF(p, k));
+  mushrooms(g, p, 880, 640, 3, 830); orchid(g, p, 120, 700, 90, 831);
+}
+function openHand(c: C2, p: Pal, x: number, y: number, s: number, t: number) {
+  const f = p.fig, carve = K(p, "rgba(228,212,178,0.6)", "rgba(84,104,142,0.3)"), tr = 0.6 * Math.sin(t * 7.3) + 0.4 * Math.sin(t * 11.1); // a faint tremor
+  c.save(); c.translate(x, y + tr); c.rotate(-0.08);
+  c.fillStyle = f; c.beginPath(); c.moveTo(-760 * s, 40 * s); c.lineTo(-150 * s, -70 * s); c.lineTo(-120 * s, 70 * s); c.lineTo(-760 * s, 260 * s); c.closePath(); c.fill(); // sleeve (fleece)
+  c.strokeStyle = carve; c.lineWidth = 2; for (let k = 0; k < 9; k++) { c.beginPath(); c.moveTo((-210 + k * 7) * s, (-60 + k * 2) * s); c.lineTo((-180 + k * 7) * s, (64 - k * 1) * s); c.stroke(); } // ribbed cuff
+  for (let k = 0; k < 6; k++) { c.beginPath(); c.moveTo((-700 + k * 90) * s, (60 + k * 6) * s); c.quadraticCurveTo((-660 + k * 90) * s, 120 * s, (-690 + k * 90) * s, (220 - k * 20) * s); c.stroke(); } // fleece folds
+  c.fillStyle = f; c.beginPath(); c.ellipse(-20 * s, 0, 150 * s, 82 * s, -0.05, 0, TAU); c.fill(); // palm
+  const fing: [number, number, number][] = [[110, -52, -0.15], [130, -10, 0.0], [120, 30, 0.14], [96, 62, 0.3]];
+  for (const [fx, fy, a] of fing) { c.save(); c.translate(fx * s, fy * s); c.rotate(a); c.beginPath(); c.roundRect(-10 * s, -16 * s, 130 * s, 32 * s, 15 * s); c.fill(); c.strokeStyle = carve; c.lineWidth = 2; for (const kx of [40, 82]) { c.beginPath(); c.moveTo(kx * s, -12 * s); c.quadraticCurveTo((kx + 4) * s, 0, kx * s, 12 * s); c.stroke(); } c.beginPath(); c.ellipse(108 * s, 0, 9 * s, 10 * s, 0, -1.2, 1.2); c.stroke(); c.restore(); }
+  c.save(); c.translate(-30 * s, -78 * s); c.rotate(-0.7); c.beginPath(); c.roundRect(0, -18 * s, 130 * s, 36 * s, 17 * s); c.fill(); c.restore(); // thumb
+  c.strokeStyle = carve; c.lineWidth = 2.2; c.beginPath(); c.moveTo(-110 * s, -30 * s); c.quadraticCurveTo(-20 * s, 10 * s, 90 * s, -40 * s); c.moveTo(-120 * s, 20 * s); c.quadraticCurveTo(-10 * s, 40 * s, 80 * s, 50 * s); c.stroke(); // palm creases
+  c.lineWidth = 1.4; for (let k = 0; k < 4; k++) { c.beginPath(); c.moveTo((-80 + k * 40) * s, (-50 + k * 25) * s); c.lineTo((-50 + k * 40) * s, (-30 + k * 25) * s); c.stroke(); } // scratches
+  c.fillStyle = carve; for (let k = 0; k < 18; k++) { c.beginPath(); c.arc((hs(k, 3) - 0.5) * 260 * s, (hs(k, 4) - 0.5) * 130 * s, 1.8, 0, TAU); c.fill(); } // mud specks
+  c.restore();
+}
+function drawSurviveB(c: C2, p: Pal, t: number, L: LayerFn) {
+  const gs = gust(t);
+  L(0.8); full(c, p, "su:b-back", (g) => hcBack(g, p), 0.8);
+  for (let k = 0; k < 6; k++) dew(c, p, 120 + k * 160, 1200 + 80 * hs(k, 7), t, k);
+  leech(c, p, 900, 1180, 1.8, t, 7); gnats(c, p, 760, 720, 60, 8, t, 3);
+  L(1);
+  const hx = 560, hy = 900; openHand(c, p, hx, hy, 1.15, t);
+  wrapper(c, p, hx - 10, hy - 16, 3.6, 0.3 + 0.03 * Math.sin(t * 0.8), 0); wrapper(c, p, hx + 90, hy + 26, 3.2, -0.5, 1); wrapper(c, p, hx - 60, hy + 40, 2.8, 1.4 + 0.08 * gs * Math.sin(t * 2), 2);
+  wrapper(c, p, 260, 1300, 3, 0.8, 1); // one fallen on the moss
+  L(1.6); c.save(); c.filter = "blur(10px)"; const fc = K(p, "#120b08", "#02040a");
+  leafSpray(c, 1110, 300, 3.4, 2.5, Math.sin(t * 0.6) * (0.6 + gs), 33, fc); leafSpray(c, -30, 1600, 3.4, -0.4, Math.sin(t * 0.7) * (0.6 + gs), 34, fc);
+  c.restore(); c.filter = "none";
+}
+// ---- d) CLOSE: pitcher cup at her lips
+function pcBack(g: C2, p: Pal) {
+  g.fillStyle = DF(p, 3); g.fillRect(-PAD, -PAD, W + 2 * PAD, H + 2 * PAD);
+  for (let k = 0; k < 4; k++) mossTree(g, p, -60 + k * 380, 1500, 1300, 901 + k * 5, { col: DF(p, 2), mcol: DF(p, 2), lean: (hs(k, 3) - 0.5) * 0.5, dmax: 3 });
+  mossCarpet(g, p, -PAD, W + PAD, 1480, 70, 911, 60);
+}
+function drawSurviveD(c: C2, p: Pal, t: number, L: LayerFn) {
+  const mi = mist(t), gs = gust(t);
+  L(0.7); full(c, p, "su:d-back", (g) => pcBack(g, p), 0.8);
+  fogBand(c, p, 700, 200, 0.5 * mi, t, 3);
+  // Nepenthes hanging crisp on the right (tendrils from a vine), one dripping
+  c.strokeStyle = LEAF(p, 1); c.lineWidth = 3; c.beginPath(); c.moveTo(1240, 300); c.quadraticCurveTo(900, 420, 820, 360); c.stroke();
+  for (let k = 0; k < 3; k++) { const px = 860 + k * 100, py = 560 + k * 60 + 6 * Math.sin(t * 0.8 + k); c.beginPath(); c.moveTo(px - 30, 380 + k * 10); c.quadraticCurveTo(px - 40, py - 120, px, py - 90); c.stroke(); periukKera(c, p, px, py, 150 - k * 20, 0.08 * Math.sin(t * 0.7 + k) * (0.6 + gs), p.fig, { t, seed: k + 3 }); }
+  drip(c, p, 1060, 715, 160, t, 1.3, 2);
+  L(1);
+  jaslinda(c, p, 300, 2040, 1900, p.fig, { dir: 1, breath: breathPhase(t) }, { t, act: "drink", weak: 0.8, seed: 111 });
+  for (let k = 0; k < 4; k++) dew(c, p, 120 + k * 260, 1560 + 50 * hs(k, 3), t, k + 20);
+  L(1.6); c.save(); c.filter = "blur(10px)"; const fc = K(p, "#120b08", "#02040a");
+  leafSpray(c, -30, 300, 3.2, 0.5, Math.sin(t * 0.6) * (0.6 + gs), 35, fc); leafSpray(c, 1110, 1700, 3.2, -2.6, Math.sin(t * 0.7) * (0.6 + gs), 36, fc);
+  c.restore(); c.filter = "none";
+}
+function drawSurvive(c: C2, p: Pal, _u: number, t: number, L: LayerFn) { const s = suSec(t); if (s === 0) drawSurviveA(c, p, t, L); else if (s === 1) drawSurviveB(c, p, t, L); else if (s === 2) drawSurviveC(c, p, t, L); else drawSurviveD(c, p, t, L); }
+function surviveLights(_u: number, t: number): Light[] {
+  const s = suSec(t), base: Light[] = [{ k: "spot", x: 600, y: 300, r: 1200, i: 0.3, col: GREY }];
+  if (s === 0) return [...base, cone([800, -160], [SUA_P.x + 60, 1000], 220, 0.4, NOON, 0.6), { k: "spot", x: SUA_P.x + 60, y: 1050, r: 360, i: 0.3, col: NOON }];
+  if (s === 1) return [{ k: "spot", x: 560, y: 900, r: 560, i: 0.6, col: NOON }, cone([300, -100], [560, 900], 240, 0.35, NOON, 0.5)];
+  if (s === 2) return [...base, cone([900, -160], [STREAM.x - 60, 1150], 240, 0.45, NOON, 0.7), { k: "spot", x: STREAM.x - 80, y: 1150, r: 380, i: 0.35, col: NOON }];
+  return [{ k: "spot", x: 620, y: 760, r: 620, i: 0.5, col: NOON }, cone([1000, -100], [900, 600], 200, 0.35, NOON, 0.5), { k: "spot", x: 400, y: 1500, r: 600, i: 0.15, col: GREY }];
+}
+
+// =================================================================================================
+// 4. VOICES (44.2-52.72): a) night at Pos Musoh: the Tok Batin's stilt house, lamp glow through the bamboo, smoke (no people shown);
+//    b) the mossy forest at night in fog: she sits against a root (sit), [nama] she lifts her head (listen), the trees seem to lean;
+//    c) [wisel] closer: she turns sharply, a faint ripple of light in the fog; d) [tengok] what she sees: empty fog between the trees.
+//    NO figure, NO creature anywhere in this shot except Jaslinda.
+// =================================================================================================
+const [VOA, VOB] = SHOT_RANGE("voices");
+const V_NA = CUE("nama"), V_WI = CUE("wisel"), V_TE = CUE("tengok"), V_FO = CUE("tokBatin") + 1.9;
+const voSec = (t: number) => (t < V_FO ? 0 : t < V_WI ? 1 : t < V_TE ? 2 : 3);
+const HUT = { x: 560, y: 1180 };
+function vaBack(g: C2, p: Pal) {
+  const sky = g.createLinearGradient(0, -PAD, 0, 1100); sky.addColorStop(0, K(p, "#6e6a5e", "#03060d")); sky.addColorStop(1, K(p, "#8e887a", "#0b1324")); g.fillStyle = sky; g.fillRect(-PAD, -PAD, W + 2 * PAD, H + 2 * PAD);
+  stars(g, p, 70, 420, 921);
+  g.fillStyle = DF(p, 4); g.beginPath(); g.moveTo(-PAD, H); for (let x = -PAD; x <= W + PAD; x += 18) g.lineTo(x, 820 - 200 * Math.pow(Math.sin(x / 500 + 0.3), 2) - 20 * hs(Math.floor(x / 18), 3)); g.lineTo(W + PAD, H); g.fill();
+  canopyBand(g, 1000, 160, 923, DF(p, 3)); g.fillStyle = DF(p, 3); g.fillRect(-PAD, 990, W + 2 * PAD, H);
+  for (const bx of [80, 980]) bamboo(g, p, bx, 1150, 700, 9, 930 + bx, DF(p, 2));
+}
+function vaHut(g: C2, p: Pal) {
+  const { x, y } = HUT, fl = y - 150, wl = x - 260, wr = x + 260, wt = fl - 230, wood = K(p, "#5a4a32", "#060a14"), bam = K(p, "#8a7650", "#0a101e");
+  // ground: packed earth, banana plants, tapioca, firewood
+  g.fillStyle = K(p, "#5e5038", "#05080f"); g.fillRect(-PAD, y - 10, W + 2 * PAD, H + PAD - y); litter(g, p, -PAD, W + PAD, y, H + PAD, 300, 1.4, 3, 941);
+  for (const [bx, s] of [[120, 1], [960, 0.9]] as const) { g.strokeStyle = LEAF(p, 0); g.lineWidth = 18 * s; g.beginPath(); g.moveTo(bx, y + 20); g.lineTo(bx + 10, y - 260 * s); g.stroke(); for (let k = 0; k < 6; k++) { const a = -Math.PI / 2 + (k - 2.5) * 0.5; frond(g, bx + 10, y - 260 * s, 220 * s, a, 0.5, 950 + k + bx, LEAF(p, k), { lf: 0.32, lw: 4 * s, dry: 0.3 }); } }
+  for (let k = 0; k < 5; k++) { const sx = 280 + k * 30; g.strokeStyle = K(p, "#4a3e2c", "#060a14"); g.lineWidth = 3; g.beginPath(); g.moveTo(sx, y + 40); g.lineTo(sx + 6, y - 60); g.stroke(); g.fillStyle = LEAF(p, k); for (let j = 0; j < 5; j++) { g.beginPath(); g.ellipse(sx + 6 + Math.cos(j * 1.3) * 18, y - 60 + Math.sin(j * 1.3) * 10, 16, 4, j * 1.3, 0, TAU); g.fill(); } } // tapioca
+  // stilts, floor, bamboo walls, door, window flap, attap roof
+  g.fillStyle = wood; for (let k = 0; k < 6; k++) g.fillRect(wl + 10 + k * 96, fl, 12, y - fl + 4);
+  g.fillStyle = K(p, "#6a5638", "#070b15"); g.fillRect(wl - 30, fl - 14, wr - wl + 60, 18);
+  for (let k = 0; k < 4; k++) { g.fillStyle = K(p, "#6e5a3a", "#080c18"); g.beginPath(); g.roundRect(wl + 40 + k * 22, y - 40 - k * 6, 300, 12, 6); g.fill(); } // firewood under the floor
+  g.fillStyle = bam; g.fillRect(wl, wt, wr - wl, fl - wt);
+  g.strokeStyle = K(p, "rgba(40,30,16,0.65)", "rgba(2,4,9,0.7)"); g.lineWidth = 2; for (let xx = wl + 8; xx < wr; xx += 12) { g.beginPath(); g.moveTo(xx, wt); g.lineTo(xx, fl); g.stroke(); }
+  g.strokeStyle = wood; g.lineWidth = 6; for (const yy of [wt + 10, (wt + fl) / 2, fl - 10]) { g.beginPath(); g.moveTo(wl, yy); g.lineTo(wr, yy); g.stroke(); }
+  g.fillStyle = K(p, "#2a2016", "#020409"); g.fillRect(x - 40, wt + 40, 90, fl - wt - 40); g.fillRect(x + 120, wt + 60, 80, 60); // door + window
+  g.fillStyle = wood; g.save(); g.translate(x + 120, wt + 60); g.rotate(-0.5); g.fillRect(0, -6, 80, 10); g.restore();
+  g.strokeStyle = wood; g.lineWidth = 6; g.beginPath(); g.moveTo(x - 30, fl); g.lineTo(x - 90, y); g.moveTo(x + 40, fl); g.lineTo(x - 20, y); g.stroke(); g.lineWidth = 4; for (let k = 1; k < 5; k++) { const f = k / 5; g.beginPath(); g.moveTo(lerp(x - 30, x - 90, f), lerp(fl, y, f)); g.lineTo(lerp(x + 40, x - 20, f), lerp(fl, y, f)); g.stroke(); } // ladder
+  const roof = K(p, "#7a6a48", "#080d1a"); g.fillStyle = roof; g.beginPath(); g.moveTo(wl - 90, wt + 30); g.lineTo(x - 60, wt - 220); g.lineTo(x + 60, wt - 220); g.lineTo(wr + 90, wt + 30); g.closePath(); g.fill();
+  g.strokeStyle = K(p, "rgba(40,30,16,0.6)", "rgba(2,4,9,0.6)"); g.lineWidth = 1.5; for (let k = 0; k < 70; k++) { const f = k / 70, bx = lerp(wl - 90, wr + 90, f), tx = lerp(x - 60, x + 60, f); g.beginPath(); g.moveTo(tx, wt - 220); g.lineTo(bx + (hs(k, 3) - 0.5) * 10, wt + 30 + 8 * hs(k, 4)); g.stroke(); } // thatch
+  for (let r = 1; r < 5; r++) { const f = r / 5; g.beginPath(); g.moveTo(lerp(x - 60, wl - 90, f), lerp(wt - 220, wt + 30, f)); g.lineTo(lerp(x + 60, wr + 90, f), lerp(wt - 220, wt + 30, f)); g.stroke(); }
+  g.strokeStyle = wood; g.lineWidth = 3; for (let k = 0; k < 3; k++) { g.beginPath(); g.moveTo(wl + 20 + k * 30, fl + 10); g.lineTo(wl + 20 + k * 30, fl + 60); g.stroke(); g.fillStyle = K(p, "#3a2e20", "#04070d"); g.beginPath(); g.ellipse(wl + 20 + k * 30, fl + 70, 12, 10, 0, 0, TAU); g.fill(); } // gourds hanging
+}
+function drawVoicesA(c: C2, p: Pal, t: number, L: LayerFn) {
+  const mi = mist(t), cr = cricketsOn(t), bz = breeze(t);
+  L(0.6); full(c, p, "vo:a-back", (g) => vaBack(g, p), 0.7);
+  fogBand(c, p, 980, 140, 0.6 * mi, t, 2);
+  L(1); full(c, p, "vo:a-hut", (g) => vaHut(g, p));
+  const fl = HUT.y - 150, wt = fl - 230;
+  glow(c, p, HUT.x + 5, wt + 140, 160, "255,190,120", 0.35 * flick(t)); glow(c, p, HUT.x + 160, wt + 90, 90, "255,190,120", 0.3 * flick(t + 1));
+  c.strokeStyle = K(p, "rgba(230,224,210,0.45)", "rgba(110,130,170,0.32)"); c.lineWidth = 4; for (let k = 0; k < 8; k++) { const q = ((t * 0.12 + k / 8) % 1); c.beginPath(); c.arc(HUT.x + 30 + 30 * Math.sin(q * 5 + t * 0.4) + q * 60, wt - 200 - q * 320, 10 + q * 30, 0, TAU); c.globalAlpha = 1 - q; c.stroke(); c.globalAlpha = 1; } // smoke through the thatch
+  for (let k = 0; k < 10; k++) firefly(c, p, 100 + hs(k, 31) * 880 + 14 * Math.sin(t * 0.4 + k), 900 + hs(k, 32) * 300, t, k + 40, cr);
+  for (let k = 0; k < 2; k++) { const a = t * 1.4 + k * 3; moth(c, p, HUT.x + 160 + Math.cos(a) * 30, wt + 60 + Math.sin(a * 1.3) * 20, 0.8, t, k); }
+  frog(c, p, 860, HUT.y + 120, 0.7, t, 3, cr);
+  fogBand(c, p, HUT.y + 60, 80, 0.4 * mi, t, 6);
+  L(1.6); c.save(); c.filter = "blur(8px)"; const fc = K(p, "#120b08", "#02040a");
+  leafSpray(c, -30, 1720, 3.2, -0.5, Math.sin(t * 0.7) * bz, 41, fc); leafSpray(c, 1110, 1680, 3, -2.6, Math.sin(t * 0.6 + 1) * bz, 42, fc);
+  c.restore(); c.filter = "none";
+}
+// ---- b/c) she sits against the root in fog; [nama] head up; [wisel] turns sharply; the trees seem to lean
+const VB_P = { x: 380, y: 1250 }, VO_TREES: [number, number, number, number][] = [[60, 1030, 860, 0.1], [640, 1000, 640, -0.08], [1010, 1040, 900, -0.12]];
+const RIP = { x: 840, y: 860 };
+function vbGround(g: C2, p: Pal) { mGround(g, p, 1120, 961); mossTree(g, p, 250, 1262, 1000, 971, { col: K(p, "#4a3e2e", "#05080f"), mcol: MOSS(p, 2), lean: 0.04, dmax: 3 }); }
+function drawVoicesB(c: C2, p: Pal, t: number, L: LayerFn) {
+  const mi = mist(t), cr = cricketsOn(t), gs = gust(t), lean = move(t, V_NA - 0.2, VOB, 0, 0.028), turn = t >= V_WI;
+  L(0.6); full(c, p, "vo:b-back", (g) => mBack(g, p, 951, 800, true), 0.7);
+  fogBand(c, p, 930, 180, 0.8 * mi, t, 2);
+  c.save(); L(0.85); c.translate(540, 1100); c.rotate(-lean); c.translate(-540, -1100); full(c, p, "vo:b-mid", (g) => mMid(g, p, 981, VO_TREES)); c.restore();
+  L(0.85); for (let k = 0; k < 6; k++) beardLive(c, p, 90 + k * 180, 380 + 80 * hs(k, 3), 110, t, 180 + k, 0.4 + gs, DF(p, 2));
+  // faint ripple of light in the fog at [wisel]
+  const ra = win(t, V_WI, V_WI + 1.1, 0.25), rq = clamp((t - V_WI) / 1.1);
+  if (ra > 0) { c.strokeStyle = K(p, `rgba(255,252,240,${0.35 * ra * (1 - rq)})`, `rgba(170,195,240,${0.4 * ra * (1 - rq)})`); for (let k = 0; k < 3; k++) { c.lineWidth = 3 - k; c.beginPath(); c.ellipse(RIP.x, RIP.y, 30 + rq * (180 + k * 60), 12 + rq * (60 + k * 20), 0, 0, TAU); c.stroke(); } }
+  fogBand(c, p, 1080, 100, 0.6 * mi, t, 5);
+  L(1); full(c, p, "vo:b-ground", (g) => vbGround(g, p));
+  for (let k = 0; k < 3; k++) beardLive(c, p, 210 + k * 40, 560 + 30 * k, 110, t, 190 + k, 0.3 + gs);
+  const act = t < V_NA ? "sit" : "listen";
+  shadowAt(c, p, VB_P.x + 60, VB_P.y, 120);
+  jaslinda(c, p, VB_P.x, VB_P.y, ADULT, p.fig, { dir: turn ? -1 : 1, breath: breathPhase(t) * 1.3 }, { t, act, weak: 0.8, seed: 11 });
+  for (let k = 0; k < 2; k++) { const a = t * 1.1 + k * 3; moth(c, p, 760 + Math.cos(a) * 40, 980 + Math.sin(a * 1.3) * 30, 0.7, t, k); }
+  for (let k = 0; k < 6; k++) dew(c, p, 120 + k * 170, 1200 + 40 * hs(k, 7), t, k + 30);
+  frog(c, p, 920, 1290, 0.6, t, 6, cr);
+  fogBand(c, p, 1280, 70, 0.45 * mi, t, 8);
+  L(1.3); full(c, p, "vo:b-near", (g) => nearGround(g, p, 1440, 991));
+  L(1.6); c.save(); c.filter = "blur(8px)"; const fc = K(p, "#120b08", "#02040a");
+  leafSpray(c, -30, 1720, 3.2, -0.5, Math.sin(t * 0.7) * (0.5 + gs), 43, fc); leafSpray(c, 1110, 1660, 3, -2.6, Math.sin(t * 0.6 + 1) * (0.5 + gs), 44, fc); leafSpray(c, 1120, 140, 2.6, 2.4, Math.sin(t * 0.5) * (0.5 + gs), 45, fc);
+  c.restore(); c.filter = "none";
+}
+// ---- d) [tengok] empty fog: a gap between mossy trunks, nothing there
+const GAP = { x: 560, y: 900 };
+function fogGapMid(g: C2, p: Pal, seed: number) {
+  mossTree(g, p, 150, 1180, 1300, seed, { col: DF(p, 1), mcol: K(p, "#56603a", "#0a1424"), lean: 0.12, dmax: 3 });
+  mossTree(g, p, 980, 1200, 1350, seed + 7, { col: DF(p, 1), mcol: K(p, "#56603a", "#0a1424"), lean: -0.14, dmax: 3 });
+  for (let k = 0; k < 3; k++) rhodo(g, p, 300 + k * 220, 1190, 110, seed + 20 + k);
+  treeFern(g, p, 820, 1190, 340, seed + 30, DF(p, 2));
+}
+function drawFogGap(c: C2, p: Pal, t: number, L: LayerFn, gk: string, seed: number, ribbonOn: boolean) {
+  const mi = mist(t), cr = cricketsOn(t), gs = gust(t);
+  L(0.6); full(c, p, gk + ":back", (g) => mBack(g, p, seed, 820, true), 0.65);
+  fogBand(c, p, GAP.y, 260, 0.9 * mi, t, 2); fogBand(c, p, GAP.y + 160, 180, 0.7 * mi, t, 4);
+  L(0.85); full(c, p, gk + ":mid", (g) => fogGapMid(g, p, seed + 100));
+  for (let k = 0; k < 8; k++) beardLive(c, p, (k < 4 ? 140 : 820) + (k % 4) * 60, 420 + 60 * hs(k, seed), 130, t, 200 + k, 0.5 + 1.2 * gs, DF(p, 1));
+  fogBand(c, p, 1100, 120, 0.6 * mi, t, 6);
+  L(1); full(c, p, gk + ":ground", (g) => mGround(g, p, 1180, seed + 200, { path: true }));
+  if (ribbonOn) { c.save(); c.translate(GAP.x - 40, 1250); c.rotate(-0.1); ribbon(c, p, 0, 0, 140, t * 0.5, 9, 0.25 + 0.4 * gs); c.restore(); } // a dropped trail ribbon on the root
+  for (let k = 0; k < 6; k++) dew(c, p, 140 + k * 160, 1260 + 50 * hs(k, seed + 1), t, k + 50);
+  { const a = t * 0.9; moth(c, p, 300 + Math.cos(a) * 50, 760 + Math.sin(a * 1.3) * 40, 0.7, t, 3); }
+  web(c, p, 860, 700, 50, t, 0.7); frog(c, p, 960, 1330, 0.6, t, 7, cr);
+  fogBand(c, p, 1320, 80, 0.45 * mi, t, 8);
+  L(1.3); full(c, p, gk + ":near", (g) => nearGround(g, p, 1460, seed + 300));
+  L(1.6); c.save(); c.filter = "blur(8px)"; const fc = K(p, "#120b08", "#02040a");
+  leafSpray(c, -30, 1720, 3.2, -0.5, Math.sin(t * 0.7) * (0.5 + gs), 46, fc); leafSpray(c, 1110, 1680, 3, -2.6, Math.sin(t * 0.6 + 1) * (0.5 + gs), 47, fc); leafSpray(c, 1120, 120, 2.8, 2.4, Math.sin(t * 0.5) * (0.5 + gs), 48, fc);
+  c.restore(); c.filter = "none";
+}
+function drawVoices(c: C2, p: Pal, _u: number, t: number, L: LayerFn) { const s = voSec(t); if (s === 0) drawVoicesA(c, p, t, L); else if (s < 3) drawVoicesB(c, p, t, L); else drawFogGap(c, p, t, L, "vo", 1001, false); }
+function voicesLights(_u: number, t: number): Light[] {
+  const s = voSec(t);
+  if (s === 0) { const f = flick(t), wt = HUT.y - 380; return [{ k: "spot", x: 700, y: 100, r: 1100, i: 0.14, col: MOON }, { k: "spot", x: HUT.x + 5, y: wt + 140, r: 260, i: 0.75 * f, col: WARM }, { k: "spot", x: HUT.x + 160, y: wt + 90, r: 180, i: 0.55 * f, col: WARM }, cone([HUT.x, wt + 200], [HUT.x - 80, HUT.y + 60], 140, 0.35 * f, WARM, 0.4)]; }
+  if (s < 3) { const ra = win(t, V_WI, V_WI + 1.1, 0.25); return [{ k: "spot", x: 760, y: 100, r: 1100, i: 0.16, col: MOON }, cone([900, -160], [VB_P.x + 60, 1000], 200, 0.4, MOON, 0.6), { k: "spot", x: VB_P.x + 60, y: 1050, r: 300, i: 0.3, col: MOON }, { k: "spot", x: RIP.x, y: RIP.y, r: 260, i: 0.25 * ra, col: CLOUD }]; }
+  return [{ k: "spot", x: GAP.x, y: GAP.y, r: 520, i: 0.32, col: MOON }, cone([760, -160], [GAP.x, 1000], 180, 0.3, MOON, 0.6), { k: "spot", x: 540, y: 1500, r: 700, i: 0.1, col: MOON }];
+}
+
+// =================================================================================================
+// 5. QUESTION (52.72-57.65): the same foggy forest at night, slow push-in on the gap between the trees, wind in the moss, a single
+//    dropped trail ribbon; nobody. [smash] -> end.
+// =================================================================================================
+const [QUA, QUB] = SHOT_RANGE("question");
+const Q_ME = CUE("menyahut");
+function drawQuestion(c: C2, p: Pal, _u: number, t: number, L: LayerFn) { drawFogGap(c, p, t, L, "qu", 1101, true); }
+function questionLights(_u: number, t: number): Light[] {
+  return [{ k: "spot", x: GAP.x, y: GAP.y, r: 480, i: 0.3 + 0.06 * heartPulse(t), col: MOON }, cone([780, -160], [GAP.x - 40, 1240], 170, 0.32, MOON, 0.6), { k: "spot", x: GAP.x - 40, y: 1250, r: 200, i: 0.3 + 0.1 * win(t, Q_ME, QUB, 0.6), col: MOON }, { k: "spot", x: 540, y: 1550, r: 700, i: 0.1, col: MOON }];
+}
+
+// ================================================================= assembly
+const [ENA, ENB] = SHOT_RANGE("end");
+export const SHOTS_B: Shot[] = [
+  { name: "search", a: SEA, b: SEB, draw: drawSearch, lights: searchLights, dust: 0.35,
+    amb: (_u, t) => [0.3, 0.32, 0.26, 0.24][seSec(t)],
+    cam: cuts([{ a: SEA, z0: 1.06, z1: 1.12, cx0: 480, cy0: 940, cx1: 560, cy1: 930 }, { a: S_HE, z0: 1.08, z1: 1.14, cx0: 560, cy0: 900, cx1: 520 }, { a: S_AS, z0: 1.06, z1: 1.1, cx0: 500, cy0: 960, cx1: 600 }, { a: S_DM, z0: 1.12, z1: 1.2, cx0: 600, cy0: 1000, cx1: 620, cy1: 980 }], SEB) },
+  { name: "found", a: FOA, b: FOB, draw: drawFound, lights: foundLights, dust: 0.45,
+    amb: (_u, t) => (foSec(t) < 2 ? 0.3 : 0.26),
+    cam: cuts([{ a: FOA, z0: 1.05, z1: 1.09, cx0: 480, cy0: 960, cx1: 560 }, { a: F_JU, z0: 1.1, z1: 1.14, cx0: 620, cy0: 960, cx1: 660, cy1: 950 }, { a: F_LE, z0: 1.06, z1: 1.1, cx0: 560, cy0: 1000, cy1: 980 }], FOB) },
+  { name: "survive", a: SUA, b: SUB, draw: drawSurvive, lights: surviveLights, dust: 0.4,
+    amb: (_u, t) => [0.22, 0.26, 0.24, 0.24][suSec(t)],
+    cam: cuts([{ a: SUA, z0: 1.08, z1: 1.12, cx0: 540, cy0: 980 }, { a: U_TM, z0: 1.04, z1: 1.1, cx0: 560, cy0: 940 }, { a: U_AH, z0: 1.08, z1: 1.12, cx0: 560, cy0: 1000, cy1: 980 }, { a: U_PE, z0: 1.04, z1: 1.08, cx0: 540, cy0: 960 }], SUB) },
+  { name: "voices", a: VOA, b: VOB, draw: drawVoices, lights: voicesLights, dust: 0.25,
+    amb: (_u, t) => (voSec(t) === 0 ? 0.12 : 0.1),
+    cam: cuts([{ a: VOA, z0: 1.04, z1: 1.1, cx0: 540, cy0: 900 }, { a: V_FO, z0: 1.06, z1: 1.12, cx0: 520, cy0: 980, cx1: 500 }, { a: V_WI, z0: 1.55, z1: 1.6, cx0: VB_P.x + 40, cy0: 950 }, { a: V_TE, z0: 1.08, z1: 1.2, cx0: 640, cy0: 920, cx1: GAP.x, cy1: 900 }], VOB) },
+  { name: "question", a: QUA, b: QUB, draw: drawQuestion, lights: questionLights, dust: 0.3,
+    amb: () => 0.1,
+    cam: (_u, t) => ({ z: move(t, QUA, QUB, 1.04, 1.28) + 0.006 * heartPulse(t), cx: move(t, QUA, QUB, 540, GAP.x - 20), cy: move(t, QUA, QUB, 960, 1000), rot: 0 }) },
+  { name: "end", a: ENA, b: ENB, draw: (c) => { c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = "#000"; c.fillRect(0, 0, W, H); c.restore(); }, lights: () => [], amb: () => 0, cam: () => ({ z: 1.04, cx: 540, cy: 960, rot: 0 }) },
+];
+void TARP; void settle; void sizeFor; void headlampOf; void lerp2; void MED;
