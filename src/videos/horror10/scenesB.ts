@@ -1019,7 +1019,7 @@ function drawSurviveD(c: C2, p: Pal, t: number, L: LayerFn) {
   for (let k = 0; k < 3; k++) { const px = 860 + k * 100, py = 560 + k * 60 + 6 * Math.sin(t * 0.8 + k); c.beginPath(); c.moveTo(px - 30, 380 + k * 10); c.quadraticCurveTo(px - 40, py - 120, px, py - 90); c.stroke(); periukKera(c, p, px, py, 150 - k * 20, 0.08 * Math.sin(t * 0.7 + k) * (0.6 + gs), p.fig, { t, seed: k + 3 }); }
   drip(c, p, 1060, 715, 160, t, 1.3, 2);
   L(1);
-  jaslinda(c, p, 300, 2040, 1900, p.fig, { dir: 1, breath: breathPhase(t) }, { t, act: "drink", weak: 0.8, seed: 111 });
+  jaslinda(c, p, 300, 2290, 1900, p.fig, { dir: 1, breath: breathPhase(t) }, { t, act: "drink", weak: 0.8, seed: 111 });
   for (let k = 0; k < 4; k++) dew(c, p, 120 + k * 260, 1560 + 50 * hs(k, 3), t, k + 20);
   L(1.6); c.save(); c.filter = "blur(10px)"; const fc = K(p, "#120b08", "#02040a");
   leafSpray(c, -30, 300, 3.2, 0.5, Math.sin(t * 0.6) * (0.6 + gs), 35, fc); leafSpray(c, 1110, 1700, 3.2, -2.6, Math.sin(t * 0.7) * (0.6 + gs), 36, fc);
@@ -1090,7 +1090,7 @@ function drawVoicesA(c: C2, p: Pal, t: number, L: LayerFn) {
 }
 // ---- b/c) she sits against the root in fog; [nama] head up; [wisel] turns sharply; the trees seem to lean
 const VB_P = { x: 380, y: 1250 }, VO_TREES: [number, number, number, number][] = [[60, 1030, 860, 0.1], [640, 1000, 640, -0.08], [1010, 1040, 900, -0.12]];
-const RIP = { x: 840, y: 860 };
+const RIP = { x: 640, y: 760 };
 function vbGround(g: C2, p: Pal) { mGround(g, p, 1120, 961); mossTree(g, p, 250, 1262, 1000, 971, { col: K(p, "#4a3e2e", "#05080f"), mcol: MOSS(p, 2), lean: 0.04, dmax: 3 }); }
 function drawVoicesB(c: C2, p: Pal, t: number, L: LayerFn) {
   const mi = mist(t), cr = cricketsOn(t), gs = gust(t), lean = move(t, V_NA - 0.2, VOB, 0, 0.028), turn = t >= V_WI;
