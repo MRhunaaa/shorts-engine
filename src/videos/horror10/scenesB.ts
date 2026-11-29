@@ -991,17 +991,28 @@ function openHand(c: C2, p: Pal, x: number, y: number, s: number, t: number) {
   c.fillStyle = carve; for (let k = 0; k < 18; k++) { c.beginPath(); c.arc((hs(k, 3) - 0.5) * 260 * s, (hs(k, 4) - 0.5) * 130 * s, 1.8, 0, TAU); c.fill(); } // mud specks
   c.restore();
 }
+function sbBack2(g: C2, p: Pal) {
+  pcBack(g, p);
+  const gg = g.createLinearGradient(0, 1460, 0, H + PAD); gg.addColorStop(0, K(p, "#5e5238", "#070b15")); gg.addColorStop(1, K(p, "#3e3424", "#03050b")); g.fillStyle = gg; g.fillRect(-PAD, 1460, W + 2 * PAD, H + PAD - 1460);
+  litter(g, p, -PAD, W + PAD, 1480, H + PAD, 300, 1.6, 3.4, 851); mossCarpet(g, p, -PAD, W + PAD, 1500, 46, 852, 70); mossCarpet(g, p, -PAD, W + PAD, 1720, 60, 853, 50);
+  pitcher(g, p, 1000, 1600, 2, 854); mushrooms(g, p, 120, 1640, 2.2, 855); orchid(g, p, 60, 1560, 70, 856);
+}
+/** medium-close: she sits slumped (sit, weak 0.9), one wrapper crumpled in her loose fist, the empty wrappers on the moss by her boot */
 function drawSurviveB(c: C2, p: Pal, t: number, L: LayerFn) {
-  const gs = gust(t);
-  L(0.8); full(c, p, "su:b-back", (g) => hcBack(g, p), 0.8);
-  for (let k = 0; k < 6; k++) dew(c, p, 120 + k * 160, 1200 + 80 * hs(k, 7), t, k);
-  leech(c, p, 900, 1180, 1.8, t, 7); gnats(c, p, 760, 720, 60, 8, t, 3);
+  const mi = mist(t), gs = gust(t);
+  L(0.7); full(c, p, "su:b-back2", (g) => sbBack2(g, p), 0.8);
+  fogBand(c, p, 900, 200, 0.5 * mi, t, 3);
+  for (let k = 0; k < 5; k++) beardLive(c, p, 140 + k * 200, 380 + 60 * hs(k, 3), 120, t, 210 + k, 0.4 + gs, DF(p, 2));
   L(1);
-  const hx = 560, hy = 900; openHand(c, p, hx, hy, 1.15, t);
-  wrapper(c, p, hx - 10, hy - 16, 3.6, 0.3 + 0.03 * Math.sin(t * 0.8), 0); wrapper(c, p, hx + 90, hy + 26, 3.2, -0.5, 1); wrapper(c, p, hx - 60, hy + 40, 2.8, 1.4 + 0.08 * gs * Math.sin(t * 2), 2);
-  wrapper(c, p, 260, 1300, 3, 0.8, 1); // one fallen on the moss
+  const x = 330, y = 1560, h = 1300;
+  shadowAt(c, p, x + 200, y, 300);
+  const J = jaslinda(c, p, x, y, h, p.fig, { dir: 1, breath: breathPhase(t), gripB: "fist" }, { t, act: "sit", weak: 0.9, seed: 11 });
+  const an = handAnchor(J, "B"); wrapper(c, p, an.x + 6, an.y + 10, 2.2, 0.9 + 0.04 * Math.sin(t * 0.7), 1);
+  wrapper(c, p, 860, 1590, 2.6, 0.4, 0); wrapper(c, p, 960, 1630, 2.3, -0.8 + 0.06 * gs * Math.sin(t * 2), 2); wrapper(c, p, 780, 1645, 2, 1.3, 1); wrapper(c, p, 180, 1620, 2.2, 2.2, 0);
+  for (let k = 0; k < 5; k++) dew(c, p, 80 + k * 230, 1620 + 40 * hs(k, 7), t, k);
+  leech(c, p, 1010, 1650, 1.6, t, 7); gnats(c, p, 760, 900, 60, 8, t, 3);
   L(1.6); c.save(); c.filter = "blur(10px)"; const fc = K(p, "#120b08", "#02040a");
-  leafSpray(c, 1110, 300, 3.4, 2.5, Math.sin(t * 0.6) * (0.6 + gs), 33, fc); leafSpray(c, -30, 1600, 3.4, -0.4, Math.sin(t * 0.7) * (0.6 + gs), 34, fc);
+  leafSpray(c, 1110, 300, 3.4, 2.5, Math.sin(t * 0.6) * (0.6 + gs), 33, fc); leafSpray(c, -30, 1800, 3.4, -0.4, Math.sin(t * 0.7) * (0.6 + gs), 34, fc);
   c.restore(); c.filter = "none";
 }
 // ---- d) CLOSE: pitcher cup at her lips
@@ -1029,7 +1040,7 @@ function drawSurvive(c: C2, p: Pal, _u: number, t: number, L: LayerFn) { const s
 function surviveLights(_u: number, t: number): Light[] {
   const s = suSec(t), base: Light[] = [{ k: "spot", x: 600, y: 300, r: 1200, i: 0.3, col: GREY }];
   if (s === 0) return [...base, cone([800, -160], [SUA_P.x + 60, 1000], 220, 0.4, NOON, 0.6), { k: "spot", x: SUA_P.x + 60, y: 1050, r: 360, i: 0.3, col: NOON }];
-  if (s === 1) return [{ k: "spot", x: 560, y: 900, r: 560, i: 0.6, col: NOON }, cone([300, -100], [560, 900], 240, 0.35, NOON, 0.5)];
+  if (s === 1) return [{ k: "spot", x: 600, y: 1300, r: 650, i: 0.5, col: NOON }, cone([900, -100], [620, 1250], 260, 0.35, NOON, 0.5), { k: "spot", x: 880, y: 1700, r: 260, i: 0.3, col: NOON }];
   if (s === 2) return [...base, cone([900, -160], [STREAM.x - 60, 1150], 240, 0.45, NOON, 0.7), { k: "spot", x: STREAM.x - 80, y: 1150, r: 380, i: 0.35, col: NOON }];
   return [{ k: "spot", x: 620, y: 760, r: 620, i: 0.5, col: NOON }, cone([1000, -100], [900, 600], 200, 0.35, NOON, 0.5), { k: "spot", x: 400, y: 1500, r: 600, i: 0.15, col: GREY }];
 }
