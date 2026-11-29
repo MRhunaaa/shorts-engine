@@ -171,7 +171,7 @@ export const kanakVariant = (seed = 3) => (["teeSkirt", "kurung", "tudung"] as c
 export function kanak(c: C2, p: Pal, x: number, y: number, H: number, fill: string, pose0: SidePose, o: KanakOpt): Joints {
   const act = o.act ?? "stand", t = o.t, sd = o.seed ?? 3, u = H, d = pose0.dir ?? 1, wet = clamp01(o.wet ?? 0), hu = clamp01(o.holdUp ?? 0);
   const vr = kanakVariant(sd), kurung = vr === "kurung", tud = vr === "tudung";
-  const look: Look = { age: "child", hairStyle: tud ? "tudung" : "longTied", fem: true, line: cv(p, 0.95) };
+  const look: Look = { age: "child", hairStyle: tud ? "tudung" : "none", fem: true, line: cv(p, 0.95) };
   const pose: SidePose = { age: "child", idle: { t, seed: sd % 50, amount: 0.7 }, head: 0.05, curlF: 0.35, curlB: 0.35, stride: 0.9 };
   const W = (fx: number, fy: number): P2 => [x + d * fx * u, y - fy * u];
   let stickTip: P2 | null = null, shiver = 0;
@@ -269,8 +269,7 @@ export function kanak(c: C2, p: Pal, x: number, y: number, H: number, fill: stri
       c.fillStyle = cv(p, 1); flower(c, [0.34, 0.62], 0.05); // little brooch under the chin
       sk(c, cv(p, 0.5), l1, () => { c.moveTo(-0.55, 0.3); c.quadraticCurveTo(-0.5, 0.6, -0.3, 0.75); c.moveTo(-0.2, 0.55); c.quadraticCurveTo(-0.1, 0.75, 0.05, 0.85); }); // drape folds
     } else {
-      sk(c, cv(p, 0.55), l1, () => { for (let i = 0; i < 4; i++) { const x0 = 0.32 - i * 0.07; c.moveTo(x0, -0.42 + i * 0.015); c.quadraticCurveTo(x0 + 0.06, -0.36, x0 + 0.04, -0.28); } }); // fringe wisps
-      sk(c, cv(p, 0.5), l1 * 0.8, () => { c.moveTo(-0.5, 0.18); c.quadraticCurveTo(-0.46, 0.28, -0.4, 0.3); }); // nape baby hair
+      childHair(c, p, fill, l1, F.L.hairSway, wet); // own hair (the rig's longTied fans up on the child skull)
     }
     if (wet > 0.05) {
       sk(c, cv(p, 0.9 * wet), l1 * 0.8, () => { c.moveTo(0.2, -0.3); c.quadraticCurveTo(0.26, -0.05, 0.18, 0.12); c.moveTo(-0.35, 0.0); c.quadraticCurveTo(-0.3, 0.25, -0.2, 0.4); c.moveTo(0.05, -0.35); c.quadraticCurveTo(0.12, -0.1, 0.06, 0.05); }); // stuck strands
@@ -290,6 +289,23 @@ export function kanak(c: C2, p: Pal, x: number, y: number, H: number, fill: stri
     const an = handAnchor(J, "B"); c.save(); c.globalAlpha = 0.5 * (hu - 0.3) / 0.7; c.fillStyle = cv(p, 0.9); c.beginPath(); c.ellipse(an.x, an.y, 0.006 * u, 0.0035 * u, -0.6 * d, 0, TAU); c.fill(); c.restore(); // the empty hollow of the curled fist
   }
   return J;
+}
+/** a small child's hair in the head frame (ear at origin, face +x, crown ~ -0.7, chin ~ +0.49): a rounded cap hugging the skull,
+ *  a small tie low at the back of the head, the ponytail hanging DOWN behind the neck to about shoulder level (sways with walk/idle),
+ *  soft fringe strands. No upward spikes. */
+function childHair(c: C2, p: Pal, fill: string, l1: number, sway: number, wet: number) {
+  const sw = 0.05 * sway, M = (x: number, y: number) => c.moveTo(x, y), Q = (a: number, b: number, x: number, y: number) => c.quadraticCurveTo(a, b, x, y);
+  c.fillStyle = fill;
+  c.beginPath(); M(0.42, -0.36); Q(0.42, -0.7, 0.04, -0.79); Q(-0.5, -0.82, -0.72, -0.42); Q(-0.8, -0.12, -0.64, 0.1); Q(-0.52, 0.16, -0.44, 0.08);
+  Q(-0.4, -0.12, -0.2, -0.12); Q(0.0, -0.16, 0.08, -0.24); Q(0.24, -0.3, 0.42, -0.36); c.closePath(); c.fill(); // cap
+  const tie: [number, number] = [-0.7, -0.16], drop = 1 - 0.3 * wet; // wet hair hangs straighter
+  c.beginPath(); M(tie[0] + 0.04, tie[1] - 0.06); Q(-0.9 + sw * 0.5, 0.05, -0.86 + sw, 0.38 * drop + 0.36); Q(-0.82 + sw * 1.4, 0.74 * drop + 0.08, -0.74 + sw * 1.6, 0.8 * drop + 0.08);
+  Q(-0.74 + sw, 0.5, -0.7 + sw * 0.4, 0.3); Q(-0.64, 0.08, tie[0] + 0.06, tie[1] + 0.06); c.closePath(); c.fill(); // tail hanging down
+  sk(c, cv(p, 0.95), 2 * l1, () => { M(tie[0] - 0.05, tie[1] - 0.04); Q(tie[0] + 0.0, tie[1] + 0.02, tie[0] - 0.02, tie[1] + 0.09); }); // the hair tie
+  c.fillStyle = cv(p, 0.95); c.beginPath(); c.arc(tie[0] - 0.035, tie[1] + 0.02, 0.03, 0, TAU); c.fill(); // its little bobble
+  sk(c, cv(p, 0.45), 0.8 * l1, () => { for (let i = 0; i < 5; i++) { const f = i / 4; M(0.34 - f * 0.36, -0.42 - f * 0.26); Q(-0.1 - f * 0.25, -0.72 + f * 0.14, tie[0] + 0.04, tie[1] - 0.04 + f * 0.04); } // strands combed to the tie
+    M(-0.82 + sw * 0.6, 0.1); Q(-0.8 + sw, 0.4, -0.76 + sw * 1.4, 0.62); M(-0.76 + sw * 0.4, 0.1); Q(-0.76 + sw, 0.36, -0.74 + sw * 1.2, 0.5); }); // tail strands
+  sk(c, cv(p, 0.55), 0.9 * l1, () => { M(0.4, -0.4); Q(0.46, -0.32, 0.42, -0.24); M(0.32, -0.44); Q(0.36, -0.34, 0.33, -0.26); M(0.24, -0.46); Q(0.27, -0.38, 0.24, -0.3); }); // soft fringe strands
 }
 function hemLineP(c: C2, hem: P2[], off: P2) { const [b, m, f] = hem; curve(c, add(b, off), add(m, off), add(f, off)); }
 /** five-dot flower motif at q, radius r (fillStyle set by the caller) */
