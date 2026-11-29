@@ -8,10 +8,10 @@ FR=out/frames_horror10; MIX=audio-pipeline/horror10/audio/mix.wav; OUT=out/BatuP
 n=$(find $FR -name "element-*.jpeg" | wc -l); echo "frames: $n"
 pat="$FR/element-%04d.jpeg"; start=0
 I=$(ffmpeg -hide_banner -i $MIX -af loudnorm=I=-14:TP=-1:print_format=json -f null - 2>&1 | grep '"input_i"' | grep -oE '\-?[0-9.]+')
-gain=$(python3 -c "print(round(-14 - ($I), 2))"); echo "mix $I LUFS -> gain $gain dB"
+gain=$(python3 -c "print(round(-14 - ($I) + 1.5, 2))"); echo "mix $I LUFS -> gain $gain dB"
 ffmpeg -hide_banner -loglevel error -y -framerate 30 -start_number $start -i "$pat" -i $MIX -map 0:v:0 -map 1:a:0 \
   -vf "scale=1080:1920:flags=lanczos" -c:v libx264 -preset slow -crf 17 -pix_fmt yuv420p \
-  -af "volume=${gain}dB,alimiter=limit=0.70:attack=0.5:release=60:level=false" -c:a aac -b:a 192k -ar 48000 -shortest -movflags +faststart ${OUT}_master.mp4
+  -af "volume=${gain}dB,alimiter=limit=0.87:attack=0.5:release=60:level=false" -c:a aac -b:a 192k -ar 48000 -shortest -movflags +faststart ${OUT}_master.mp4
 ffmpeg -hide_banner -loglevel error -y -i ${OUT}_master.mp4 -c:v libx264 -preset medium -b:v 3300k -maxrate 4500k -bufsize 9000k -pix_fmt yuv420p -c:a copy -movflags +faststart ${OUT}_phone.mp4
 for f in ${OUT}_master.mp4 ${OUT}_phone.mp4; do
   echo "== $f  $(du -m $f | cut -f1) MB"; ffprobe -v error -show_entries format=duration:stream=width,height -of compact $f
