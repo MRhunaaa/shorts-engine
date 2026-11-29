@@ -583,13 +583,13 @@ function dcCamp(g: C2, p: Pal) {
     g.strokeStyle = ink(p); g.lineWidth = 3; g.strokeRect(tx + 20, ty - 240, 120, 140); g.strokeRect(tx + 160, ty - 240, 120, 140);
     g.fillStyle = K(p, "#c8c0b0", "#202a44"); g.font = "700 26px sans-serif"; g.fillText("BOMBA", tx + 175, ty - 175); }
   // tent canopy (gazebo with valance), poles, guy lines
-  const L0 = 60, R0 = 900, T0 = 640;
+  const L0 = 60, R0 = 900, T0 = 730;
   g.strokeStyle = K(p, "#3a3630", "#05080f"); g.lineWidth = 7; for (const x of [L0 + 10, R0 - 10, 360, 620]) { g.beginPath(); g.moveTo(x, T0 + 40); g.lineTo(x, x < 300 || x > 800 ? 1260 : 1180); g.stroke(); }
   g.fillStyle = K(p, "#4a6a8a", "#0c1830"); g.beginPath(); g.moveTo(L0 - 30, T0 + 40); g.lineTo((L0 + R0) / 2, T0 - 90); g.lineTo(R0 + 30, T0 + 40); g.closePath(); g.fill();
   g.strokeStyle = ink(p); g.lineWidth = 3; g.stroke();
   g.fillStyle = K(p, "#3a5a7a", "#0a1428"); for (let k = 0; k < 14; k++) { const x = L0 - 30 + k * (R0 - L0 + 60) / 14; g.beginPath(); g.moveTo(x, T0 + 40); g.lineTo(x + (R0 - L0 + 60) / 14, T0 + 40); g.lineTo(x + (R0 - L0 + 60) / 28, T0 + 72); g.closePath(); g.fill(); }
   if (lit(p)) { g.strokeStyle = "rgba(240,236,220,0.4)"; g.lineWidth = 1.5; for (let k = 1; k < 8; k++) { g.beginPath(); g.moveTo((L0 + R0) / 2, T0 - 90); g.lineTo(L0 - 30 + k * (R0 - L0 + 60) / 8, T0 + 40); g.stroke(); } }
-  g.fillStyle = K(p, "#e8e0c8", "#26304a"); g.font = "800 30px sans-serif"; g.fillText("PUSAT KAWALAN", 380, T0 + 30);
+  g.fillStyle = K(p, "#e8e0c8", "#26304a"); g.font = "800 30px sans-serif"; g.textAlign = "center"; g.fillText("PUSAT KAWALAN", 312, T0 + 30); g.textAlign = "left";
   g.strokeStyle = K(p, "rgba(40,30,20,0.6)", "rgba(80,90,120,0.4)"); g.lineWidth = 1; g.beginPath(); g.moveTo(L0 - 30, T0 + 40); g.lineTo(-PAD, 1150); g.moveTo(R0 + 30, T0 + 40); g.lineTo(R0 + 140, 1100); g.stroke();
   // folding table with radios, helmets, bottles, rope coil, first-aid box
   const ty0 = 1040; g.fillStyle = K(p, "#d8d0bc", "#1c2640"); g.fillRect(380, ty0, 380, 16); g.strokeStyle = ink(p); g.lineWidth = 3; g.strokeRect(380, ty0, 380, 16);
@@ -631,8 +631,8 @@ function drawDaysC(c: C2, p: Pal, t: number, L: LayerFn) {
   fogBand(c, p, 930, 90, 0.45 * mi, t, 4);
   L(1); full(c, p, "dy:c-camp", (g) => dcCamp(g, p));
   // the hanging lantern swinging a little, moths + gnats around it, tape flutter
-  const lx = 480 + 6 * Math.sin(t * 0.9), ly = 760;
-  c.strokeStyle = ink(p); c.lineWidth = 1.5; c.beginPath(); c.moveTo(480, 640); c.lineTo(lx, ly - 18); c.stroke();
+  const lx = 480 + 6 * Math.sin(t * 0.9), ly = 850;
+  c.strokeStyle = ink(p); c.lineWidth = 1.5; c.beginPath(); c.moveTo(480, 770); c.lineTo(lx, ly - 18); c.stroke();
   c.fillStyle = K(p, "#fff4d8", "#ffd590"); c.fillRect(lx - 9, ly - 18, 18, 30); c.strokeStyle = ink(p); c.lineWidth = 2; c.strokeRect(lx - 9, ly - 18, 18, 30); glow(c, p, lx, ly, 90, "255,200,130", 0.55);
   for (let k = 0; k < 3; k++) { const an = t * (1.4 + 0.3 * k) + k * 2; moth(c, p, lx + Math.cos(an) * 30, ly + Math.sin(an * 1.2) * 18, 0.6, t, k + 7); }
   gnats(c, p, lx, ly + 10, 50, 18, t, 4);
@@ -658,9 +658,9 @@ function drawDaysC(c: C2, p: Pal, t: number, L: LayerFn) {
   c.restore(); c.filter = "none";
 }
 function daysCLights(t: number): Light[] {
-  const lx = 480 + 6 * Math.sin(t * 0.9), bc = 0.5 + 0.5 * Math.sin((t - D6) * 2.6);
+  const lx = 480 + 6 * Math.sin(t * 0.9) + 0 * 850, bc = 0.5 + 0.5 * Math.sin((t - D6) * 2.6);
   return [
-    { k: "spot", x: 300, y: 700, r: 1100, i: 0.42, col: DUSK }, { k: "spot", x: lx, y: 780, r: 520, i: 0.75 * flick(t), col: LAMP },
+    { k: "spot", x: 300, y: 700, r: 1100, i: 0.42, col: DUSK }, { k: "spot", x: lx, y: 870, r: 520, i: 0.75 * flick(t), col: LAMP },
     { k: "spot", x: BOARD.x + BOARD.w / 2, y: BOARD.y + BOARD.h / 2, r: 260, i: 0.35, col: LAMP },
     { k: "spot", x: 990, y: 780, r: 300, i: 0.4 * bc, col: BEACON }, { k: "spot", x: 540, y: 1450, r: 700, i: 0.3, col: DUSK },
   ];
@@ -785,10 +785,10 @@ function cryLights(_u: number, t: number): Light[] {
 // =================================================================================================
 const [FOA, FOB] = SHOT_RANGE("found");
 const F_LE = CUE("lereng"), F_TR = CUE("tigaRatus"), F_LM = CUE("lemah");
-const SL_H = Math.round(ADULT * 0.72);
+const SL_H = Math.round(ADULT * 0.6);
 const SX = (y: number) => 700 + (960 - y) * 0.176; // slope face x at height y
-const ST = { x: SX(1300 - 0.9 * SL_H) - 0.26 * SL_H - 4, y: 1300 };
-const R1 = { x: SX(715) - 34, y: 715, h: Math.round(SL_H * 0.96), seed: 51 }, R2 = { x: SX(-200) - 28, y: -200, h: Math.round(SL_H * 0.9), seed: 52 };
+const ST = { x: SX(1180 - 0.9 * SL_H) - 0.26 * SL_H - 4, y: 1180 };
+const R1 = { x: SX(1180 - 1.28 * SL_H) - 30, y: Math.round(1180 - 1.28 * SL_H), h: Math.round(SL_H * 0.85), seed: 51 }, VB = { x: SX(1600) - 30, y: 1600, seed: 53 }, R2 = { x: SX(-200) - 28, y: -200, h: Math.round(SL_H * 0.9), seed: 52 };
 const ANCH: P2 = [930, -PAD];
 const fReveal = (t: number) => settle(t, F_LE - 0.2, F_LE + 1.0, 0, 1, 0.03);
 function faceRoots(g: C2, p: Pal, y0: number, y1: number, sx: (y: number) => number, scale: number, seed: number) {
@@ -843,6 +843,7 @@ function drawFoundA(c: C2, p: Pal, t: number, L: LayerFn) {
   const [hF, hB] = stHands(t);
   { const h = R1.h, reach = lerp2([R1.x + 0.2 * h, R1.y - 0.55 * h], [R1.x - 0.12 * h, R1.y - 0.32 * h], rv), up: P2 = [R1.x + 0.08 * h, R1.y - 1.0 * h];
     const J = penyelamat(c, p, R1.x, R1.y, h, p.fig, { dir: 1, lean: -0.12 + 0.25 * rv, head: lerp(-0.1, 0.75, rv), reachF: up, gripF: "rope", reachB: reach, gripB: rv > 0.6 ? "open" : "relaxed", idle: { t, seed: R1.seed, amount: 0.3 } }, { t, seed: R1.seed, act: "rope" }); jset("fo-r1", t, J); }
+  { const h = SL_H, aim: P2 = [ST.x + 30, ST.y - 0.6 * SL_H]; const J = penduduk(c, p, VB.x, VB.y, h, p.fig, torchPose(VB.x, VB.y, h, 1, aim, { head: -0.45, idle: { t, seed: VB.seed, amount: 0.3 } }), { t, seed: VB.seed, act: "stand" }); jset("fo-vb", t, J); }
   { void hB; const J = stanley(c, p, ST.x, ST.y, SL_H, p.fig, { dir: 1, head: lerp(0.2, -0.15, rv), breath: breathPhase(t), idle: { t, seed: 3, amount: 0.15 } }, { t, act: "cling", weak: 0.8, pack: true }); jset("fo-st", t, J);
     if (rv > 0.3) { const J1 = jget("fo-r1", t); if (J1) { c.globalAlpha = clamp((rv - 0.3) * 2); rope(c, p, [[J1.hip[0], J1.hip[1]], [J.sh[0] + 6, J.sh[1] + 20]], 2.5, 10); c.globalAlpha = 1; } } }
   // dirt crumbs trickling down under his feet
@@ -860,6 +861,7 @@ function foundALights(t: number): Light[] {
     { k: "spot", x: 200, y: 200, r: 1300, i: 0.3, col: DAWN }, { k: "spot", x: 300, y: 1500, r: 700, i: 0.15, col: DAWN },
     cone(l1, lerp2(scan1, tgt, rv), 90, 0.75 * flick(t + 1), HEADLAMP, 0.8), cone(l2, lerp2(scan2, tgt, move(t, F_LE + 0.3, F_LE + 1.4, 0, 1)), 110, 0.7 * flick(t + 2), HEADLAMP, 0.7),
     { k: "spot", x: tgt[0], y: tgt[1] + 120, r: 300, i: 0.45 * rv, col: HEADLAMP },
+    cone(lensOf(jget("fo-vb", t), [VB.x + 0.3 * SL_H, VB.y - 0.62 * SL_H]), [ST.x + 30, ST.y - 0.6 * SL_H], 80, 0.7 * flick(t + 4), TORCH, 0.7), { k: "spot", x: VB.x, y: VB.y - 200, r: 420, i: 0.25, col: TORCH },
   ];
 }
 // ---- B) pull-out: tent 300 m away
@@ -994,7 +996,9 @@ const PHONES = [
   { x: 250, y: 1060, s: 360, tilt: 0.1, d: 0.25, seed: 4 }, { x: 840, y: 1050, s: 370, tilt: -0.1, d: 0.32, seed: 5 },
 ];
 const smokeIn = (t: number) => move(t, R_KA, R_KA + 1.8, 0, 1);
-const ruDiss = (t: number) => move(t, RUB - 1.0, RUB - 0.05, 0, 1);
+const ruDiss = (t: number) => move(t, RUB - 0.8, RUB - 0.05, 0, 1);
+const PU = { x: 360, y: 1450, h: 800 }, HK2 = { x: 800, y: 1450, h: 780 };
+const puHand = (off: number): P2 => [PU.x + (0.06 + 0.26 * off) * PU.h, PU.y - (0.5 + 0.16 * off) * PU.h];
 function ruCrowd(g: C2, p: Pal) {
   g.fillStyle = K(p, "#4a4238", "#03050a"); g.fillRect(-PAD, -PAD, W + 2 * PAD, H + 2 * PAD);
   // bokeh of far screens + rows of heads and shoulders each lit by a phone (a sea of screens)
@@ -1055,19 +1059,21 @@ function drawRumour(c: C2, p: Pal, _u: number, t: number, L: LayerFn) {
   }
   // the hearsay vision inside the smoke
   if (si > 0.01) {
-    const cx = 540, cy = 900, vis = move(t, R_GA - 0.2, R_PU + 0.4, 0, 0.55) + move(t, R_PU + 0.4, R_BU, 0, 0.2);
+    const cx = 560, cy = 1000, vis = move(t, R_GA - 0.2, R_PU, 0, 0.85);
     // smoke-forest: trunks drawn as wavering ink columns
     c.save(); c.globalAlpha = si * (1 - ds) * 0.55;
-    for (let k = 0; k < 7; k++) { const x = 120 + k * 140 + 20 * Math.sin(t * 0.3 + k), w = 26 + 20 * hs(k, 3); c.fillStyle = K(p, "#3a2018", "#05060c"); c.beginPath(); c.moveTo(x - w / 2, 1300); for (let j = 0; j <= 10; j++) { const y = 1300 - j * 90; c.lineTo(x - w / 2 + 10 * Math.sin(t * 0.8 + j + k), y); } for (let j = 10; j >= 0; j--) { const y = 1300 - j * 90; c.lineTo(x + w / 2 + 10 * Math.sin(t * 0.8 + j + k + 0.5), y); } c.closePath(); c.fill(); }
+    for (let k = 0; k < 7; k++) { const x = 120 + k * 140 + 20 * Math.sin(t * 0.3 + k), w = 26 + 20 * hs(k, 3); c.fillStyle = K(p, "#3a2018", "#05060c"); c.beginPath(); c.moveTo(x - w / 2, 1500); for (let j = 0; j <= 12; j++) { const y = 1500 - j * 100; c.lineTo(x - w / 2 + 10 * Math.sin(t * 0.8 + j + k), y); } for (let j = 12; j >= 0; j--) { const y = 1500 - j * 100; c.lineTo(x + w / 2 + 10 * Math.sin(t * 0.8 + j + k + 0.5), y); } c.closePath(); c.fill(); }
     c.restore();
-    smoke(c, p, cx, cy, 380, t, si * (1 - 0.4 * ds), ds);
+    smoke(c, p, cx, cy, 440, t, 1.3 * si * (1 - 0.4 * ds), ds);
     // pale backlit haze inside the swirl so the smoke silhouettes read (hearsay seen as a vision, never solid)
-    { const ha = si * (1 - 0.7 * ds) * (0.55 + 0.1 * Math.sin(t * 0.7)); for (const [hx, hy, hr] of [[400, 900, 380], [780, 960, 300]] as [number, number, number][]) { const gr = c.createRadialGradient(hx, hy, 0, hx, hy, hr); gr.addColorStop(0, K(p, `rgba(246,226,206,${0.75 * ha})`, `rgba(150,80,80,${0.45 * ha})`)); gr.addColorStop(1, K(p, "rgba(246,226,206,0)", "rgba(150,80,80,0)")); c.fillStyle = gr; c.fillRect(hx - hr, hy - hr, 2 * hr, 2 * hr); } }
-    hikerSmoke(c, p, 790, 1240, Math.round(ADULT * 0.98), t, si * 0.42 * (1 - ds));
+    { const ha = si * (1 - 0.7 * ds) * (0.8 + 0.1 * Math.sin(t * 0.7)); for (const [hx, hy, hr] of [[PU.x + 30, 1020, 520], [HK2.x, 1040, 430]] as [number, number, number][]) { const gr = c.createRadialGradient(hx, hy, 0, hx, hy, hr); gr.addColorStop(0, K(p, `rgba(250,232,212,${0.95 * ha})`, `rgba(170,90,85,${0.6 * ha})`)); gr.addColorStop(0.55, K(p, `rgba(246,226,206,${0.5 * ha})`, `rgba(150,80,80,${0.3 * ha})`)); gr.addColorStop(1, K(p, "rgba(246,226,206,0)", "rgba(150,80,80,0)")); c.fillStyle = gr; c.fillRect(hx - hr, hy - hr, 2 * hr, 2 * hr); } }
+    hikerSmoke(c, p, HK2.x, HK2.y, HK2.h, t, si * 0.6 * (1 - ds));
     const offer = move(t, R_BU - 0.2, R_BU + 0.8, 0, 1);
-    puteriKatanya(c, p, 380, 1230, Math.round(ADULT * 1.04), { t, vis: vis * si, offer, dissolve: ds, dir: 1 });
+    puteriKatanya(c, p, PU.x, PU.y, PU.h, { t, vis: vis * si, offer, dissolve: ds, dir: 1 });
+    // the offered flower, pale and crisp in front of the smoke
+    { const fa = clamp(offer * 1.4) * (1 - ds) * si; if (fa > 0.01) { const hd = puHand(offer); glow(c, p, hd[0] + 30, hd[1] - 60, 120, "255,220,210", 0.5 * fa); c.save(); c.globalAlpha = fa; bunga(c, p, hd[0] + 14, hd[1] + 4, 110, { t, seed: 7, open: offer }); c.restore(); } }
     // drifting pale petals after the offer
-    for (let k = 0; k < 8; k++) { const q = clamp((t - R_BU - k * 0.1) / 1.6); if (q <= 0) continue; const x = 520 + q * 180 + 30 * Math.sin(t * 1.2 + k), y = 820 - q * 120 + 40 * Math.sin(q * 6 + k); c.globalAlpha = Math.sin(Math.PI * q) * 0.8 * (1 - ds); c.fillStyle = K(p, "#f4e8dc", "#c8a0b0"); c.beginPath(); c.ellipse(x, y, 5, 2.5, t + k, 0, TAU); c.fill(); c.globalAlpha = 1; }
+    for (let k = 0; k < 8; k++) { const q = clamp((t - R_BU - k * 0.1) / 1.6); if (q <= 0) continue; const x = puHand(1)[0] + 40 + q * 160 + 30 * Math.sin(t * 1.2 + k), y = puHand(1)[1] - 80 - q * 120 + 40 * Math.sin(q * 6 + k); c.globalAlpha = Math.sin(Math.PI * q) * 0.8 * (1 - ds); c.fillStyle = K(p, "#f4e8dc", "#c8a0b0"); c.beginPath(); c.ellipse(x, y, 5, 2.5, t + k, 0, TAU); c.fill(); c.globalAlpha = 1; }
     // ink tendrils curling in from the frame edges
     c.strokeStyle = K(p, `rgba(30,14,10,${0.6 * si * (1 - ds)})`, `rgba(2,3,8,${0.7 * si * (1 - ds)})`); c.lineWidth = 6;
     for (let k = 0; k < 6; k++) { const sx = k % 2 ? W + 40 : -40, sy = 300 + k * 260, dir = k % 2 ? -1 : 1, len = si * 380; c.beginPath(); c.moveTo(sx, sy); for (let j = 1; j <= 20; j++) { const f = j / 20; c.lineTo(sx + dir * f * len, sy + Math.sin(f * 7 + t + k) * 40 * f); } c.stroke(); }
@@ -1079,7 +1085,8 @@ function drawRumour(c: C2, p: Pal, _u: number, t: number, L: LayerFn) {
 function rumourLights(_u: number, t: number): Light[] {
   const si = smokeIn(t), ds = ruDiss(t), ls: Light[] = [{ k: "spot", x: 540, y: 1500, r: 900, i: 0.12, col: PHONE }];
   for (let i = 0; i < PHONES.length; i++) { const P = PHONES[i], inT = i === 0 ? RUA : R_TU + P.d, k = i === 0 ? move(t, RUA + 0.2, RUA + 0.9, 0, 1) : move(t, inT, inT + 0.6, 0, 1); ls.push({ k: "spot", x: P.x, y: P.y, r: P.s * 1.1, i: 0.55 * k * (1 - si), col: PHONE }); }
-  ls.push({ k: "spot", x: 540, y: 900, r: 700, i: 0.55 * si * (1 - 0.6 * ds), col: RUMOUR }, { k: "spot", x: 420, y: 900, r: 380, i: 0.4 * si * (1 - ds), col: WARM });
+  ls.push({ k: "spot", x: 560, y: 1000, r: 760, i: 0.55 * si * (1 - 0.6 * ds), col: RUMOUR }, { k: "spot", x: PU.x, y: 1000, r: 480, i: 0.5 * si * (1 - ds), col: WARM },
+    { k: "spot", x: HK2.x, y: 1050, r: 400, i: 0.4 * si * (1 - ds), col: WARM }, { k: "spot", x: puHand(1)[0] + 30, y: puHand(1)[1] - 60, r: 180, i: 0.7 * move(t, R_BU - 0.2, R_BU + 0.6, 0, 1) * (1 - ds), col: TORCH });
   return ls;
 }
 
@@ -1240,13 +1247,13 @@ const [ENA, ENB] = SHOT_RANGE("end");
 export const SHOTS_B: Shot[] = [
   { name: "days", a: DYA, b: DYB, draw: drawDays, lights: daysLights, dust: 0.4,
     amb: (_u, t) => [0.1, 0.24, 0.2][dSec(t)],
-    cam: cuts([{ a: DYA, z0: 1.12, z1: 1.18, cx0: 520, cy0: 900, cx1: 580, cy1: 910 }, { a: D3, z0: 1.1, z1: 1.16, cx0: 520, cy0: 960, cy1: 940 }, { a: D6, z0: 1.12, z1: 1.18, cx0: 560, cy0: 960, cx1: 540 }], DYB) },
+    cam: cuts([{ a: DYA, z0: 1.12, z1: 1.18, cx0: 520, cy0: 900, cx1: 580, cy1: 910 }, { a: D3, z0: 1.1, z1: 1.16, cx0: 520, cy0: 960, cy1: 940 }, { a: D6, z0: 1.12, z1: 1.16, cx0: 560, cy0: 900, cx1: 540 }], DYB) },
   { name: "cry", a: CRA, b: CRB, draw: drawCry, lights: cryLights, dust: 0.6,
     amb: () => 0.2,
     cam: cuts([{ a: CRA, z0: 1.08, z1: 1.14, cx0: 520, cy0: 900, cx1: 540, cy1: 890 }, { a: C_MED, z0: 1.1, z1: 1.14, cx0: 560, cy0: 980 }, { a: C_TO, z0: 1.12, z1: 1.16, cx0: 580, cy0: 900, cx1: 620, cy1: 820 }], CRB) },
   { name: "found", a: FOA, b: FOB, draw: drawFound, lights: foundLights, dust: 0.5,
     amb: (_u, t) => (t < F_TR ? 0.14 : t < F_LM ? 0.22 : 0.16),
-    cam: cuts([{ a: FOA, z0: 1.2, z1: 1.12, cx0: 620, cy0: 800, cx1: 600, cy1: 870 }, { a: F_TR, z0: 1.3, z1: 1.05, cx0: 380, cy0: 1000, cx1: 540, cy1: 960 }, { a: F_LM, z0: 1.06, z1: 1.1, cx0: 560, cy0: 920 }], FOB) },
+    cam: cuts([{ a: FOA, z0: 1.18, z1: 1.12, cx0: 620, cy0: 900, cx1: 600, cy1: 950 }, { a: F_TR, z0: 1.3, z1: 1.05, cx0: 380, cy0: 1000, cx1: 540, cy1: 960 }, { a: F_LM, z0: 1.06, z1: 1.1, cx0: 560, cy0: 920 }], FOB) },
   { name: "rumour", a: RUA, b: RUB, draw: drawRumour, lights: rumourLights, tint: "red", dust: 0.2,
     amb: (_u, t) => 0.14 + 0.06 * smokeIn(t),
     cam: (_u, t) => ({ z: move(t, RUA, RUB, 1.06, 1.14), cx: 540, cy: move(t, RUA, RUB, 940, 920), rot: 0.004 * Math.sin(t * 0.3) * smokeIn(t) }) },
