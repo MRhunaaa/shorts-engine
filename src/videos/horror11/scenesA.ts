@@ -278,45 +278,49 @@ function beads(c: C2, p: Pal, x: number, y: number, rx: number, ry: number, n: n
     c.fillStyle = pc(p, `rgba(255,255,250,${0.55 + 0.45 * g})`, `rgba(170,196,236,${0.35 + 0.4 * g})`); c.beginPath(); c.arc(bx, by, r * (0.6 + 0.5 * hash(seed + i)), 0, TAU); c.fill();
     c.fillStyle = shade(p, 0.25); c.beginPath(); c.arc(bx + r * 0.3, by + r * 0.4, r * 0.5, 0, TAU); c.fill(); }
 }
-// geometry of the rock (world px at z = 1): top surface between back edge RB and front edge RF, front face down to RBASE
-const RX = 540, RW = 300, RBASE = 1300;
-const RF = (x: number) => 978 + 34 * Math.pow((x - RX) / RW, 2) + 5 * Math.sin(x * 0.05);
-const RBk = (x: number) => 934 + 30 * Math.pow((x - RX) / RW, 2) + 3 * Math.sin(x * 0.07 + 1);
+// geometry of the boulder (world px at z = 1): a rounded laterite dome. crest SC(x) = the far silhouette, RIM(x) = where the top starts
+// to curve away (slippers sit between), body bulges out and down into the ferns; no flat face, no hard top edge.
+const RX = 540, RW = 310, RBASE = 1195;
+const SC = (x: number) => 945 - 64 * Math.sqrt(clamp(1 - Math.pow((x - RX) / RW, 2))) - 6 * Math.sin(x * 0.04) - 4 * Math.sin(x * 0.11 + 1);
+const RIM = (x: number) => 945 + 40 * Math.sqrt(clamp(1 - Math.pow((x - RX) / (RW - 10), 2)));
+function boulderPath(k: C2) {
+  k.beginPath(); k.moveTo(RX - RW, 952);
+  for (let x = RX - RW; x <= RX + RW; x += 5) k.lineTo(x, SC(x));
+  k.bezierCurveTo(RX + RW + 28, 1000, RX + RW + 40, 1090, RX + RW - 30, 1160); k.quadraticCurveTo(RX + 150, RBASE + 6, RX, RBASE);
+  k.quadraticCurveTo(RX - 170, RBASE + 4, RX - RW + 20, 1165); k.bezierCurveTo(RX - RW - 40, 1100, RX - RW - 30, 1000, RX - RW, 952); k.closePath();
+}
 function rockBody(k: C2, p: Pal) {
-  const x0 = RX - RW - 20, x1 = RX + RW + 20;
-  // back lobes (the boulder is irregular, not a slab): a tall hump right, a low one left
-  for (const [cx, w, top, sd] of [[800, 130, 780, 1], [290, 110, 870, 2]] as [number, number, number, number][]) {
-    k.fillStyle = LAT2(p); k.beginPath(); k.moveTo(cx - w, 1000); for (let i = 0; i <= 20; i++) { const a = Math.PI + (i / 20) * Math.PI, r = 0.9 + 0.12 * hash(sd * 9 + i); k.lineTo(cx + Math.cos(a) * w * r, 1000 + Math.sin(a) * (1000 - top) * r); } k.closePath(); k.fill();
-    k.fillStyle = LAT(p); for (let i = 0; i < 60; i++) { const a = Math.PI + hash(sd + i * 1.7) * Math.PI, r = Math.sqrt(hash(sd + i * 2.9)) * 0.85; k.beginPath(); k.arc(cx + Math.cos(a) * w * r, 1000 + Math.sin(a) * (1000 - top) * r, 1.5 + 3 * hash(i), 0, TAU); k.fill(); }
-    k.fillStyle = MOSS(p); for (let i = 0; i < 8; i++) { k.beginPath(); k.arc(cx + (hash(sd * 3 + i) - 0.5) * w, top + 14 + 10 * hash(i), 6 + 6 * hash(i * 2), 0, TAU); k.fill(); }
-    if (lit(p)) { k.strokeStyle = p.ink; k.lineWidth = 1.6; k.beginPath(); for (let i = 0; i <= 20; i++) { const a = Math.PI + (i / 20) * Math.PI, r = 0.9 + 0.12 * hash(sd * 9 + i); k.lineTo(cx + Math.cos(a) * w * r, 1000 + Math.sin(a) * (1000 - top) * r); } k.stroke(); } }
-  // front face
-  k.fillStyle = LAT(p); k.beginPath(); k.moveTo(x0, RF(x0) + 30);
-  for (let x = x0; x <= x1; x += 6) k.lineTo(x, RF(x)); k.lineTo(x1 + 30, RF(x1) + 60); k.quadraticCurveTo(x1 + 60, RBASE - 120, x1 + 40, RBASE); k.lineTo(x0 - 50, RBASE); k.quadraticCurveTo(x0 - 70, RBASE - 160, x0, RF(x0) + 30); k.closePath(); k.fill();
-  k.save(); k.clip();
-  // face shading: darker lower + left side, vertical rain streaks, pitted laterite nodules, cracks, lichen + moss patches
-  const g = k.createLinearGradient(0, 980, 0, RBASE); g.addColorStop(0, pc(p, "rgba(255,220,180,0.15)", "rgba(60,40,70,0.2)")); g.addColorStop(1, pc(p, "rgba(40,16,8,0.45)", "rgba(0,0,0,0.4)")); k.fillStyle = g; k.fillRect(x0 - 80, 960, x1 - x0 + 160, 360);
-  k.fillStyle = LAT2(p); for (let i = 0; i < 14; i++) { const sx = x0 + hash(i * 3.3) * (x1 - x0), sw = 6 + 14 * hash(i * 1.9); k.globalAlpha = 0.5; k.beginPath(); k.moveTo(sx, RF(sx)); k.quadraticCurveTo(sx + sw * 0.6, RF(sx) + 120, sx + sw * 0.2, RF(sx) + 140 + 120 * hash(i)); k.lineTo(sx + sw, RF(sx) + 100); k.lineTo(sx + sw, RF(sx)); k.fill(); } k.globalAlpha = 1;
-  for (let i = 0; i < 520; i++) { const x = x0 - 40 + hash(i * 1.37) * (x1 - x0 + 80), y = RF(x) + 6 + hash(i * 2.91) * (RBASE - RF(x) - 6), r = 1.2 + 4.5 * Math.pow(hash(i * 4.1), 2.5);
-    k.fillStyle = hash(i * 7.7) > 0.4 ? pc(p, "rgba(70,24,12,0.7)", "rgba(0,0,0,0.5)") : LAT3(p); k.beginPath(); k.ellipse(x, y, r * 1.2, r, hash(i) * 3, 0, TAU); k.fill(); }
-  if (lit(p)) { k.strokeStyle = "rgba(40,14,6,0.75)"; k.lineWidth = 2.2; k.beginPath(); for (let i = 0; i < 7; i++) { let cx = x0 + 40 + hash(i * 5.3) * (x1 - x0 - 80), cy = RF(cx) + 10; k.moveTo(cx, cy); for (let j = 0; j < 6; j++) { cx += (hash(i * 9 + j) - 0.5) * 40; cy += 30 + 20 * hash(i + j * 3); k.lineTo(cx, cy); } } k.stroke();
-    k.strokeStyle = "rgba(255,226,190,0.35)"; k.lineWidth = 1.4; k.beginPath(); for (let x = x0; x <= x1; x += 6) k.lineTo(x, RF(x) + 5); k.stroke(); }
-  for (let i = 0; i < 18; i++) { const x = x0 + hash(i * 6.1) * (x1 - x0), y = RF(x) + 30 + hash(i * 8.3) * 200; k.fillStyle = pc(p, `rgba(214,214,180,${0.35 + 0.25 * hash(i)})`, "rgba(40,52,80,0.5)"); k.beginPath(); k.arc(x, y, 2 + 4 * hash(i * 2), 0, TAU); k.fill(); }
-  k.fillStyle = MOSS(p); for (let i = 0; i < 16; i++) { const x = x0 - 40 + hash(i * 2.6) * (x1 - x0 + 80), y = RBASE - 10 - 90 * Math.pow(hash(i * 3.7), 2); for (let j = 0; j < 9; j++) { k.beginPath(); k.arc(x + (hash(i * 7 + j) - 0.5) * 50, y + (hash(i * 3 + j * 1.3) - 0.5) * 16, 4 + 7 * hash(i + j * 2.1), 0, TAU); k.fill(); } }
+  boulderPath(k); k.fillStyle = LAT(p); k.fill();
+  k.save(); boulderPath(k); k.clip();
+  // form shading: the top faces the dawn sky (light), the flanks curve away into shadow, the base is dark and wet
+  const g = k.createLinearGradient(0, 880, 0, RBASE); g.addColorStop(0, pc(p, "rgba(255,226,196,0.42)", "rgba(80,70,110,0.3)")); g.addColorStop(0.28, pc(p, "rgba(255,214,180,0.2)", "rgba(60,50,90,0.15)"));
+  g.addColorStop(0.42, "rgba(0,0,0,0)"); g.addColorStop(0.62, pc(p, "rgba(60,20,8,0.32)", "rgba(0,0,0,0.3)")); g.addColorStop(1, pc(p, "rgba(30,10,4,0.75)", "rgba(0,0,0,0.65)")); k.fillStyle = g; k.fillRect(150, 860, 780, 360);
+  const r = k.createRadialGradient(RX - 30, 930, 60, RX, 980, 380); r.addColorStop(0, "rgba(0,0,0,0)"); r.addColorStop(0.7, "rgba(0,0,0,0)"); r.addColorStop(1, pc(p, "rgba(40,14,6,0.6)", "rgba(0,0,0,0.55)")); k.fillStyle = r; k.fillRect(150, 860, 780, 360);
+  // laterite pitting: flattened on the top (perspective), rounder on the flanks; each pit has a pale lip
+  for (let i = 0; i < 900; i++) { const x = RX - RW - 30 + hash(i * 1.37) * (2 * RW + 60), y = SC(x) + 4 + Math.pow(hash(i * 2.91), 1.2) * (RBASE - SC(x)), top = y < RIM(x), sz = (0.6 + 2.6 * Math.pow(hash(i * 4.1), 2.2)) * (top ? 0.8 : 1.3), fl = top ? 0.38 : 0.8;
+    k.fillStyle = pc(p, "rgba(70,22,10,0.75)", "rgba(0,0,0,0.5)"); k.beginPath(); k.ellipse(x, y, sz * 1.3, sz * fl, 0, 0, TAU); k.fill();
+    if (sz > 1.4) { k.fillStyle = LAT3(p); k.beginPath(); k.ellipse(x + sz * 0.2, y + sz * fl * 0.9, sz * 1.1, sz * fl * 0.35, 0, 0, TAU); k.fill(); } }
+  // iron nodules (dark, glossy) + fine cracks on the flanks
+  for (let i = 0; i < 120; i++) { const x = RX - RW + hash(i * 6.7) * 2 * RW, y = SC(x) + 10 + hash(i * 3.9) * (RBASE - SC(x) - 20); k.fillStyle = LAT2(p); k.beginPath(); k.ellipse(x, y, 2 + 3 * hash(i), (2 + 3 * hash(i)) * (y < RIM(x) ? 0.4 : 0.8), 0, 0, TAU); k.fill(); }
+  if (lit(p)) { k.strokeStyle = "rgba(50,16,6,0.55)"; k.lineWidth = 1.3; k.beginPath(); for (let i = 0; i < 6; i++) { let cx = RX - RW + 40 + hash(i * 5.3) * (2 * RW - 80), cy = RIM(cx) + 10; k.moveTo(cx, cy); for (let j = 0; j < 5; j++) { cx += (hash(i * 9 + j) - 0.5) * 30 + (cx - RX) * 0.05; cy += 22 + 14 * hash(i + j * 3); k.lineTo(cx, cy); } } k.stroke(); }
+  // lichen rosettes (pale, flattened on top) + moss cushions on the crest shoulders, the far flanks and the wet base
+  for (let i = 0; i < 26; i++) { const x = RX - RW + 20 + hash(i * 8.1) * (2 * RW - 40), y = lerp(SC(x) + 8, RBASE - 40, hash(i * 2.3)), top = y < RIM(x); if (Math.abs(x - 545) < 110 && y < 1000) continue;
+    k.fillStyle = pc(p, `rgba(222,220,190,${0.45 + 0.25 * hash(i)})`, "rgba(50,62,92,0.5)"); const rr = 3 + 6 * hash(i * 3); k.beginPath(); k.ellipse(x, y, rr * 1.3, rr * (top ? 0.4 : 0.85), 0, 0, TAU); k.fill(); }
+  const mossAt = (cx: number, cy: number, w: number, h: number, sd: number) => { for (let j = 0; j < 16; j++) { k.fillStyle = j % 3 ? MOSS(p) : MOSS2(p); k.beginPath(); k.ellipse(cx + (hash(sd + j) - 0.5) * w, cy + (hash(sd + j * 1.7) - 0.5) * h, 3 + 6 * hash(sd + j * 2.3), (3 + 6 * hash(sd + j * 2.3)) * 0.6, 0, 0, TAU); k.fill(); } };
+  mossAt(300, 950, 70, 30, 1); mossAt(780, 950, 70, 34, 2); mossAt(400, 905, 60, 10, 3); mossAt(690, 900, 70, 12, 4); mossAt(260, 1100, 70, 90, 5); mossAt(820, 1090, 60, 90, 6);
+  for (let i = 0; i < 14; i++) mossAt(RX - RW + 30 + i * 45, RBASE - 20 - 18 * hash(i), 50, 24, 20 + i);
+  // wet sheen: soft sky reflection across the crown + a few specular streaks
+  const sh = k.createRadialGradient(470, 922, 0, 470, 922, 150); sh.addColorStop(0, pc(p, "rgba(255,246,236,0.38)", "rgba(150,170,220,0.22)")); sh.addColorStop(1, "rgba(255,255,255,0)"); k.save(); k.translate(470, 922); k.scale(1.8, 0.32); k.translate(-470, -922); k.fillStyle = sh; k.fillRect(320, 772, 300, 300); k.restore();
+  k.strokeStyle = pc(p, "rgba(255,252,244,0.5)", "rgba(150,176,226,0.3)"); k.lineWidth = 1.2; k.beginPath(); for (let i = 0; i < 9; i++) { const x = 330 + hash(i * 3.7) * 420, y = SC(x) + 8 + hash(i * 1.9) * 20; k.moveTo(x, y); k.lineTo(x + 10 + 16 * hash(i), y + 1); } k.stroke();
   k.restore();
-  // top surface (lighter: catches the dawn sky), with a rain pool (pothole) and pitting
-  k.fillStyle = LAT3(p); k.beginPath(); for (let x = x0; x <= x1; x += 6) k.lineTo(x, RBk(x)); for (let x = x1; x >= x0; x -= 6) k.lineTo(x, RF(x)); k.closePath(); k.fill();
-  k.save(); k.clip();
-  k.fillStyle = LAT(p); for (let i = 0; i < 260; i++) { const x = x0 + hash(i * 3.17) * (x1 - x0), y = lerp(RBk(x), RF(x), hash(i * 5.3)), r = 0.8 + 3 * Math.pow(hash(i * 2.2), 2); k.beginPath(); k.ellipse(x, y, r * 1.4, r * 0.6, 0, 0, TAU); k.fill(); }
-  k.fillStyle = MOSS2(p); for (let i = 0; i < 12; i++) { const x = x0 + 20 + hash(i * 4.9) * (x1 - x0 - 40); if (Math.abs(x - 540) < 120) continue; k.beginPath(); k.ellipse(x, RBk(x) + 6 + 8 * hash(i), 12 + 20 * hash(i * 3), 4 + 3 * hash(i), 0, 0, TAU); k.fill(); }
-  k.restore();
-  if (lit(p)) { k.strokeStyle = p.ink; k.lineWidth = 1.8; k.beginPath(); for (let x = x0; x <= x1; x += 6) k.lineTo(x, RBk(x)); k.stroke(); k.beginPath(); for (let x = x0; x <= x1; x += 6) k.lineTo(x, RF(x)); k.stroke(); }
-  // the rain pool in a pothole on the top, right of the slippers
-  k.fillStyle = pc(p, "#5a4038", "#0c1226"); k.beginPath(); k.ellipse(668, 958, 36, 6, 0.03, 0, TAU); k.fill();
-  k.fillStyle = pc(p, "rgba(200,196,200,0.4)", "rgba(110,130,170,0.35)"); k.beginPath(); k.ellipse(660, 957, 24, 3, 0.03, 0, TAU); k.fill();
-  // small ferns + grass in the crack at the rock's left shoulder, a fallen leaf
-  fern(k, p, RX - RW + 10, RF(RX - RW + 10) + 4, 70, -1.0, 0, LEAF(p), 1.4); fern(k, p, RX - RW + 20, RF(RX - RW + 20) + 2, 56, -0.4, 0, LEAF2(p), 1.2);
-  leaf(k, p, 404, 966, 20, 0.4, 0.3, pc(p, "#b07a3a", "#141a2c"));
+  // silhouette: a light ink line on the crest only (woodcut), never along the front
+  if (lit(p)) { k.strokeStyle = "rgba(30,10,4,0.75)"; k.lineWidth = 1.4; k.beginPath(); for (let x = RX - RW; x <= RX + RW; x += 5) k.lineTo(x, SC(x)); k.stroke(); }
+  // puddles in dips: a big one on the right shoulder, a small one between the pairs (rain rings live)
+  for (const [x, y, w] of [[690, 934, 34], [546, 968, 14]] as [number, number, number][]) { k.fillStyle = pc(p, "#4e3832", "#0a1024"); k.beginPath(); k.ellipse(x, y, w, w * 0.2, 0.02, 0, TAU); k.fill(); k.fillStyle = pc(p, "rgba(214,214,218,0.5)", "rgba(110,130,170,0.4)"); k.beginPath(); k.ellipse(x - w * 0.15, y - w * 0.04, w * 0.6, w * 0.07, 0.02, 0, TAU); k.fill(); }
+  // fallen leaves on the top (flattened), small ferns + grass in the crest cracks
+  for (const [x, y, a, col] of [[516, 982, 0.5, 0], [436, 918, -0.3, 1], [622, 926, 2.4, 0], [662, 968, 1.1, 1], [380, 960, 0.2, 0]] as [number, number, number, number][]) { k.save(); k.translate(x, y); k.scale(1, 0.4); leaf(k, p, 0, 0, 22, a, 0.32, col ? pc(p, "#b07a3a", "#141a2c") : pc(p, "#7a8a3a", "#0e1828")); k.restore(); }
+  fern(k, p, RX - RW + 30, SC(RX - RW + 30) + 6, 60, -1.1, 0, LEAF(p), 1.3); fern(k, p, RX + RW - 40, SC(RX + RW - 40) + 4, 54, -2.2, 0, LEAF2(p), 1.2);
+  grassTufts(k, p, 330, 380, 905, 915, 4, 77, 18, 0, 0.1);
 }
 function hookSky(k: C2, p: Pal) {
   const g = k.createLinearGradient(0, -250, 0, 1000); g.addColorStop(0, pc(p, "#8494a8", "#050a18")); g.addColorStop(0.55, pc(p, "#c4bcb4", "#121a32")); g.addColorStop(1, pc(p, "#e6d2bc", "#1e2642")); k.fillStyle = g; k.fillRect(-250, -250, 1580, 1250);
@@ -351,7 +355,7 @@ function hookGround(k: C2, p: Pal) {
 function hookNear(k: C2, p: Pal) {
   for (let i = 0; i < 8; i++) { const x = -200 + i * 220; k.fillStyle = i % 2 ? MOSS2(p) : pc(p, "#5a4630", "#04070e"); k.beginPath(); k.ellipse(x, 2010, 200, 140 + 40 * hash(i), 0, 0, TAU); k.fill(); }
 }
-export const HOOK_CAM0: Cam = { z: 4.3, cx: 540, cy: 955, rot: 0 };
+export const HOOK_CAM0: Cam = { z: 4.6, cx: 540, cy: 952, rot: 0 };
 /** THE LOOP FRAME. Draws the whole hook world (Batu Merah, the two pairs of slippers, rain, mist, ferns, forest edge).
  *  u = breeze toward the forest edge (0..1). Frame the close with HOOK_CAM0 and light it with hookLights(t, 0) / HOOK_AMB. */
 export function drawSlippersRock(c: C2, p: Pal, L: (d: number) => void, t: number, u = 0) {
@@ -368,27 +372,35 @@ export function drawSlippersRock(c: C2, p: Pal, L: (d: number) => void, t: numbe
   for (let i = 0; i < 10; i++) { const x = -150 + i * 150 + 40 * hash(i * 3), y = 1080 + 80 * hash(i); if (Math.abs(x - 540) < 340) continue; fern(c, p, x, y, 140, -Math.PI / 2 + (i % 2 ? 0.7 : -0.7), wn * 3 * Math.sin(t * 0.8 + i) + 8 * u, i % 2 ? LEAF(p) : LEAF3(p), 2); }
   snail(c, p, 960 - (t % 40) * 0.6, 1066, 9); frog(c, p, 140, 1424, 22, t);
   web(c, p, 200, 1010, 44, t, 9);
-  // Batu Merah, cached sharp enough for the 3.4x close
-  cached(c, p, "h11a_hk_rock", 140, 760, 820, 560, 3.4, (k) => rockBody(k, p));
-  // rain pool rings + rain on the rock top
-  for (let i = 0; i < 3; i++) { const q = ((t * 0.7 + i / 3) % 1); c.strokeStyle = pc(p, `rgba(250,250,246,${0.7 * (1 - q)})`, `rgba(150,180,226,${0.5 * (1 - q)})`); c.lineWidth = 0.7; c.beginPath(); c.ellipse(658 + i * 9, 957, 2 + 18 * q, 0.6 + 3.6 * q, 0, 0, TAU); c.stroke(); }
-  beads(c, p, 560, 990, 200, 6, 30, t, 41, 1.0);
-  // the two pairs of slippers (cast selipar): pink pair neat side by side; yellow pair, one teetering on the front rim, its strap swinging
-  const sw = Math.sin(t * 1.9) * 0.8 + 0.2 * Math.sin(t * 3.3 + 1) + 0.6 * u * Math.sin(t * 2.6), teeter = 0.07 * Math.sin(t * 1.25) + 0.03 * Math.sin(t * 2.3 + 0.5) + 0.05 * u * Math.sin(t * 2.6);
-  for (const [x, y, a, sd] of [[470, 946, -0.05, 1], [492, 962, 0.04, 2]] as [number, number, number, number][]) { groundShadow(c, p, x + 2, y + 1, 26, 3.5, 0.45); selipar(c, p, x, y, 50, PINK(p), { t, ang: a, swing: 0.3 * Math.sin(t * 1.4 + sd), wet: 0.8, seed: sd }); }
-  groundShadow(c, p, 586, 952, 24, 3.5, 0.45); selipar(c, p, 584, 951, 48, YEL(p), { t, ang: -0.1, swing: 0.25 * Math.sin(t * 1.1), wet: 0.8, seed: 3 });
-  { const ex = 618, ey = RF(618) - 1; groundShadow(c, p, ex - 8, ey + 1, 18, 3, 0.4); c.save(); c.translate(ex, ey); c.rotate(0.32 + teeter); selipar(c, p, -20, 0, 48, YEL(p), { t, ang: 0, swing: sw, wet: 0.8, seed: 4 }); c.restore();
-    const tip: P2 = [ex + Math.cos(0.32 + teeter) * 4, ey + Math.sin(0.32 + teeter) * 4 + 3]; drip(c, p, tip[0], tip[1], tip[1] + 60, t, 1.7, 0.2, 0.5); }
-  beads(c, p, 487, 956, 26, 8, 9, t, 7, 0.9); beads(c, p, 588, 964, 26, 8, 9, t, 13, 0.9);
-  splashes(c, p, [[450, 958], [530, 945], [640, 966], [520, 972], [700, 950], [430, 975], [600, 940], [560, 982]], t, 0.9, 0.55, 3);
-  drip(c, p, 360, RF(360) + 6, RF(360) + 90, t, 2.3, 0.6, 0.7); drip(c, p, 760, RF(760) + 4, RF(760) + 100, t, 2.9, 0.1, 0.7);
-  // rain: fine close streaks around the slippers (read at 3.4x) + the wide drizzle
-  L(1.1); rain(c, p, 380, 720, 760, 1000, 46, t, 5, 14, 520, 0.7, 0.9); rain(c, p, -200, 1300, -100, 2000, 110, t, 9, 46, 1200, 1.4, 0.7);
-  fogBand(c, p, 1000, 60, (lit(p) ? 0.16 : 0.2) * (0.4 + ms), t * 2.2, 5, 100, 1000);
+  // Batu Merah, cached sharp enough for the 4.6x close
+  cached(c, p, "h11a_hk_rock2", 190, 860, 720, 350, 4.4, (k) => rockBody(k, p));
+  // rain rings on the two puddles + beads on the crown
+  for (const [px, py, w] of [[690, 934, 30], [546, 968, 12]] as [number, number, number][]) for (let i = 0; i < 3; i++) { const q = ((t * 0.8 + i / 3 + px * 0.01) % 1); c.strokeStyle = pc(p, `rgba(250,250,246,${0.7 * (1 - q)})`, `rgba(150,180,226,${0.5 * (1 - q)})`); c.lineWidth = 0.5; c.beginPath(); c.ellipse(px + (i - 1) * w * 0.3, py, 1 + w * 0.6 * q, (1 + w * 0.6 * q) * 0.2, 0, 0, TAU); c.stroke(); }
+  beads(c, p, 540, 960, 230, 22, 40, t, 41, 0.7);
+  // THE SLIPPERS (hero): pink pair neat side by side; yellow pair: one flat, one tipped over the curve of the rim, strap swinging + dripping
+  const SL = 76, sw = Math.sin(t * 1.9) * 0.8 + 0.2 * Math.sin(t * 3.3 + 1) + 0.6 * u * Math.sin(t * 2.6), teeter = 0.05 * Math.sin(t * 1.25) + 0.02 * Math.sin(t * 2.3 + 0.5) + 0.04 * u * Math.sin(t * 2.6);
+  for (const [x, y, a, sd] of [[488, 938, -0.04, 1], [500, 956, 0.03, 2]] as [number, number, number, number][]) { groundShadow(c, p, x + 3, y + 1.5, SL * 0.52, SL * 0.06, 0.5); selipar(c, p, x, y, SL, PINK(p), { t, ang: a, swing: 0.3 * Math.sin(t * 1.4 + sd), wet: 0.9, seed: sd }); beads(c, p, x, y - SL * 0.12, SL * 0.4, SL * 0.05, 7, t, sd * 13, 0.7); }
+  groundShadow(c, p, 593, 945.5, SL * 0.5, SL * 0.06, 0.5); selipar(c, p, 590, 944, SL, YEL(p), { t, ang: -0.06, swing: 0.25 * Math.sin(t * 1.1), wet: 0.9, seed: 3 }); beads(c, p, 590, 944 - SL * 0.12, SL * 0.4, SL * 0.05, 7, t, 39, 0.7);
+  { const ex = 584, ey = 983, ang = 0.42 + teeter; groundShadow(c, p, ex, ey + 2, SL * 0.3, SL * 0.05, 0.45); c.save(); c.translate(ex, ey); c.rotate(ang); selipar(c, p, SL * 0.32, 0, SL, YEL(p), { t, ang: 0, swing: sw, wet: 0.9, seed: 4 }); c.restore();
+    const toe: P2 = [ex + Math.cos(ang) * SL * 0.8, ey + Math.sin(ang) * SL * 0.8 + 2]; drip(c, p, toe[0], toe[1], toe[1] + 70, t, 1.6, 0.2, 0.55); }
+  splashes(c, p, [[470, 930], [512, 948], [596, 936], [630, 1000], [455, 952], [560, 958], [520, 976], [610, 950], [430, 940], [660, 958]], t, 0.85, 0.75, 3);
+  drip(c, p, 300, 1010, 1100, t, 2.3, 0.6, 0.7); drip(c, p, 800, 1020, 1110, t, 2.9, 0.1, 0.7);
+  // rain: fine close streaks around the slippers (read at 4.6x) + the wide drizzle
+  L(1.1); rain(c, p, 400, 700, 740, 1000, 50, t, 5, 12, 480, 0.5, 0.9); rain(c, p, -200, 1300, -100, 2000, 110, t, 9, 46, 1200, 1.4, 0.7);
+  fogBand(c, p, 1000, 60, (lit(p) ? 0.12 : 0.16) * (0.4 + ms), t * 2.2, 5, 100, 1000);
   if (cr > 0.05) for (let i = 0; i < 4; i++) glowDot(c, 820 + i * 60 + 20 * Math.sin(t + i), 820 + 30 * Math.sin(t * 0.7 + i * 2), 7, 0.35 * cr * (0.5 + 0.5 * Math.sin(t * 1.3 + i * 2)), "214,255,160");
+  // foreground: the boulder's foot sinks into wet ferns + grass in shadow (the calm caption band in the close)
+  L(1.25); { const sg = c.createLinearGradient(0, 1000, 0, 1240); sg.addColorStop(0, shade(p, 0)); sg.addColorStop(0.35, shade(p, 0.35)); sg.addColorStop(1, shade(p, 0.6)); c.fillStyle = sg; c.fillRect(150, 1000, 780, 260); }
+  for (let i = 0; i < 9; i++) { const x = 260 + i * 70 + 20 * hash(i * 2.2), Lf = 150 + 90 * hash(i * 3.1) - (Math.abs(x - 545) < 140 ? 40 : 0), a = -Math.PI / 2 + (x < 545 ? 0.45 : -0.45) + (hash(i) - 0.5) * 0.4;
+    fern(c, p, x, 1215, Lf, a, wn * 2.5 * Math.sin(t * 0.8 + i) + 6 * u, i % 2 ? LEAF2(p) : pc(p, "#3c4a26", "#060c18"), 1.6); }
+  grassTufts(c, p, 250, 830, 1150, 1230, 26, 61, 60, t, 0.3 * wn, pc(p, "#56663a", "#08101e"));
+  splashes(c, p, [[330, 1180], [420, 1200], [520, 1190], [640, 1205], [740, 1185], [580, 1220]], t, 0.7, 1.2, 9);
   L(1.3); cached(c, p, "h11a_hk_near", -250, 1800, 1580, 300, 0.5, (k) => hookNear(k, p));
   for (let i = 0; i < 5; i++) fern(c, p, -150 + i * 340, 1960, 300, -Math.PI / 2 + (i % 2 ? 0.8 : -0.8), wn * 4 * Math.sin(t * 0.7 + i) + 10 * u, LEAF2(p), 3);
-  fg(c, p, L, () => { fern(c, p, 1160, 160, 420, Math.PI * 0.78, 0.6 * Math.sin(t * 0.7) * wn - 6 * u, p.fig, 6); fern(c, p, -60, 1700, 380, -0.5, 0.5 * Math.sin(t * 0.6) * wn + 6 * u, p.fig, 6); }, 8);
+  fg(c, p, L, () => {
+    fern(c, p, 1160, 160, 420, Math.PI * 0.78, 0.6 * Math.sin(t * 0.7) * wn - 6 * u, p.fig, 6); fern(c, p, -60, 1700, 380, -0.5, 0.5 * Math.sin(t * 0.6) * wn + 6 * u, p.fig, 6);
+    fern(c, p, 405, 1215, 150, -0.75, 0.8 * Math.sin(t * 0.7) * wn + 5 * u, p.fig, 3); fern(c, p, 680, 1215, 150, Math.PI + 0.75, 0.8 * Math.sin(t * 0.65 + 1) * wn + 5 * u, p.fig, 3);
+  }, 6);
 }
 export const HOOK_AMB = 0.2;
 export function hookLights(t: number, wide = 0): Light[] {
@@ -407,7 +419,7 @@ function hookShot(): Shot {
     draw: (c, p, u, t, L) => { drawSlippersRock(c, p, L, t, sst(KAKAKH, KAKAKH + 1.2, t) * (1 - 0.5 * sst(HB - 0.8, HB, t))); },
     lights: (u, t) => hookLights(t, wideAt(t)),
     amb: (u, t) => HOOK_AMB + 0.06 * wideAt(t),
-    cam: cuts([{ a: HA, z0: HOOK_CAM0.z, z1: 4.45, cx0: HOOK_CAM0.cx, cy0: HOOK_CAM0.cy, cx1: 542, cy1: 956 }, { a: DIJUMPA, z0: 4.45, z1: 1.3, cx0: 542, cy0: 956, cx1: 560, cy1: 960 }, { a: KAKAKH, z0: 1.3, z1: 1.36, cx0: 560, cy0: 960, cx1: 640, cy1: 930 }], HB),
+    cam: cuts([{ a: HA, z0: HOOK_CAM0.z, z1: 4.75, cx0: HOOK_CAM0.cx, cy0: HOOK_CAM0.cy, cx1: 542, cy1: 953 }, { a: DIJUMPA, z0: 4.75, z1: 1.3, cx0: 542, cy0: 953, cx1: 560, cy1: 960 }, { a: KAKAKH, z0: 1.3, z1: 1.36, cx0: 560, cy0: 960, cx1: 640, cy1: 930 }], HB),
   };
 }
 

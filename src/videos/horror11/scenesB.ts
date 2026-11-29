@@ -661,27 +661,24 @@ function roRock(g: C2, p: Pal) {
   for (let k = 0; k < 7; k++) fern(g, -60 + k * 200, 1700 + 40 * hs(k, 525), 260 + 60 * hs(k, 526), 0, 527 + k, LEAF(p, k));
   for (let k = 0; k < 30; k++) tuft(g, hs(k, 528) * (W + 2 * PAD) - PAD, 1450 + hs(k, 529) * 400, 24 + 30 * hs(k, 530), 6, 0.05, LEAF(p, k), 531 + k, 2);
 }
-/** a cloth draped over one seated child as a hood + cape down the back (front open, face mostly hidden under the hood edge).
- *  f = drape progress 0..1 (comes down from above), pattern = batik sarong or striped towel */
+/** a small blanket / towel around one seated child's SHOULDERS and back only (never the head: hair / tudung stays visible, the
+ *  arms in front stay visible). f = drape progress 0..1 (settles down from above), pattern = batik sarong or striped towel */
 function cape(c: C2, p: Pal, J: Joints | null, h: number, f: number, t: number, kind: "batik" | "towel", seed: number) {
   if (!J || f <= 0.01) return;
-  const d = J.d, hx = J.head[0], hy = J.head[1], dy = -(1 - f) * 0.35 * h, sw = 0.006 * h * Math.sin(t * 0.9 + seed), r = 0.1 * h;
-  const bx = Math.min(J.hip[0] * d, J.sh[0] * d) * d - d * 0.1 * h, by = J.hip[1] + 0.01 * h;
+  const d = J.d, dy = -(1 - f) * 0.12 * h, sw = 0.005 * h * Math.sin(t * 0.9 + seed);
+  const nk = J.neck, sh = J.sh, hip = J.hip, by = hip[1] - 0.01 * h, back = Math.min(sh[0] * d, hip[0] * d) * d - d * 0.075 * h;
   c.save(); c.globalAlpha *= clamp(f * 1.6); c.translate(0, dy);
-  c.beginPath(); c.moveTo(hx + d * 0.07 * r * 10 * 0.1, hy - 0.75 * r);
-  c.quadraticCurveTo(hx + d * 0.1 * r, hy - 1.45 * r, hx - d * 0.7 * r, hy - 1.15 * r);
-  c.quadraticCurveTo(hx - d * 1.45 * r, hy - 0.4 * r, hx - d * 1.3 * r, hy + 0.6 * r);
-  c.quadraticCurveTo(bx - d * 0.02 * h + sw, (hy + by) / 2, bx - d * 0.04 * h + sw, by);
-  c.lineTo(J.hip[0] + d * 0.03 * h, by);
-  c.quadraticCurveTo(J.sh[0] + d * 0.07 * h, J.sh[1] + 0.12 * h, J.sh[0] + d * 0.05 * h, J.sh[1] - 0.01 * h);
-  c.quadraticCurveTo(hx + d * 0.2 * r, hy + 0.7 * r, hx + d * 0.55 * r, hy - 0.2 * r);
-  c.quadraticCurveTo(hx + d * 0.7 * r, hy - 0.6 * r, hx + d * 0.07 * r, hy - 0.75 * r); c.closePath();
+  c.beginPath(); c.moveTo(sh[0] + d * 0.035 * h, nk[1] + 0.035 * h);          // front edge just ahead of the shoulder
+  c.quadraticCurveTo(nk[0] - d * 0.01 * h, nk[1] + 0.005 * h, back + d * 0.02 * h, nk[1] + 0.03 * h); // over the shoulder, below the neck
+  c.quadraticCurveTo(back - d * 0.025 * h + sw, (nk[1] + by) / 2, back - d * 0.01 * h + sw, by);      // down the back
+  c.lineTo(hip[0] - d * 0.005 * h, by + 0.01 * h);
+  c.quadraticCurveTo(sh[0] + d * 0.015 * h, (sh[1] + by) / 2, sh[0] + d * 0.035 * h, nk[1] + 0.035 * h); c.closePath();
   const col = kind === "batik" ? K(p, ["#7a5a3a", "#6a4a5a"][seed % 2], "#0e1220") : K(p, seed % 2 ? "#a8886a" : "#7e8c88", "#182036");
   c.fillStyle = col; c.fill(); c.strokeStyle = ink(p); c.lineWidth = 2; c.stroke();
   c.save(); c.clip();
-  if (kind === "batik") batik(c, p, hx - 2 * h, hy - 2 * r, hx + 2 * h, by + 20, seed);
-  else { c.strokeStyle = K(p, seed % 2 ? "rgba(160,90,70,0.6)" : "rgba(70,100,120,0.6)", "rgba(40,50,80,0.6)"); c.lineWidth = Math.max(3, 0.012 * h); for (let k = 0; k < 3; k++) { const y = by - 0.04 * h - k * 0.03 * h; c.beginPath(); c.moveTo(hx - h, y); c.lineTo(hx + h, y); c.stroke(); } }
-  if (lit(p)) { c.strokeStyle = "rgba(40,24,12,0.45)"; c.lineWidth = 1.5; for (let k = 0; k < 4; k++) { const x = hx - d * (0.4 + k * 0.35) * r; c.beginPath(); c.moveTo(x, hy - 0.6 * r); c.quadraticCurveTo(x - d * 0.04 * h, (hy + by) / 2, x - d * 0.06 * h, by); c.stroke(); } }
+  if (kind === "batik") batik(c, p, back - 0.2 * h, nk[1] - 10, sh[0] + 0.2 * h, by + 20, seed);
+  else { c.strokeStyle = K(p, seed % 2 ? "rgba(160,90,70,0.6)" : "rgba(70,100,120,0.6)", "rgba(40,50,80,0.6)"); c.lineWidth = Math.max(3, 0.012 * h); for (let k = 0; k < 3; k++) { const y = by - 0.03 * h - k * 0.025 * h; c.beginPath(); c.moveTo(back - h, y); c.lineTo(back + h, y); c.stroke(); } }
+  if (lit(p)) { c.strokeStyle = "rgba(40,24,12,0.45)"; c.lineWidth = 1.5; for (let k = 0; k < 3; k++) { const x = back + d * (0.015 + k * 0.022) * h; c.beginPath(); c.moveTo(x, nk[1] + 0.04 * h); c.quadraticCurveTo(x - d * 0.01 * h, (nk[1] + by) / 2, x - d * 0.015 * h, by); c.stroke(); } }
   c.restore(); c.restore();
 }
 function drawRock(c: C2, p: Pal, _u: number, t: number, L: LayerFn) {
@@ -785,7 +782,7 @@ function drawAsked(c: C2, p: Pal, _u: number, t: number, L: LayerFn) {
     for (let k = 0; k < 10; k++) { const x = 140 + hs(k, 651) * 520 + 20 * Math.sin(t * 0.3 + k), y = 640 + hs(k, 652) * 520; c.fillStyle = K(p, "rgba(255,250,230,0.6)", "rgba(150,170,210,0.3)"); c.fillRect(x, y, 2, 2); }
     const xs = [640, 860];
     xs.forEach((x, i) => {
-      const J = kanak(c, p, x, gy + i * 14, h, p.fig, { dir: -1, breath: br + i, head: -0.12 * pt, gripF: pt > 0.05 ? "point" : "relaxed", reachF: [x - (0.18 + 0.3 * pt) * h, gy - (0.42 + 0.22 * pt) * h], idle: { t, seed: 661 + i, amount: 0.2 } }, { t, act: "sit", seed: i + 1 });
+      const J = kanak(c, p, x, gy + i * 14, h, p.fig, { dir: -1, breath: br + i, head: -0.12 * pt, gripF: pt > 0.05 ? "point" : "relaxed", reachF: [x - (0.18 + 0.3 * pt) * h, gy - (0.42 + (0.22 + 0.14 * i) * pt) * h], idle: { t, seed: 661 + i, amount: 0.2 } }, { t, act: "sit", seed: i + 1 });
       towel(c, p, J, h, i + 1, t);
     });
   }
@@ -868,7 +865,7 @@ function drawKakak(c: C2, p: Pal, _u: number, t: number, L: LayerFn) {
 const kakakLights = (_u: number, t: number): Light[] => { const w = kkWalker(t); return [spot(900, 500, 1100, 0.38, DUSK), spot(w.x + 0.1 * KH, w.y - 0.5 * KH, 380, 0.35, DUSK), spot(w.x + 0.42 * KH, w.y - 0.95 * KH, 200, 0.12 + 0.08 * win(t, K_KE, KKB, 0.6), DAWN)]; };
 const kakakCam = (u: number, t: number) => {
   void u; const w = kkWalker(Math.min(t, K_KE));
-  if (t >= K_FP && t < K_KE) return { z: 2.3, cx: w.x - 0.55 * KH, cy: kGround(w.x - 0.55 * KH) + 0.02 * KH, rot: 0 }; // close on the footprints (feet only)
+  if (t >= K_FP && t < K_KE) { const wk = kkWalker(K_FP), fx = wk.x - 1.05 * KH; return { z: 2.3, cx: fx, cy: kGround(fx) - 0.02 * KH, rot: 0 }; } // close on the prints only (the girls already out of frame ahead) // close on the footprints (feet only)
   if (t >= K_KE) { const w2 = kkWalker(K_KE); return { z: move(t, K_KE, KKB, 1.18, 1.2), cx: w2.x + 0.25 * KH, cy: w2.y - 0.55 * KH, rot: 0 }; }
   return { z: move(t, KKA, K_FP, 1.12, 1.16), cx: w.x + 0.2 * KH, cy: w.y - 0.5 * KH, rot: 0 };
 };
