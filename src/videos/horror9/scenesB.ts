@@ -731,7 +731,19 @@ const PINS: Pin[] = [
 ];
 const HI_BU = CUE("bukan");
 const MAPR = { x: 60, y: 380, w: 960, h: 1060 };
-function polyPath(g: C2, pts: [number, number][], close = true) { g.beginPath(); pts.forEach(([lo, la], i) => { const [x, y] = mp(lo, la); if (i) g.lineTo(x, y); else g.moveTo(x, y); }); if (close) g.closePath(); }
+/** Catmull-Rom densify (centripetal-ish uniform, 6 sub-steps) in lon/lat space; cached per array */
+const CRC = new Map<[number, number][], [number, number][]>();
+function cr(pts: [number, number][], close: boolean, n = 6): [number, number][] {
+  const k0 = CRC.get(pts); if (k0) return k0;
+  const N = pts.length, out: [number, number][] = [], at = (i: number) => close ? pts[((i % N) + N) % N] : pts[Math.max(0, Math.min(N - 1, i))];
+  const segs = close ? N : N - 1;
+  for (let i = 0; i < segs; i++) { const p0 = at(i - 1), p1 = at(i), p2 = at(i + 1), p3 = at(i + 2);
+    for (let j = 0; j < n; j++) { const u = j / n, u2 = u * u, u3 = u2 * u;
+      out.push([0, 1].map((d) => 0.5 * (2 * p1[d] + (-p0[d] + p2[d]) * u + (2 * p0[d] - 5 * p1[d] + 4 * p2[d] - p3[d]) * u2 + (-p0[d] + 3 * p1[d] - 3 * p2[d] + p3[d]) * u3)) as [number, number]); } }
+  if (!close) out.push(pts[N - 1]);
+  CRC.set(pts, out); return out;
+}
+function polyPath(g: C2, pts0: [number, number][], close = true) { const pts = cr(pts0, close); g.beginPath(); pts.forEach(([lo, la], i) => { const [x, y] = mp(lo, la); if (i) g.lineTo(x, y); else g.moveTo(x, y); }); if (close) g.closePath(); }
 function hiDesk(g: C2, p: Pal) {
   g.fillStyle = K(p, "#6a4426", "#080b14"); g.fillRect(-PAD, -PAD, W + 2 * PAD, H + 2 * PAD);
   stroke(g, K(p, "rgba(30,16,6,0.35)", "rgba(20,30,50,0.4)"), 1.4, () => { for (let k = 0; k < 70; k++) { const y = -PAD + k * 32; g.moveTo(-PAD, y); for (let x = -PAD; x < W + PAD; x += 80) g.lineTo(x, y + 6 * Math.sin(x * 0.006 + k)); } });
@@ -767,9 +779,9 @@ function hiMap(g: C2, p: Pal) {
   // neighbours: Thailand + Sumatera (light hatch), Singapura
   for (const poly of [THAI, SUMATERA, SINGAPURA]) { polyPath(g, poly); g.fillStyle = K(p, "#e2d8bc", "#1a243c"); g.fill(); g.save(); polyPath(g, poly); g.clip(); hatchRect(g, p, x, y, w, h, 6, 0.16, 0.9, 2); g.restore(); g.strokeStyle = K(p, "rgba(60,50,40,0.55)", "rgba(110,130,170,0.5)"); g.lineWidth = 1.5; g.setLineDash([5, 4]); polyPath(g, poly); g.stroke(); g.setLineDash([]); }
   // sea: wave strokes following the coast (offset rings) + scattered ripples
-  g.save(); g.beginPath(); g.rect(x, y, w, h); polyPath(g, COAST); for (const isl of ISLANDS) { const q = isl.map(([lo, la]) => mp(lo, la)); g.moveTo(q[0][0], q[0][1]); q.forEach((pt) => g.lineTo(pt[0], pt[1])); g.closePath(); } g.clip("evenodd");
+  g.save(); g.beginPath(); g.rect(x, y, w, h); polyPath(g, COAST); for (const isl of ISLANDS) { const q = cr(isl, true).map(([lo, la]) => mp(lo, la)); g.moveTo(q[0][0], q[0][1]); q.forEach((pt) => g.lineTo(pt[0], pt[1])); g.closePath(); } g.clip("evenodd");
   for (let r = 1; r <= 4; r++) { g.strokeStyle = K(p, `rgba(50,80,120,${0.4 - r * 0.07})`, `rgba(90,120,170,${0.35 - r * 0.06})`); g.lineWidth = 1.3; g.lineJoin = "round"; g.save(); polyPath(g, COAST); g.lineWidth = r * 14; g.globalAlpha = 1; g.strokeStyle = "rgba(0,0,0,0)"; g.restore();
-    g.setLineDash([10, 6]); g.lineWidth = 1.2; g.beginPath(); COAST.forEach(([lo, la], i) => { const [xx, yy] = mp(lo, la); const off = r * 9 * (lo < 102.0 ? -1 : 1); if (i) g.lineTo(xx + off, yy); else g.moveTo(xx + off, yy); }); g.stroke(); g.setLineDash([]); }
+    g.setLineDash([10, 6]); g.lineWidth = 1.2; g.beginPath(); cr(COAST, true).forEach(([lo, la], i) => { const [xx, yy] = mp(lo, la); const off = r * 9 * (lo < 102.0 ? -1 : 1); if (i) g.lineTo(xx + off, yy); else g.moveTo(xx + off, yy); }); g.stroke(); g.setLineDash([]); }
   stroke(g, K(p, "rgba(50,80,120,0.35)", "rgba(90,120,170,0.3)"), 1.2, () => { for (let k = 0; k < 120; k++) { const xx = x + hs(k, 121) * w, yy = y + hs(k, 122) * h; g.moveTo(xx, yy); g.quadraticCurveTo(xx + 5, yy - 4, xx + 10, yy); g.quadraticCurveTo(xx + 15, yy + 4, xx + 20, yy); } });
   g.restore();
   // the land: a pale wash, faint state borders, Titiwangsa hachures, rivers
@@ -780,11 +792,11 @@ function hiMap(g: C2, p: Pal) {
   stroke(g, K(p, "rgba(90,70,50,0.5)", "rgba(120,130,170,0.4)"), 1.2, () => { const ridge: [number, number][] = [[101.35, 5.75], [101.45, 5.2], [101.5, 4.8], [101.6, 4.3], [101.72, 3.8], [101.85, 3.3], [102.0, 2.95]];
     for (let k = 0; k < ridge.length - 1; k++) for (let j = 0; j < 6; j++) { const f = j / 6, lo = lerp(ridge[k][0], ridge[k + 1][0], f), la = lerp(ridge[k][1], ridge[k + 1][1], f), [xx, yy] = mp(lo, la), s = 7 + 3 * hs(k * 6 + j, 5);
       g.moveTo(xx - s, yy + s * 0.5); g.lineTo(xx, yy - s * 0.6); g.lineTo(xx + s, yy + s * 0.5); g.moveTo(xx - s * 0.2, yy); g.lineTo(xx + s * 0.4, yy + s * 0.3); } });
-  stroke(g, K(p, "rgba(50,90,140,0.6)", "rgba(100,130,190,0.5)"), 1.6, () => { for (const r of RIVERS) r.forEach(([lo, la], i) => { const [xx, yy] = mp(lo, la); if (i) g.lineTo(xx + 3 * Math.sin(i * 2.3), yy); else g.moveTo(xx, yy); }); });
+  stroke(g, K(p, "rgba(50,90,140,0.6)", "rgba(100,130,190,0.5)"), 1.6, () => { for (const r of RIVERS) cr(r, false).forEach(([lo, la], i) => { const [xx, yy] = mp(lo, la); if (i) g.lineTo(xx, yy); else g.moveTo(xx, yy); }); });
   g.restore();
   // coastline in ink (double line), islands
-  g.strokeStyle = ink(p); g.lineWidth = 2.6; polyPath(g, COAST); g.stroke(); for (const isl of ISLANDS) { polyPath(g, isl); g.stroke(); }
-  g.lineWidth = 0.8; g.strokeStyle = K(p, "rgba(22,14,10,0.5)", "rgba(150,170,210,0.4)"); g.beginPath(); COAST.forEach(([lo, la], i) => { const [xx, yy] = mp(lo, la); if (i) g.lineTo(xx + 3, yy + 3); else g.moveTo(xx + 3, yy + 3); }); g.stroke();
+  g.strokeStyle = ink(p); g.lineWidth = 3.6; g.lineJoin = "round"; polyPath(g, COAST); g.stroke(); for (const isl of ISLANDS) { polyPath(g, isl); g.stroke(); }
+  g.lineWidth = 0.8; g.strokeStyle = K(p, "rgba(22,14,10,0.5)", "rgba(150,170,210,0.4)"); g.beginPath(); cr(COAST, true).forEach(([lo, la], i) => { const [xx, yy] = mp(lo, la); if (i) g.lineTo(xx + 3, yy + 3); else g.moveTo(xx + 3, yy + 3); }); g.closePath(); g.stroke();
   // lettering: states, seas, neighbours
   const lab = (s: string, lo: number, la: number, size: number, rot = 0, it = false, a = 0.75) => { const [xx, yy] = mp(lo, la); g.save(); g.translate(xx, yy); g.rotate(rot); g.fillStyle = K(p, `rgba(40,30,22,${a})`, `rgba(170,185,215,${a * 0.8})`); g.font = `${it ? "italic " : ""}600 ${size}px serif`; g.textAlign = "center"; g.fillText(s, 0, 0); g.restore(); };
   lab("PERLIS", 100.28, 6.5, 10); lab("KEDAH", 100.62, 6.0, 15); lab("P. PINANG", 99.95, 5.12, 11); lab("PERAK", 101.05, 4.65, 17); lab("KELANTAN", 102.0, 5.15, 16); lab("TERENGGANU", 102.95, 4.95, 14, 0.5);
@@ -870,7 +882,7 @@ function drawHistory(c: C2, p: Pal, _u: number, t: number, L: LayerFn) {
     moth(c, p, lx - 40, ly + 90, 60, t, 77, 1.3); }
 }
 function historyLights(_u: number, t: number): Light[] {
-  const ls: Light[] = [{ k: "spot", x: 700, y: 760, r: 900, i: 0.75, col: WARM }, { k: "spot", x: 480, y: 1050, r: 800, i: 0.45, col: WARM }, { k: "cone", ox: 985, oy: 195, tx: 700, ty: 600, w: 260, r: 500, i: 0.25, col: WARM, beam: 0.25 }];
+  const ls: Light[] = [{ k: "spot", x: 640, y: 820, r: 1000, i: 0.42, col: WARM }, { k: "spot", x: 480, y: 1080, r: 800, i: 0.22, col: WARM }, { k: "spot", x: 940, y: 220, r: 260, i: 0.3, col: WARM }];
   for (const P of PINS) { const d = pinDrop(t, P.t); if (d > 0.5) { const [x, y] = mp(P.lon, P.lat); ls.push({ k: "spot", x, y: y - 20, r: 70, i: 0.35, col: MAPRED }); } }
   return ls;
 }
@@ -982,7 +994,7 @@ export const SHOTS_B: Shot[] = [
   { name: "azan", a: AZA, b: AZB, draw: drawAzan, lights: azanLights, dust: 0.35, amb: (_u, t) => 0.18 + 0.08 * warmF(t), cam: AZ_CAM },
   { name: "angry", a: ANA, b: ANB, draw: drawAngry, lights: angryLights, dust: 0.2, amb: (_u, t) => [0.12, 0.14, 0.1, 0.22][anSec(t)], cam: AN_CAM },
   { name: "surau", a: SUA, b: SUB, draw: drawSurau, lights: surauLights, dust: 0.25, amb: (_u, t) => (t < SU_CUT ? 0.1 : 0.12), cam: SU_CAM },
-  { name: "history", a: HIA, b: HIB, draw: drawHistory, lights: historyLights, dust: 0.3, amb: () => 0.16, cam: hiCam },
+  { name: "history", a: HIA, b: HIB, draw: drawHistory, lights: historyLights, dust: 0.15, amb: () => 0.3, cam: hiCam },
   { name: "question", a: QUA, b: QUB, draw: drawQuestion, lights: questionLights, dust: 0.25, amb: () => 0.08,
     cam: (_u, t) => { const b = pr(0, 0.28, 1.25); return { z: move(t, QUA, QUB, 1.04, 1.26) + 0.008 * heartPulse(t), cx: move(t, QUA, QUB, 540, b[0]), cy: move(t, QUA, QUB, 930, b[1] + 10), rot: 0 }; } },
   { name: "end", a: ENA, b: ENB, draw: (c) => { c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = "#000"; c.fillRect(0, 0, W, H); c.restore(); }, lights: () => [], amb: () => 0, cam: () => ({ z: 1.04, cx: 540, cy: 960, rot: 0 }) },

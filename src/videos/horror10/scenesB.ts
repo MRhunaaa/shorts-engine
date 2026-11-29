@@ -8,7 +8,7 @@ import {
   Shot, Light, RGB, SHOT_RANGE, CUE, W, H, MOON, TORCH, WARM, DUSK, HEADLAMP, CLOUD, HELI, NOON,
   move, settle, walkPhase, breathPhase, heartPulse, cricketsOn, breeze, flick, mist, win,
 } from "./types";
-import { lit, fogBand, hash, clamp, lerp, cuts } from "./kit";
+import { lit, fogBand, hash, clamp, lerp, cuts, gust } from "./kit";
 import { jaslinda, plasticBag, periukKera, penyelamat, penduduk, sizeFor, walkDistance, headlampOf, SidePose, Joints } from "./cast";
 
 const TAU = Math.PI * 2;
@@ -564,3 +564,197 @@ function wrapper(c: C2, p: Pal, x: number, y: number, s: number, ang: number, se
   c.strokeStyle = K(p, "rgba(60,30,20,0.6)", "rgba(150,170,210,0.35)"); for (let k = -2; k <= 2; k++) { c.beginPath(); c.moveTo(k * 4 * s, -8 * s); c.lineTo(k * 4 * s + 2 * s, 7 * s); c.stroke(); }
   c.restore();
 }
+
+// =================================================================================================
+// 1. SEARCH (27.8-33.31): [dron] drone over the mossy canopy with its lamp, [heli] AW139-like rescue helicopter hovering over the
+//    ridge in cloud, [asli] Semai Orang Asli volunteers + Bomba walking the mossy forest in a line (walkPhase), [duaMinggu] found
+//    off the trail: boot prints, a water bottle, sweet wrappers, a marker stick.
+// =================================================================================================
+const [SEA, SEB] = SHOT_RANGE("search");
+const S_HE = CUE("heli"), S_AS = CUE("asli"), S_DM = CUE("duaMinggu");
+const seSec = (t: number) => (t < S_HE ? 0 : t < S_AS ? 1 : t < S_DM ? 2 : 3);
+const GREY: RGB = [222, 226, 228];
+// ---- a) drone over the canopy
+/** rounded montane crowns seen from above, rows back (small, pale) to front (big, dark) */
+function crowns(g: C2, p: Pal, y0: number, y1: number, rows: number, seed: number) {
+  for (let r = 0; r < rows; r++) {
+    const f = r / (rows - 1), y = lerp(y0, y1, f), s = lerp(26, 120, f * f), col = DF(p, Math.max(0, Math.round(4 - f * 4))), n = Math.ceil((W + 2 * PAD) / (s * 1.4)) + 1;
+    for (let i = 0; i < n; i++) {
+      const cx = -PAD + (i + hs(i, seed + r) * 0.6) * s * 1.4, cy = y + (hs(i, seed + r + 50) - 0.5) * s * 0.5;
+      g.fillStyle = col; for (let k = 0; k < 6; k++) { const a = (k / 6) * TAU + r; g.beginPath(); g.arc(cx + Math.cos(a) * s * 0.42, cy + Math.sin(a) * s * 0.22, s * (0.38 + 0.12 * hs(k, seed + i)), 0, TAU); g.fill(); }
+      g.beginPath(); g.arc(cx, cy - s * 0.15, s * 0.45, 0, TAU); g.fill();
+      if (lit(p)) { g.strokeStyle = `rgba(250,244,226,${0.15 + 0.3 * f})`; g.lineWidth = Math.max(1, s * 0.03); g.beginPath(); g.arc(cx - s * 0.1, cy - s * 0.2, s * 0.4, Math.PI * 1.1, Math.PI * 1.6); g.stroke(); }
+      if (f > 0.4 && hs(i, seed + r + 9) < 0.3) { g.strokeStyle = MOSS(p, i); g.lineWidth = Math.max(1, s * 0.02); for (let k = 0; k < 4; k++) { const bx = cx - s * 0.3 + k * s * 0.2; g.beginPath(); g.moveTo(bx, cy + s * 0.2); g.lineTo(bx + 2, cy + s * (0.45 + 0.2 * hs(k, i))); g.stroke(); } }
+      if (f > 0.3 && hs(i, seed + r + 11) < 0.07) { g.strokeStyle = K(p, "#8a8270", "#0e1628"); g.lineWidth = Math.max(1.5, s * 0.04); g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + s * 0.1, cy - s * 0.9); g.lineTo(cx + s * 0.3, cy - s * 1.1); g.moveTo(cx + s * 0.06, cy - s * 0.6); g.lineTo(cx - s * 0.2, cy - s * 0.8); g.stroke(); } // dead snag
+    }
+  }
+}
+function saBack(g: C2, p: Pal) {
+  const sky = g.createLinearGradient(0, -PAD, 0, 900); sky.addColorStop(0, K(p, "#a8a496", "#060a14")); sky.addColorStop(1, K(p, "#d6d0be", "#101a2e")); g.fillStyle = sky; g.fillRect(-PAD, -PAD, W + 2 * PAD, H + 2 * PAD);
+  for (let r = 0; r < 3; r++) { const y = 560 + r * 110, col = DF(p, 4 - r); g.fillStyle = col; g.beginPath(); g.moveTo(-PAD, H); for (let x = -PAD; x <= W + PAD; x += 20) g.lineTo(x, y - 160 * Math.pow(Math.sin((x + r * 300) / 520 + r), 2) - 40 * hs(Math.floor(x / 20), r + 3)); g.lineTo(W + PAD, H); g.fill(); }
+  crowns(g, p, 900, 1980, 9, 71);
+}
+const droneAt = (t: number): P2 => [move(t, SEA, S_HE, 330, 640), 700 + 14 * Math.sin(t * 1.1)];
+function drone(c: C2, p: Pal, x: number, y: number, s: number, t: number) {
+  c.save(); c.translate(x, y); c.rotate(0.05 + 0.03 * Math.sin(t * 0.7)); const body = K(p, "#2a2622", "#05080f");
+  c.strokeStyle = body; c.lineWidth = 6 * s; c.lineCap = "round"; c.beginPath(); c.moveTo(-60 * s, -6 * s); c.lineTo(60 * s, -6 * s); c.moveTo(-38 * s, -14 * s); c.lineTo(38 * s, -14 * s); c.stroke();
+  c.fillStyle = body; c.beginPath(); c.roundRect(-26 * s, -18 * s, 52 * s, 22 * s, 8 * s); c.fill();
+  const rot: [number, number, number][] = [[-60, -14, 0.55], [60, -14, 0.55], [-38, -22, 0.3], [38, -22, 0.3]];
+  for (const [rx, ry, a] of rot) {
+    c.fillStyle = K(p, `rgba(40,36,30,${a * 0.45})`, `rgba(120,140,180,${a * 0.3})`); c.beginPath(); c.ellipse(rx * s, ry * s, 30 * s, 4 * s, 0, 0, TAU); c.fill(); c.fillStyle = body; c.fillRect(rx * s - 2 * s, ry * s, 4 * s, 9 * s);
+    const ph = t * 47 + rx; c.strokeStyle = K(p, "rgba(30,26,20,0.55)", "rgba(150,170,210,0.35)"); c.lineWidth = 1.5 * s; c.beginPath(); c.moveTo(rx * s - Math.cos(ph) * 30 * s, ry * s - Math.sin(ph) * 3 * s); c.lineTo(rx * s + Math.cos(ph) * 30 * s, ry * s + Math.sin(ph) * 3 * s); c.stroke();
+  }
+  c.strokeStyle = body; c.lineWidth = 3 * s; c.beginPath(); c.moveTo(-18 * s, 4 * s); c.lineTo(-24 * s, 22 * s); c.lineTo(-34 * s, 22 * s); c.moveTo(18 * s, 4 * s); c.lineTo(24 * s, 22 * s); c.lineTo(34 * s, 22 * s); c.stroke();
+  c.fillStyle = body; c.beginPath(); c.arc(0, 10 * s, 8 * s, 0, TAU); c.fill(); c.fillRect(8 * s, 2 * s, 14 * s, 8 * s);
+  c.fillStyle = K(p, "#e8e0c8", "#c8d4f0"); c.beginPath(); c.arc(3 * s, 11 * s, 3 * s, 0, TAU); c.fill(); c.fillRect(14 * s, 8 * s, 8 * s, 3 * s);
+  const bl = Math.pow(Math.max(0, Math.sin(t * 3)), 8); c.fillStyle = `rgba(255,140,110,${0.3 + 0.5 * bl})`; c.beginPath(); c.arc(-60 * s, -6 * s, 3 * s, 0, TAU); c.fill(); c.fillStyle = `rgba(150,240,170,${0.3 + 0.5 * bl})`; c.beginPath(); c.arc(60 * s, -6 * s, 3 * s, 0, TAU); c.fill();
+  if (lit(p)) { c.fillStyle = "rgba(250,244,226,0.5)"; c.fillRect(-20 * s, -16 * s, 30 * s, 2.5 * s); }
+  c.restore();
+}
+function drawSearchA(c: C2, p: Pal, t: number, L: LayerFn) {
+  const mi = mist(t), [dx, dy] = droneAt(t), gs = gust(t);
+  L(0.6); full(c, p, "se:a-back", (g) => saBack(g, p), 0.7);
+  for (let k = 0; k < 3; k++) bird(c, p, 120 + ((t * (40 + 10 * k) + k * 300) % 1000), 520 + k * 50 + 8 * Math.sin(t * 2 + k), 9, t * 9 + k, DF(p, 1));
+  fogBand(c, p, 860, 150, 0.7 * mi, t, 3); fogBand(c, p, 1150, 120, 0.5 * mi, t, 6);
+  L(1);
+  drone(c, p, dx, dy, 1.4, t);
+  // downwash: crowns under the drone shiver, a ring of disturbed mist
+  const wx = dx + 60, wy = 1240;
+  for (let k = 0; k < 6; k++) leafSpray(c, wx - 200 + k * 80, wy + 40 * Math.sin(k * 1.7), 1.2, -1.6 + 0.3 * Math.sin(k), Math.sin(t * 9 + k) * 1.4, 70 + k, DF(p, 1));
+  c.strokeStyle = K(p, "rgba(240,236,224,0.35)", "rgba(110,130,170,0.25)"); c.lineWidth = 2; for (let k = 0; k < 2; k++) { const q = ((t * 0.8 + k * 0.5) % 1); c.beginPath(); c.ellipse(wx, wy, 60 + q * 220, 14 + q * 40, 0, 0, TAU); c.globalAlpha = 1 - q; c.stroke(); c.globalAlpha = 1; }
+  for (let k = 0; k < 5; k++) dew(c, p, 140 + k * 200 + 30 * hs(k, 3), 1380 + 120 * hs(k, 4), t, k);
+  fogBand(c, p, 1500, 140, 0.45 * mi, t, 9);
+  L(1.6); c.save(); c.filter = "blur(8px)"; const fc = K(p, "#120b08", "#02040a");
+  leafSpray(c, -30, 1760, 3.2, -0.5, Math.sin(t * 0.7) * (0.6 + gs), 1, fc); leafSpray(c, 1110, 1700, 3, -2.6, Math.sin(t * 0.6 + 1) * (0.6 + gs), 2, fc);
+  c.restore(); c.filter = "none";
+}
+function searchALights(t: number): Light[] { const [dx, dy] = droneAt(t); return [{ k: "spot", x: 540, y: 300, r: 1300, i: 0.3, col: GREY }, cone([dx + 30, dy + 16], [dx + 60, 1240], 120, 0.75, HEADLAMP, 0.7), { k: "spot", x: dx + 60, y: 1240, r: 240, i: 0.35, col: HEADLAMP }, { k: "spot", x: 540, y: 1500, r: 700, i: 0.15, col: GREY }]; }
+// ---- b) helicopter over the ridge in cloud
+const HE = { x: 560, y: 720, s: 0.95 };
+function sbBack(g: C2, p: Pal) {
+  const sky = g.createLinearGradient(0, -PAD, 0, 1200); sky.addColorStop(0, K(p, "#9e9a8c", "#050912")); sky.addColorStop(1, K(p, "#d4cebc", "#0f182b")); g.fillStyle = sky; g.fillRect(-PAD, -PAD, W + 2 * PAD, H + 2 * PAD);
+  g.fillStyle = DF(p, 4); g.beginPath(); g.moveTo(-PAD, H); for (let x = -PAD; x <= W + PAD; x += 16) g.lineTo(x, 1000 - 220 * Math.exp(-Math.pow((x - 860) / 260, 2)) - 30 * hs(Math.floor(x / 16), 2)); g.lineTo(W + PAD, H); g.fill();
+}
+const RIDGE = (x: number) => 1180 - 0.18 * (x - 540) + 26 * Math.sin(x / 90);
+function sbRidge(g: C2, p: Pal) {
+  g.fillStyle = DF(p, 2); g.beginPath(); g.moveTo(-PAD, H + PAD); for (let x = -PAD; x <= W + PAD; x += 12) g.lineTo(x, RIDGE(x)); g.lineTo(W + PAD, H + PAD); g.fill();
+  for (let k = 0; k < 11; k++) { const x = -PAD + k * 128 + 40 * hs(k, 3); mossTree(g, p, x, RIDGE(x) + 10, 240 + 140 * hs(k, 4), 200 + k * 7, { col: DF(p, 2), mcol: K(p, "#5e6a3c", "#0a1424"), lean: (hs(k, 5) - 0.5) * 0.7 + 0.15, dmax: 3 }); }
+  for (let k = 0; k < 8; k++) { const x = -PAD + k * 180 + 60 * hs(k, 6); rhodo(g, p, x, RIDGE(x) + 30, 90, 220 + k); }
+  g.fillStyle = DF(p, 1); g.fillRect(-PAD, 1520, W + 2 * PAD, H + PAD - 1520); mossCarpet(g, p, -PAD, W + PAD, 1525, 40, 230, 70);
+  for (let k = 0; k < 8; k++) fern(g, -40 + k * 160, 1560 + 60 * hs(k, 7), 140 + 40 * hs(k, 8), 0, 240 + k, LEAF(p, k));
+}
+function heli(c: C2, p: Pal, x: number, y: number, s: number, t: number) {
+  c.save(); c.translate(x, y + 6 * Math.sin(t * 0.8)); c.rotate(-0.04 + 0.015 * Math.sin(t * 0.6)); c.scale(s, s);
+  const body = K(p, "#2e2a26", "#05080f"), pale = K(p, "#d8d2c0", "#26365a");
+  // tail boom, fin, stabiliser
+  c.fillStyle = body; c.beginPath(); c.moveTo(150, -70); c.lineTo(440, -52); c.lineTo(440, -34); c.lineTo(150, -10); c.closePath(); c.fill();
+  c.beginPath(); c.moveTo(410, -50); c.lineTo(452, -138); c.lineTo(474, -138); c.lineTo(452, -36); c.closePath(); c.fill(); c.fillRect(372, -44, 50, 8);
+  // fuselage
+  c.beginPath(); c.moveTo(-300, 14); c.quadraticCurveTo(-298, -40, -240, -62); c.lineTo(-70, -84); c.quadraticCurveTo(-30, -122, 40, -118); c.lineTo(130, -104); c.quadraticCurveTo(170, -90, 175, -56); c.lineTo(160, -8); c.quadraticCurveTo(100, 44, 40, 46); c.lineTo(-210, 44); c.quadraticCurveTo(-292, 40, -300, 14); c.closePath(); c.fill();
+  // windows + open cabin door
+  c.fillStyle = pale; c.beginPath(); c.moveTo(-292, 6); c.quadraticCurveTo(-284, -36, -236, -54); c.lineTo(-176, -60); c.lineTo(-184, 2); c.closePath(); c.fill();
+  for (let k = 0; k < 3; k++) { c.beginPath(); c.roundRect(-150 + k * 58, -50, 42, 30, 6); c.fill(); }
+  c.fillStyle = K(p, "#0e0a08", "#020409"); c.fillRect(20, -62, 92, 92);
+  c.strokeStyle = pale; c.lineWidth = 3; c.beginPath(); c.moveTo(-292, 18); c.lineTo(160, 16); c.stroke(); // stripe
+  if (lit(p)) { c.strokeStyle = "rgba(250,244,226,0.55)"; c.lineWidth = 4; c.beginPath(); c.moveTo(-232, -58); c.lineTo(-70, -80); c.quadraticCurveTo(-30, -116, 40, -112); c.stroke(); c.font = "bold 26px sans-serif"; c.fillStyle = "rgba(250,244,226,0.85)"; c.fillText("BOMBA", 230, -40); }
+  // winch arm + cable swaying, wheels, searchlight, exhaust, antenna
+  c.strokeStyle = body; c.lineWidth = 6; c.beginPath(); c.moveTo(30, -70); c.lineTo(126, -76); c.lineTo(132, -60); c.stroke();
+  const sw = 10 * Math.sin(t * 0.9); c.lineWidth = 1.6; c.strokeStyle = K(p, "#4a443c", "#0c1220"); c.beginPath(); c.moveTo(130, -60); c.quadraticCurveTo(132 + sw * 0.4, 60, 128 + sw, 170); c.stroke(); c.fillStyle = body; c.beginPath(); c.arc(128 + sw, 174, 6, 0, TAU); c.fill();
+  c.fillStyle = body; for (const wx of [-200, 70]) { c.fillRect(wx - 3, 40, 6, 18); c.beginPath(); c.arc(wx, 62, 10, 0, TAU); c.fill(); }
+  c.beginPath(); c.arc(-236, 46, 9, 0, TAU); c.fill(); c.fillStyle = K(p, "#f0ead8", "#c8d4f0"); c.beginPath(); c.arc(-238, 50, 5, 0, TAU); c.fill();
+  c.fillStyle = body; c.fillRect(-60, 40, 3, 22); c.beginPath(); c.ellipse(120, -104, 20, 10, 0, 0, TAU); c.fill();
+  // mast + main rotor disc with blade streaks
+  c.fillRect(34, -138, 12, 22); c.fillStyle = K(p, "rgba(40,36,30,0.18)", "rgba(110,130,170,0.16)"); c.beginPath(); c.ellipse(40, -140, 400, 13, 0, 0, TAU); c.fill();
+  c.strokeStyle = K(p, "rgba(30,26,20,0.35)", "rgba(150,170,210,0.3)"); c.lineWidth = 4;
+  for (let k = 0; k < 5; k++) { const ph = t * 20 + k * TAU / 5, ex = Math.cos(ph) * 400, ey = Math.sin(ph) * 13; c.beginPath(); c.moveTo(40, -140); c.lineTo(40 + ex, -140 + ey); c.stroke(); }
+  // tail rotor
+  c.fillStyle = K(p, "rgba(40,36,30,0.2)", "rgba(110,130,170,0.18)"); c.beginPath(); c.arc(462, -112, 42, 0, TAU); c.fill();
+  c.lineWidth = 2.5; for (let k = 0; k < 4; k++) { const ph = t * 31 + k * Math.PI / 2; c.beginPath(); c.moveTo(462, -112); c.lineTo(462 + Math.cos(ph) * 42, -112 + Math.sin(ph) * 42); c.stroke(); }
+  // anti-collision beacon (slow, soft)
+  const bl = Math.pow(Math.max(0, Math.sin(t * 2.2)), 10); c.fillStyle = `rgba(255,110,90,${0.25 + 0.55 * bl})`; c.beginPath(); c.arc(70, -120, 5, 0, TAU); c.fill(); c.beginPath(); c.arc(464, -140, 4, 0, TAU); c.fill();
+  c.restore();
+}
+function drawSearchB(c: C2, p: Pal, t: number, L: LayerFn) {
+  const mi = mist(t), gs = gust(t);
+  L(0.6); full(c, p, "se:b-back", (g) => sbBack(g, p), 0.7);
+  fogBand(c, p, 960, 170, 0.75 * mi, t, 2);
+  for (let k = 0; k < 4; k++) bird(c, p, 80 + k * 70 + 20 * Math.sin(t + k), 1060 + k * 18, 7, t * 8 + k, DF(p, 2));
+  L(0.85); heli(c, p, HE.x, HE.y, HE.s, t);
+  fogBand(c, p, 830, 110, 0.35 * mi, t, 4, -200, 500);
+  L(1); full(c, p, "se:b-ridge", (g) => sbRidge(g, p));
+  // downwash: ridge treetops under the rotor bend, beard moss streams, leaves torn loose
+  for (let k = 0; k < 7; k++) { const x = 280 + k * 80, y = RIDGE(x) - 200 - 60 * hs(k, 5); leafSpray(c, x, y, 1.3, -1.57 + 0.5 * Math.sin(t * 6 + k), Math.sin(t * 7 + k) * 1.5, 80 + k, DF(p, 2)); beardLive(c, p, x + 20, y + 20, 60, t * 4, 90 + k, 1.6, DF(p, 2)); }
+  for (let k = 0; k < 10; k++) { const q = ((t * 0.6 + hs(k, 7)) % 1), lx = 300 + hs(k, 8) * 520 + Math.sin(t * 3 + k) * 60 * q, ly = RIDGE(lx) - 300 * q - 100; c.fillStyle = LEAF(p, k); c.beginPath(); c.ellipse(lx, ly, 6, 2.5, t * 5 + k, 0, TAU); c.fill(); }
+  fogBand(c, p, 1300, 120, 0.5 * mi, t, 7);
+  L(1.6); c.save(); c.filter = "blur(8px)"; const fc = K(p, "#120b08", "#02040a");
+  leafSpray(c, -30, 1740, 3.2, -0.45, Math.sin(t * 0.8) * (0.8 + gs), 5, fc); leafSpray(c, 1110, 1640, 3.2, -2.6, Math.sin(t * 0.7) * (0.8 + gs), 6, fc);
+  c.restore(); c.filter = "none";
+}
+function searchBLights(t: number): Light[] { const ly = HE.y + 6 * Math.sin(t * 0.8) + 46 * HE.s, lx = HE.x - 238 * HE.s; return [{ k: "spot", x: 700, y: 200, r: 1300, i: 0.3, col: GREY }, cone([lx, ly], [lx - 120, 1250], 130, 0.8, HELI, 0.8), { k: "spot", x: lx - 120, y: 1250, r: 260, i: 0.35, col: HELI }, { k: "spot", x: 540, y: 1650, r: 700, i: 0.12, col: GREY }]; }
+// ---- c) the search line through the mossy forest (walkPhase, feet locked)
+const SC_H = persp(760, 1300, ADULT);
+const SC_P = [
+  { id: "c0", x: 60, y: 1190, seed: 81, kind: 1, off: 0.4 }, { id: "c1", x: 300, y: 1225, seed: 82, kind: 0, off: 2.1 },
+  { id: "c2", x: 560, y: 1262, seed: 83, kind: 1, off: 3.7 }, { id: "c3", x: 820, y: 1300, seed: 84, kind: 0, off: 5.0 },
+];
+const SC_MID = (S_AS + S_DM) / 2;
+const scPos = (S: typeof SC_P[number], t: number) => { const h = SC_H(S.y), ph = (walkPhase(t) ?? 0) + S.off, ph0 = (walkPhase(SC_MID) ?? 0) + S.off; return { x: S.x + walkDistance(ph - ph0, h), ph, h }; };
+const SC_TREES: [number, number, number, number][] = [[120, 1020, 760, -0.1], [520, 990, 640, 0.12], [930, 1040, 820, -0.05]];
+function drawSearchC(c: C2, p: Pal, t: number, L: LayerFn) {
+  const mi = mist(t), gs = gust(t), cr = cricketsOn(t);
+  L(0.6); full(c, p, "se:c-back", (g) => mBack(g, p, 301, 760, false), 0.7);
+  fogBand(c, p, 880, 160, 0.75 * mi, t, 2);
+  L(0.85); full(c, p, "se:c-mid", (g) => mMid(g, p, 311, SC_TREES));
+  for (let k = 0; k < 6; k++) beardLive(c, p, 60 + k * 190, 300 + 90 * hs(k, 3), 90 + 40 * hs(k, 4), t, 120 + k, 0.5 + gs, DF(p, 2));
+  web(c, p, 700, 760, 40, t, 0.7); squirrel(c, p, 540, 640, 1, t, 4); bird(c, p, 300 + 40 * Math.sin(t * 0.5), 560, 8, t * 7, DF(p, 2));
+  fogBand(c, p, 1080, 90, 0.5 * mi, t, 5);
+  L(1); full(c, p, "se:c-ground", (g) => mGround(g, p, 1110, 321, { path: true }));
+  twig(c, p, [880, 870], [960, 850], 3); ribbon(c, p, 930, 858, 70, t, 2, 0.5 + 0.5 * gs);
+  const ppl = [...SC_P].sort((a, b) => a.y - b.y);
+  for (const S of ppl) {
+    const { x, ph, h } = scPos(S, t); shadowAt(c, p, x, S.y, h * 0.12);
+    const pose: SidePose = { dir: 1, walk: ph, head: 0.18 + 0.05 * Math.sin(t * 0.7 + S.seed), idle: { t, seed: S.seed, amount: 0.3 } };
+    if (S.kind === 0) penyelamat(c, p, x, S.y, h, p.fig, pose, { t, seed: S.seed, act: "stand" }); else penduduk(c, p, x, S.y, h, p.fig, pose, { t, seed: S.seed, act: "stand" });
+  }
+  for (let k = 0; k < 3; k++) { const a = t * (0.9 + 0.2 * k) + k * 2; butterfly(c, p, 200 + k * 300 + Math.cos(a) * 40, 960 + Math.sin(a * 1.3) * 30, 0.8, t, k); }
+  frog(c, p, 980, 1330, 0.6, t, 2, cr); leech(c, p, 140, 1290, 1, t, 2);
+  fogBand(c, p, 1320, 60, 0.3 * mi, t, 8);
+  L(1.3); full(c, p, "se:c-near", (g) => nearGround(g, p, 1420, 331));
+  for (let k = 0; k < 5; k++) dew(c, p, 120 + k * 210, 1500 + 60 * hs(k, 9), t, k + 4);
+  L(1.6); c.save(); c.filter = "blur(8px)"; const fc = K(p, "#120b08", "#02040a");
+  leafSpray(c, -30, 1720, 3.2, -0.5, Math.sin(t * 0.7) * (0.6 + gs), 7, fc); leafSpray(c, 1110, 1690, 3, -2.6, Math.sin(t * 0.6 + 1) * (0.6 + gs), 8, fc); leafSpray(c, 1120, 150, 2.6, 2.4, Math.sin(t * 0.5) * (0.6 + gs), 9, fc);
+  c.restore(); c.filter = "none";
+}
+function searchCLights(_t: number): Light[] { return [{ k: "spot", x: 600, y: 300, r: 1100, i: 0.32, col: GREY }, cone([760, -160], [520, 1100], 220, 0.35, NOON, 0.6), { k: "spot", x: 540, y: 1100, r: 600, i: 0.25, col: GREY }]; }
+// ---- d) the finds: boot prints leading off-trail, a bottle, sweet wrappers, a marker stick
+function sdGround(g: C2, p: Pal) {
+  g.fillStyle = K(p, "#7a6a4c", "#070b15"); g.fillRect(-PAD, -PAD, W + 2 * PAD, H + 2 * PAD);
+  const mud = g.createRadialGradient(560, 960, 60, 560, 960, 620); mud.addColorStop(0, K(p, "#8c7a58", "#0d1424")); mud.addColorStop(1, K(p, "#5a4a32", "#05080f")); g.fillStyle = mud; g.fillRect(-PAD, -PAD, W + 2 * PAD, H + 2 * PAD);
+  litter(g, p, -PAD, W + PAD, -PAD, H + PAD, 700, 2, 4, 401);
+  for (let k = 0; k < 4; k++) mossCarpet(g, p, -PAD + k * 340, -PAD + k * 340 + 300, 380 + 1100 * hs(k, 2), 50, 410 + k, 30);
+  mossCarpet(g, p, -PAD, 260, 1300, 70, 420, 40); mossCarpet(g, p, 780, W + PAD, 640, 60, 421, 40);
+  for (let k = 0; k < 5; k++) bootPrint(g, p, 300 + k * 120 + 10 * Math.sin(k * 2), 1260 - k * 120, 2.4 - k * 0.15, 0.6 + 0.05 * k + (k % 2 ? 0.25 : -0.1));
+  g.strokeStyle = K(p, "#5a4a32", "#060a14"); g.lineWidth = 22; g.beginPath(); g.moveTo(-PAD, 560); g.quadraticCurveTo(400, 520, W + PAD, 420); g.stroke();
+  if (lit(p)) { g.strokeStyle = "rgba(250,240,214,0.45)"; g.lineWidth = 3; g.beginPath(); g.moveTo(-PAD, 550); g.quadraticCurveTo(400, 510, W + PAD, 410); g.stroke(); }
+  for (let k = 0; k < 5; k++) fern(g, -60 + k * 300, 1700 + 80 * hs(k, 3), 220, 0, 430 + k, LEAF(p, k));
+  pitcher(g, p, 880, 1240, 2.6, 440); mushrooms(g, p, 180, 760, 2.4, 441); orchid(g, p, 960, 900, 70, 442);
+  g.fillStyle = K(p, "#b8b0a0", "#18223a"); g.beginPath(); g.ellipse(640, 1420, 120, 22, 0.1, 0, TAU); g.fill(); // puddle in a print
+}
+function drawSearchD(c: C2, p: Pal, t: number, L: LayerFn) {
+  const mi = mist(t), gs = gust(t);
+  L(1); full(c, p, "se:d-ground", (g) => sdGround(g, p));
+  rings(c, p, 640, 1420, t, 1.6, 1, 1.4); rings(c, p, 600, 1416, t, 2.1, 3, 1);
+  bottleLie(c, p, 620, 960, 2.2, -0.35);
+  wrapper(c, p, 420, 1080, 2.2, 0.4, 0); wrapper(c, p, 790, 1110, 2, -0.7, 1); wrapper(c, p, 560, 1170, 1.8, 1.2, 2);
+  // marker stick with flagging tape planted by the finds
+  c.strokeStyle = K(p, "#5a4630", "#060a14"); c.lineWidth = 7; c.beginPath(); c.moveTo(880, 1060); c.lineTo(900, 700); c.stroke(); ribbon(c, p, 898, 716, 110, t, 4, 0.5 + 0.5 * gs);
+  gnats(c, p, 640 + 20 * Math.cos(t * 1.2), 840, 40, 8, t, 5);
+  leech(c, p, 300, 1350, 1.6, t, 3); for (let k = 0; k < 4; k++) dew(c, p, 820 + k * 30, 1150 + 8 * k, t, k);
+  fogBand(c, p, 300, 160, 0.35 * mi, t, 3);
+  L(1.6); c.save(); c.filter = "blur(10px)"; const fc = K(p, "#120b08", "#02040a");
+  leafSpray(c, -30, 1650, 3.6, -0.4, Math.sin(t * 0.7) * (0.6 + gs), 11, fc); leafSpray(c, 1110, 260, 3.2, 2.5, Math.sin(t * 0.6) * (0.6 + gs), 12, fc);
+  c.restore(); c.filter = "none";
+}
+function searchDLights(t: number): Light[] { return [{ k: "spot", x: 600, y: 1000, r: 650, i: 0.55, col: NOON }, cone([200, -100], [620, 1000], 200, 0.4 + 0.05 * Math.sin(t), NOON, 0.5), { k: "spot", x: 540, y: 1600, r: 600, i: 0.15, col: GREY }]; }
+function drawSearch(c: C2, p: Pal, _u: number, t: number, L: LayerFn) { const s = seSec(t); if (s === 0) drawSearchA(c, p, t, L); else if (s === 1) drawSearchB(c, p, t, L); else if (s === 2) drawSearchC(c, p, t, L); else drawSearchD(c, p, t, L); }
+const searchLights = (_u: number, t: number) => { const s = seSec(t); return s === 0 ? searchALights(t) : s === 1 ? searchBLights(t) : s === 2 ? searchCLights(t) : searchDLights(t); };
