@@ -541,7 +541,7 @@ function placeShot(): Shot {
         // grass tufts swaying in the near field, fireflies over the field edge, frogs' calls as tiny glints in a puddle
         for (let i = 0; i < 18; i++) { const x = -40 + i * 66 + 20 * hash(i), y = 1530 + 120 * hash(i * 3), sw = (6 + 4 * br) * Math.sin(t * 1.1 + i); c.strokeStyle = pc(p, "#5a5c3a", "#050a14"); c.lineWidth = 3; c.beginPath(); for (let q = -2; q <= 2; q++) { c.moveTo(x + q * 6, y); c.quadraticCurveTo(x + q * 8, y - 20, x + q * 10 + sw, y - 40 - 10 * hash(i + q)); } c.stroke(); }
         for (let i = 0; i < 10; i++) { const fx = 80 + hash(i * 3.1) * 900 + 30 * Math.sin(t * 0.4 + i), fy = 1080 + hash(i * 5.3) * 140 + 12 * Math.sin(t * 0.6 + i), fa = cr * (0.2 + 0.8 * Math.pow(pos(Math.sin(t * 1.2 + i * 2.2)), 2)); glowDot(c, fx, fy, 14, fa * 0.7, "214,255,160"); }
-        fg(c, p, L, () => { c.fillRect(1062, -100, 60, 2200); for (let i = 0; i < 5; i++) { c.beginPath(); c.ellipse(1040 - i * 18, 120 + i * 70 + 10 * Math.sin(t * 0.6 + i), 60, 22, 0.4, 0, TAU); c.fill(); } }, 8);
+        fg(c, p, L, () => { c.fillRect(1066, -100, 50, 2200); }, 8);
         return;
       }
       // ---- the surau front: lit arched windows, the open door, students reading inside, slippers on the steps
@@ -556,13 +556,13 @@ function placeShot(): Shot {
       L(1); streetLamp(c, p, 1000, 1500, 760, t, -1);
       for (let i = 0; i < 8; i++) { const fx = 60 + hash(i * 3.3) * 900 + 30 * Math.sin(t * 0.5 + i), fy = 1180 + hash(i * 7.1) * 200, fa = cr * (0.2 + 0.8 * Math.pow(pos(Math.sin(t * 1.1 + i * 2.2)), 2)); glowDot(c, fx, fy, 12, fa * 0.6, "214,255,160"); }
       fogBand(c, p, 1150, 80, lit(p) ? 0.12 : 0.2, t, 11);
-      fg(c, p, L, () => { c.fillRect(-50, -100, 60, 2200); for (let i = 0; i < 5; i++) { c.beginPath(); c.ellipse(30 + i * 16, 140 + i * 60 + 10 * Math.sin(t * 0.5 + i), 64, 22, -0.4, 0, TAU); c.fill(); } }, 8);
+      fg(c, p, L, () => { c.fillRect(-40, -100, 50, 2200); }, 8);
     },
     lights: (u, t) => {
       if (t < P_CUT) return [{ k: "spot", x: 890, y: 360, r: 600, i: 0.35, col: MOON }, { k: "spot", x: 540, y: 900, r: 900, i: 0.2, col: MOON }, { k: "spot", x: 930, y: 1010, r: 220, i: 0.6, col: SURAU }, { k: "spot", x: 300, y: 950, r: 360, i: 0.25, col: WARM },
-        { k: "cone", ox: 866, oy: 845, tx: 830, ty: 1250, w: 160, r: 260, i: 0.7, col: WARM, beam: 0.6 }, { k: "spot", x: 540, y: 1500, r: 800, i: 0.14, col: MOON }];
+        { k: "spot", x: 840, y: 1150, r: 300, i: 0.6, col: WARM }, { k: "spot", x: 540, y: 1500, r: 800, i: 0.14, col: MOON }];
       return [{ k: "spot", x: 540, y: 860, r: 520, i: 0.8, col: SURAU }, { k: "spot", x: 240, y: 860, r: 300, i: 0.45, col: SURAU }, { k: "spot", x: 800, y: 860, r: 300, i: 0.45, col: SURAU }, { k: "spot", x: 540, y: 1110, r: 520, i: 0.45, col: SURAU },
-        { k: "cone", ox: 880, oy: 750, tx: 820, ty: 1400, w: 240, r: 360, i: 0.6, col: WARM, beam: 0.5 }, { k: "spot", x: 720, y: 500, r: 300, i: 0.25, col: MOON }];
+        { k: "spot", x: 860, y: 1250, r: 420, i: 0.5, col: WARM }, { k: "spot", x: 720, y: 500, r: 300, i: 0.25, col: MOON }];
     },
     amb: () => 0.1,
     cam: cuts([{ a: PA, z0: 1.04, z1: 1.09, cx0: 540, cy0: 900, cx1: 560, cy1: 940 }, { a: P_CUT, z0: 1.05, z1: 1.1, cx0: 540, cy0: 880, cx1: 540, cy1: 900 }], PB),
@@ -622,7 +622,7 @@ function yGirls(k: C2, p: Pal, j: Pj) {
   for (const z of [6.4, 5.6, 4.8]) for (const X of SAF) {
     const [x, y] = PJ(j, X, 0, z), h = LK_TEEN * SC(j, z), sd = Math.round(z * 10 + X * 3);
     smallRehal(k, p, x - 0.36 * h, y, 0.2 * h, -1);
-    kakak(k, p, x, y, h, WHITE(p), readPose(x, y, h, -1, 3 + sd, sd), { t: 3 + sd, act: "pray", seed: sd });
+    kakak(k, p, x, y, h, pc(p, "#a3967a", "#161e34"), readPose(x, y, h, -1, 3 + sd, sd), { t: 3 + sd, act: "pray", seed: sd });
   }
 }
 function yasinShot(): Shot {
@@ -674,7 +674,7 @@ function yasinShot(): Shot {
         L(1);
         const G = [{ x: 600, y: 1010, h: 820, s: 31 }, { x: 330, y: 1130, h: 1000, s: 32 }, { x: 860, y: 1130, h: 1000, s: 33 }];
         for (const g of G) { smallRehal(c, p, g.x - 0.36 * g.h, g.y, 0.2 * g.h, -1); c.fillStyle = shade(p, 0.3); c.beginPath(); c.ellipse(g.x, g.y + 3, 0.22 * g.h, 0.02 * g.h, 0, 0, TAU); c.fill();
-          kakak(c, p, g.x, g.y, g.h, pc(p, "#cbbf9f", "#1a2238"), readPose(g.x, g.y, g.h, -1, t, g.s), { t, act: "pray", seed: g.s }); }
+          kakak(c, p, g.x, g.y, g.h, pc(p, "#a3967a", "#161e34"), readPose(g.x, g.y, g.h, -1, t, g.s), { t, act: "pray", seed: g.s }); }
         // the sheer divider in front (left half), breathing; fan wind ripples
         { const sway = 14 * Math.sin(t * 0.9); c.fillStyle = pc(p, "rgba(246,242,232,0.5)", "rgba(110,130,170,0.26)"); c.beginPath(); c.moveTo(-60, 300); c.lineTo(300, 300); c.quadraticCurveTo(310 + sway, 800, 290 + sway * 1.5, 1240); c.lineTo(-60, 1240); c.closePath(); c.fill();
           c.strokeStyle = pc(p, "rgba(140,130,110,0.45)", "rgba(110,130,170,0.25)"); c.lineWidth = 2; c.beginPath(); for (let i = 0; i < 10; i++) { const x = -40 + i * 34; c.moveTo(x, 306); c.quadraticCurveTo(x + sway * 0.5 * (i / 10), 800, x + sway * (i / 10), 1236); } c.stroke();
@@ -690,7 +690,7 @@ function yasinShot(): Shot {
       { const q = sst(SY - 0.1, YB, t), ly = 1420 - 455 * 1.35 + 58 * 1.35 + (2.7 / 8) * (1420 - 205 * 1.35 - 14 * 1.35 - (1420 - 455 * 1.35 + 58 * 1.35)), fx = lerp(860, 600, q), fy = ly + 6 + 3 * Math.sin(t * 2);
         c.fillStyle = pc(p, "#d6ccb2", "#1a2238"); c.beginPath(); c.moveTo(fx + 250, fy + 120); c.quadraticCurveTo(fx + 420, fy + 140, fx + 700, fy + 260); c.lineTo(fx + 700, fy + 700); c.lineTo(fx + 330, fy + 700); c.quadraticCurveTo(fx + 280, fy + 400, fx + 250, fy + 190); c.closePath(); c.fill(); c.strokeStyle = ink(p, 0.7); c.lineWidth = 2; c.stroke(); // sleeve
         if (lit(p)) { c.strokeStyle = "rgba(60,50,30,0.35)"; c.beginPath(); for (let i = 0; i < 4; i++) { c.moveTo(fx + 290 + i * 50, fy + 170 + i * 30); c.quadraticCurveTo(fx + 340 + i * 60, fy + 400, fx + 360 + i * 70, fy + 690); } c.stroke(); }
-        drawHand(c, fx + 290, fy + 150, 4.3, 3200, "point", p.fig, { curl: 0.5 });
+        pointHand(c, p, fx, fy, 1);
         tasbih(c, p, fx + 330, fy + 170, 1.3, t); }
       fg(c, p, L, () => { c.beginPath(); c.ellipse(-40, 1700, 260, 200, 0, 0, TAU); c.fill(); }, 10);
     },
@@ -699,11 +699,31 @@ function yasinShot(): Shot {
       if (seg === 0) { const ls: Light[] = [{ k: "spot", x: 540, y: 820, r: 900, i: 0.5, col: SURAU }, { k: "spot", x: 200, y: 780, r: 420, i: 0.45, col: SURAU }, { k: "spot", x: 540, y: 1300, r: 700, i: 0.25, col: SURAU }];
         for (const z of [3, 6, 9]) { const [x, y] = PJ(JS, 0.6, 3.3, z); ls.push({ k: "spot", x, y: (y + PJ(JS, 0.6, 0, z)[1]) / 2, r: 1.7 * SC(JS, z), i: 0.35, col: FLUO }); } return ls; }
       if (seg === 1) return [{ k: "spot", x: 120, y: 760, r: 700, i: 0.5, col: SURAU }, { k: "spot", x: 600, y: 760, r: 800, i: 0.32, col: SURAU }, { k: "spot", x: 560, y: 600, r: 600, i: 0.25, col: FLUO }];
-      return [{ k: "cone", ox: 200, oy: -100, tx: 560, ty: 1000, w: 420, r: 700, i: 0.8, col: SURAU, beam: 0.12 }, { k: "spot", x: 540, y: 1000, r: 600, i: 0.5, col: SURAU }, { k: "spot", x: 540, y: 400, r: 600, i: 0.2, col: SURAU }];
+      return [{ k: "spot", x: 560, y: 900, r: 700, i: 0.8, col: SURAU }, { k: "spot", x: 540, y: 1000, r: 600, i: 0.5, col: SURAU }, { k: "spot", x: 540, y: 400, r: 600, i: 0.2, col: SURAU }];
     },
     amb: () => 0.14,
     cam: cuts([{ a: YA, z0: 1.04, z1: 1.09, cx0: 540, cy0: 900, cx1: 520, cy1: 910 }, { a: Y_CUT, z0: 1.05, z1: 1.09, cx0: 560, cy0: 900, cx1: 560, cy1: 880 }, { a: SY, z0: 1.08, z1: 1.14, cx0: 600, cy0: 960, cx1: 640, cy1: 960 }], YB),
   };
+}
+
+/** a reader's hand (skin tone, carved creases): index fingertip at (x,y) pointing left along the line, wrist to the lower right */
+const SKIN = (p: Pal) => pc(p, "#b98c66", "#2a2c44");
+function pointHand(c: C2, p: Pal, x: number, y: number, s: number) {
+  c.save(); c.translate(x, y); c.rotate(-0.28); c.scale(s, s); c.fillStyle = SKIN(p); c.strokeStyle = ink(p, 0.85); c.lineWidth = 2.5; c.lineJoin = "round";
+  c.beginPath(); c.moveTo(0, -12); c.quadraticCurveTo(-8, 0, 0, 12); c.lineTo(150, 22); c.quadraticCurveTo(210, 30, 260, 70); c.lineTo(330, 160); c.lineTo(400, 120); c.lineTo(330, 10); c.quadraticCurveTo(260, -30, 160, -16); c.closePath(); c.fill(); c.stroke(); // index + back of the hand
+  for (let i = 0; i < 3; i++) { c.beginPath(); c.ellipse(175 + i * 8, 46 + i * 34, 42, 20, 0.15, 0, TAU); c.fill(); c.stroke(); } // curled fingers
+  c.beginPath(); c.moveTo(210, -14); c.quadraticCurveTo(150, -50, 118, -40); c.quadraticCurveTo(106, -30, 120, -22); c.quadraticCurveTo(170, -22, 230, 10); c.fill(); c.stroke(); // thumb
+  c.strokeStyle = ink(p, 0.45); c.lineWidth = 1.6; c.beginPath(); c.moveTo(60, -8); c.quadraticCurveTo(64, 0, 60, 8); c.moveTo(105, -12); c.quadraticCurveTo(110, 2, 105, 16); c.moveTo(250, 0); c.quadraticCurveTo(280, 40, 300, 100); c.stroke(); // knuckle creases
+  c.fillStyle = pc(p, "rgba(255,240,220,0.7)", "rgba(120,140,180,0.4)"); c.beginPath(); c.ellipse(10, -2, 7, 5, 0, 0, TAU); c.fill(); // nail
+  c.restore();
+}
+/** a forearm + hand silhouette tube with a sleeve cuff (phones close) */
+function arm(c: C2, p: Pal, a: P2, b: P2, w0: number, w1: number, sleeve: string) {
+  const v = [b[0] - a[0], b[1] - a[1]], L0 = Math.hypot(v[0], v[1]), n = [-v[1] / L0, v[0] / L0];
+  c.fillStyle = SKIN(p); c.beginPath(); c.moveTo(a[0] + n[0] * w0, a[1] + n[1] * w0); c.lineTo(b[0] + n[0] * w1, b[1] + n[1] * w1); c.lineTo(b[0] - n[0] * w1, b[1] - n[1] * w1); c.lineTo(a[0] - n[0] * w0, a[1] - n[1] * w0); c.closePath(); c.fill(); c.strokeStyle = ink(p, 0.8); c.lineWidth = 2; c.stroke();
+  const m = 0.45, cx = a[0] + v[0] * m, cy = a[1] + v[1] * m, wm = lerp(w0, w1, m) * 1.25;
+  c.fillStyle = sleeve; c.beginPath(); c.moveTo(cx + n[0] * wm, cy + n[1] * wm); c.lineTo(b[0] + n[0] * w1 * 1.6 + v[0] * 0.4, b[1] + n[1] * w1 * 1.6 + v[1] * 0.4); c.lineTo(b[0] - n[0] * w1 * 1.6 + v[0] * 0.4, b[1] - n[1] * w1 * 1.6 + v[1] * 0.4); c.lineTo(cx - n[0] * wm, cy - n[1] * wm); c.closePath(); c.fill(); c.stroke();
+  if (lit(p)) { c.strokeStyle = "rgba(30,20,12,0.35)"; c.lineWidth = 1.5; c.beginPath(); for (let i = 1; i < 4; i++) { const q = m + 0.12 * i; c.moveTo(a[0] + v[0] * q + n[0] * wm * 0.8, a[1] + v[1] * q + n[1] * wm * 0.8); c.lineTo(a[0] + v[0] * (q + 0.05) - n[0] * wm * 0.6, a[1] + v[1] * (q + 0.05) - n[1] * wm * 0.6); } c.stroke(); }
 }
 
 // ================================================================== 4 NOISE: early morning, the dorm corridor in blue dark; [bising] the tubes come on one by one
@@ -948,10 +968,10 @@ function phonesShot(): Shot {
       L(1);
       const sel = sst(TAP1 - 0.1, TAP1 + 0.1, t), calling = t > TAP2 ? 1 : 0, cx = 540, cy = 830 + 6 * Math.sin(br) , ph = 640, pw = 0.47 * ph, tilt = -0.06;
       c.save(); c.translate(cx, cy); c.rotate(tilt);
-      // left hand behind the phone (palm + fingers wrapping the edge), sleeve of the baju kurung
-      c.fillStyle = pc(p, "#d8c8a8", "#1a2440"); c.beginPath(); c.moveTo(-pw * 0.95, ph * 0.3); c.quadraticCurveTo(-pw * 0.4, ph * 0.5, -pw * 0.1, ph * 1.4); c.lineTo(-pw * 1.6, ph * 1.4); c.closePath(); c.fill(); // sleeve
-      c.fillStyle = p.fig; c.beginPath(); c.moveTo(-pw * 0.56, ph * 0.45); c.quadraticCurveTo(-pw * 0.72, ph * 0.1, -pw * 0.55, -ph * 0.2); c.lineTo(-pw * 0.38, -ph * 0.15); c.quadraticCurveTo(-pw * 0.2, ph * 0.3, -pw * 0.05, ph * 0.62); c.quadraticCurveTo(-pw * 0.5, ph * 0.75, -pw * 0.9, ph * 0.5); c.closePath(); c.fill();
-      for (let q = 0; q < 3; q++) { c.lineWidth = ph * 0.045; c.strokeStyle = p.fig; c.lineCap = "round"; c.beginPath(); c.moveTo(pw * 0.3, -ph * 0.05 + q * ph * 0.1); c.quadraticCurveTo(pw * 0.56, -ph * 0.06 + q * ph * 0.1, pw * 0.53, ph * 0.02 + q * ph * 0.1); c.stroke(); }
+      // left hand behind the phone (forearm + sleeve of the baju kurung from the lower left, fingers wrapping the right edge)
+      arm(c, p, [-pw * 0.2, ph * 0.38], [-pw * 1.3, ph * 1.5], pw * 0.2, pw * 0.26, pc(p, "#8a9ab8", "#1a2440"));
+      c.fillStyle = SKIN(p); c.strokeStyle = ink(p, 0.8); c.lineWidth = 2; c.beginPath(); c.ellipse(-pw * 0.2, ph * 0.32, pw * 0.36, ph * 0.13, -0.5, 0, TAU); c.fill(); c.stroke();
+      for (let q = 0; q < 3; q++) { c.beginPath(); c.roundRect(pw * 0.34, -ph * 0.08 + q * ph * 0.1, pw * 0.24, ph * 0.075, ph * 0.035); c.fill(); c.stroke(); }
       // phone body + screen
       c.fillStyle = "#07080b"; c.beginPath(); c.roundRect(-pw / 2, -ph / 2, pw, ph, ph * 0.07); c.fill(); c.strokeStyle = pc(p, "rgba(228,212,178,0.5)", "rgba(84,104,142,0.3)"); c.lineWidth = 2; c.stroke();
       const sx0 = -pw / 2 + ph * 0.018, sy0 = -ph / 2 + ph * 0.018, sw = pw - ph * 0.036, sh = ph - ph * 0.036;
@@ -963,10 +983,11 @@ function phonesShot(): Shot {
         const k1 = Math.exp(-Math.pow((t - TAP1) / 0.1, 2)), k2 = Math.exp(-Math.pow((t - TAP2) / 0.1, 2)), m1 = sst(TELEFON, TAP1 - 0.08, t), m2 = sst(TAP1 + 0.1, TAP2 - 0.08, t), m3 = sst(TAP2 + 0.15, TAP2 + 0.6, t);
         let tip: P2 = [lerp(hov[0], tgt1[0] + 20, m1), lerp(hov[1], tgt1[1] + 26, m1)]; tip = [lerp(tip[0], tgt2[0] + 14, m2), lerp(tip[1], tgt2[1] + 26, m2)]; tip = [lerp(tip[0], hov[0] + 30, m3), lerp(tip[1], hov[1] + 40, m3)];
         tip = [tip[0] - 6 * (k1 + k2), tip[1] - 18 * (k1 + k2)];
-        const base: P2 = [pw * 0.75, ph * 0.75]; c.fillStyle = pc(p, "#d8c8a8", "#1a2440"); c.beginPath(); c.moveTo(pw * 0.5, ph * 1.4); c.quadraticCurveTo(pw * 0.6, ph * 0.8, pw * 1.0, ph * 0.6); c.lineTo(pw * 1.8, ph * 0.7); c.lineTo(pw * 1.8, ph * 1.4); c.closePath(); c.fill();
-        c.fillStyle = p.fig; c.beginPath(); c.ellipse(pw * 0.95, ph * 0.72, pw * 0.3, ph * 0.12, -0.5, 0, TAU); c.fill();
-        c.strokeStyle = p.fig; c.lineCap = "round"; c.lineWidth = ph * 0.075; c.beginPath(); c.moveTo(base[0], base[1]); c.quadraticCurveTo((base[0] + tip[0]) / 2 + 30, (base[1] + tip[1]) / 2 + 20, tip[0], tip[1]); c.stroke();
-        c.strokeStyle = pc(p, "rgba(236,222,190,0.6)", "rgba(84,104,142,0.3)"); c.lineWidth = 2; c.beginPath(); c.arc(tip[0], tip[1] - 4, ph * 0.02, Math.PI * 1.1, Math.PI * 1.9); c.stroke();
+        arm(c, p, [pw * 0.9, ph * 0.62], [pw * 1.7, ph * 1.6], pw * 0.24, pw * 0.3, pc(p, "#8a9ab8", "#1a2440"));
+        const base: P2 = [pw * 0.72, ph * 0.56], kn: P2 = [lerp(base[0], tip[0], 0.55) + 24, lerp(base[1], tip[1], 0.55) + 12];
+        c.lineCap = "round"; c.strokeStyle = ink(p, 0.85); c.lineWidth = ph * 0.085; c.beginPath(); c.moveTo(base[0], base[1]); c.lineTo(kn[0], kn[1]); c.lineTo(tip[0], tip[1]); c.stroke();
+        c.strokeStyle = SKIN(p); c.lineWidth = ph * 0.075; c.beginPath(); c.moveTo(base[0], base[1]); c.lineTo(kn[0], kn[1]); c.stroke(); c.lineWidth = ph * 0.06; c.beginPath(); c.moveTo(kn[0], kn[1]); c.lineTo(tip[0], tip[1]); c.stroke();
+        c.fillStyle = pc(p, "rgba(255,240,220,0.7)", "rgba(120,140,180,0.4)"); c.beginPath(); c.ellipse(tip[0] + 4, tip[1] + 2, ph * 0.016, ph * 0.012, -0.6, 0, TAU); c.fill();
         glowDot(c, tip[0], tip[1], ph * 0.12, 0.35, "170,205,255");
         if (t > TAP1 && t < TAP1 + 0.5) { const r = (t - TAP1) / 0.5; c.strokeStyle = `rgba(255,255,255,${0.6 * (1 - r)})`; c.lineWidth = 2; c.beginPath(); c.arc(tgt1[0], tgt1[1], 10 + 40 * r, 0, TAU); c.stroke(); }
         if (t > TAP2 && t < TAP2 + 0.5) { const r = (t - TAP2) / 0.5; c.strokeStyle = `rgba(255,255,255,${0.6 * (1 - r)})`; c.lineWidth = 2; c.beginPath(); c.arc(tgt2[0], tgt2[1], 10 + 40 * r, 0, TAU); c.stroke(); } }
