@@ -421,3 +421,146 @@ const cone = (o: P2, aim: P2, w: number, i: number, col: RGB = TORCH, beam = 0.7
 const lampOf = (J: Joints | null, fb: P2, _d: number, _h: number): P2 => { if (!J) return fb; const q = headlampOf(J); return [q.x, q.y]; };
 const lensOf = (J: Joints | null, fb: P2): P2 => (J?.lens ? [J.lens[0], J.lens[1]] : fb);
 
+
+// ================================================================= montane mossy-forest kit (Gunung Batu Putih, 1,800-2,000 m)
+const MOSS = (p: Pal, k = 0) => K(p, ["#6e7a44", "#5a6638", "#808a52", "#4c5630"][k % 4], ["#0a1322", "#081020", "#0c1628", "#070d1a"][k % 4]);
+const qpt = (a: P2, m: P2, b: P2, f: number): P2 => { const q = 1 - f; return [q * q * a[0] + 2 * q * f * m[0] + f * f * b[0], q * q * a[1] + 2 * q * f * m[1] + f * f * b[1]]; };
+/** one gnarled branch segment (recursive): tapered, kinked, moss cushions on top, beard moss hanging, leaf tips collected */
+function mossBranch(g: C2, p: Pal, x: number, y: number, ang: number, len: number, w: number, d: number, dmax: number, seed: number, col: string, mcol: string, tips: P2[]) {
+  const s = seed * 1.7 + d * 13.3, ex = x + Math.sin(ang) * len, ey = y - Math.cos(ang) * len, bend = (hs(s, 1) - 0.5) * len * 0.4;
+  const nx = Math.cos(ang), ny = Math.sin(ang), mx = (x + ex) / 2 + nx * bend, my = (y + ey) / 2 + ny * bend, w1 = w * 0.62;
+  g.fillStyle = col; g.beginPath();
+  g.moveTo(x - nx * w / 2, y - ny * w / 2); g.quadraticCurveTo(mx - nx * (w + w1) / 4, my - ny * (w + w1) / 4, ex - nx * w1 / 2, ey - ny * w1 / 2);
+  g.lineTo(ex + nx * w1 / 2, ey + ny * w1 / 2); g.quadraticCurveTo(mx + nx * (w + w1) / 4, my + ny * (w + w1) / 4, x + nx * w / 2, y + ny * w / 2); g.closePath(); g.fill();
+  g.beginPath(); g.arc(ex, ey, w1 / 2, 0, TAU); g.fill();
+  if (lit(p) && w > 7) { g.strokeStyle = "rgba(250,240,214,0.32)"; g.lineWidth = Math.max(1, w * 0.08); g.beginPath(); g.moveTo(x - nx * w * 0.3, y - ny * w * 0.3); g.quadraticCurveTo(mx - nx * w * 0.25, my - ny * w * 0.25, ex - nx * w1 * 0.3, ey - ny * w1 * 0.3); g.stroke(); }
+  g.fillStyle = mcol;
+  for (let k = 0; k < 3; k++) { const f = 0.2 + k * 0.3, [px, py] = qpt([x, y], [mx, my], [ex, ey], f), ww = lerp(w, w1, f); if (hs(k, s + 2) < 0.8) { g.beginPath(); g.ellipse(px, py - ww * 0.3, ww * 0.8, ww * 0.55, ang, 0, TAU); g.fill(); } }
+  if (d >= 1) {
+    g.strokeStyle = mcol;
+    for (let k = 0; k < 5; k++) { const [px, py] = qpt([x, y], [mx, my], [ex, ey], hs(k, s + 3)), L = (0.15 + 0.4 * hs(k, s + 4)) * len; g.lineWidth = Math.max(0.8, w * 0.14); g.beginPath(); g.moveTo(px, py); g.quadraticCurveTo(px + (hs(k, s + 5) - 0.5) * 8, py + L * 0.5, px + (hs(k, s + 6) - 0.5) * 12, py + L); g.stroke(); }
+  }
+  if (d >= dmax) { tips.push([ex, ey]); return; }
+  const n = 2 + (hs(s, 7) > 0.55 ? 1 : 0);
+  for (let i = 0; i < n; i++) { const a = ang + (i - (n - 1) / 2) * (0.6 + 0.3 * hs(i, s + 8)) + (hs(i, s + 9) - 0.5) * 0.4; mossBranch(g, p, ex, ey, a, len * (0.6 + 0.15 * hs(i, s + 10)), w1 * 0.88, d + 1, dmax, seed + (i + 1) * 17 + d * 5, col, mcol, tips); }
+}
+/** stunted gnarled montane tree, thick with moss + beard moss, small leathery leaf clusters */
+function mossTree(g: C2, p: Pal, x: number, yb: number, h: number, seed: number, o: { col?: string; mcol?: string; lean?: number; dmax?: number; leaf?: string } = {}) {
+  const col = o.col ?? K(p, "#4e4232", "#060a14"), mcol = o.mcol ?? MOSS(p, seed), tips: P2[] = [];
+  g.fillStyle = col; g.beginPath(); g.moveTo(x - h * 0.12, yb + 2); g.quadraticCurveTo(x - h * 0.04, yb - h * 0.02, x - h * 0.035, yb - h * 0.12); g.lineTo(x + h * 0.035, yb - h * 0.12); g.quadraticCurveTo(x + h * 0.05, yb - h * 0.02, x + h * 0.13, yb + 2); g.closePath(); g.fill();
+  mossBranch(g, p, x, yb, o.lean ?? 0, h * 0.4, h * 0.075, 0, o.dmax ?? 3, seed, col, mcol, tips);
+  g.fillStyle = o.leaf ?? col;
+  for (let i = 0; i < tips.length; i++) { const [tx, ty] = tips[i]; for (let k = 0; k < 7; k++) { const a = hs(k, seed + i) * TAU, r = h * 0.05 * Math.sqrt(hs(k, seed + i + 3)); g.beginPath(); g.ellipse(tx + Math.cos(a) * r * 1.4, ty + Math.sin(a) * r * 0.8, h * 0.028, h * 0.011, a, 0, TAU); g.fill(); } }
+  g.fillStyle = mcol; g.beginPath(); g.ellipse(x, yb - h * 0.02, h * 0.1, h * 0.03, 0, Math.PI, TAU); g.fill();
+}
+/** rhododendron shrub: leaf whorls + pale bell flowers */
+function rhodo(g: C2, p: Pal, x: number, y: number, s: number, seed: number) {
+  const col = LEAF(p, seed);
+  for (let k = 0; k < 4; k++) {
+    const a = -0.6 + k * 0.4 + (hs(k, seed) - 0.5) * 0.2, L = s * (0.7 + 0.3 * hs(k, seed + 1)), ex = x + Math.sin(a) * L, ey = y - Math.cos(a) * L;
+    g.strokeStyle = K(p, "#4a3c2a", "#060a14"); g.lineWidth = Math.max(1, s * 0.03); g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + Math.sin(a) * L * 0.4, y - L * 0.6, ex, ey); g.stroke();
+    g.fillStyle = col; for (let j = 0; j < 6; j++) { const b = (j / 6) * TAU; g.beginPath(); g.ellipse(ex + Math.cos(b) * s * 0.12, ey + Math.sin(b) * s * 0.05, s * 0.13, s * 0.04, b, 0, TAU); g.fill(); }
+    if (hs(k, seed + 2) < 0.6) { g.fillStyle = K(p, "#d8b0a0", "#1e1c30"); for (let j = 0; j < 4; j++) { const b = -Math.PI / 2 + (j - 1.5) * 0.5, fx = ex + Math.cos(b) * s * 0.07, fy = ey - s * 0.06 + Math.sin(b) * s * 0.03; g.beginPath(); g.moveTo(fx, fy); g.lineTo(fx - s * 0.03, fy + s * 0.08); g.quadraticCurveTo(fx, fy + s * 0.1, fx + s * 0.03, fy + s * 0.08); g.closePath(); g.fill(); } }
+  }
+}
+/** cushion moss carpet with spore capsules */
+function mossCarpet(g: C2, p: Pal, x0: number, x1: number, y: number, h: number, seed: number, n = 60) {
+  for (let i = 0; i < n; i++) { const x = x0 + hs(i, seed) * (x1 - x0), r = h * (0.3 + 0.7 * hs(i, seed + 1)), yy = y + hs(i, seed + 2) * h * 0.5; g.fillStyle = MOSS(p, i); g.beginPath(); g.ellipse(x, yy, r * 1.3, r * 0.7, 0, Math.PI, TAU); g.fill(); }
+  g.strokeStyle = K(p, "#8a6a40", "#0c1424"); g.lineWidth = 1;
+  for (let i = 0; i < n / 2; i++) { const x = x0 + hs(i, seed + 5) * (x1 - x0), yy = y + hs(i, seed + 6) * h * 0.4 - h * 0.3; g.beginPath(); g.moveTo(x, yy); g.lineTo(x + 2, yy - h * 0.35); g.stroke(); g.fillStyle = g.strokeStyle; g.fillRect(x + 1, yy - h * 0.35 - 2, 2, 3); }
+  if (lit(p)) { g.fillStyle = "rgba(240,236,200,0.35)"; for (let i = 0; i < n * 2; i++) g.fillRect(x0 + hs(i, seed + 3) * (x1 - x0), y - h * 0.5 * hs(i, seed + 4) + h * 0.2, 1.5, 1.5); }
+}
+/** bamboo thicket: slim culms with nodes and leaf sprays */
+function bamboo(g: C2, p: Pal, x: number, yb: number, h: number, n: number, seed: number, col: string) {
+  for (let k = 0; k < n; k++) {
+    const bx = x + (k - n / 2) * h * 0.03, lean = (hs(k, seed) - 0.5) * 0.5 + (k - n / 2) * 0.04, hh = h * (0.7 + 0.3 * hs(k, seed + 1)), tx = bx + lean * hh;
+    g.strokeStyle = col; g.lineWidth = Math.max(1.5, h * 0.012); g.beginPath(); g.moveTo(bx, yb); g.quadraticCurveTo(bx + lean * hh * 0.3, yb - hh * 0.6, tx, yb - hh); g.stroke();
+    for (let j = 1; j < 8; j++) { const f = j / 8, px = lerp(bx, tx, f * f * 0.7 + f * 0.3), py = yb - hh * f; g.lineWidth = Math.max(1, h * 0.006); g.beginPath(); g.moveTo(px - h * 0.009, py); g.lineTo(px + h * 0.009, py); g.stroke();
+      if (j > 3) { g.fillStyle = col; for (let q = 0; q < 3; q++) { const a = (q - 1) * 0.6 + (j % 2 ? 0.8 : -0.8); g.beginPath(); g.ellipse(px + Math.sin(a) * h * 0.04, py + h * 0.012, h * 0.04, h * 0.006, a + Math.PI / 2, 0, TAU); g.fill(); } } }
+  }
+}
+/** small ground orchid: arching stem with 3 pale flowers */
+function orchid(g: C2, p: Pal, x: number, y: number, s: number, seed: number) {
+  g.strokeStyle = LEAF(p, seed); g.lineWidth = Math.max(1, s * 0.05); g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + s * 0.2, y - s, x + s * 0.6, y - s * 0.8); g.stroke();
+  g.fillStyle = LEAF(p, seed + 1); for (const sd of [-1, 1]) { g.beginPath(); g.ellipse(x + sd * s * 0.2, y - s * 0.05, s * 0.25, s * 0.06, sd * 0.3, 0, TAU); g.fill(); }
+  g.fillStyle = K(p, "#efe6d0", "#28304a"); for (let k = 0; k < 3; k++) { const f = 0.45 + k * 0.2, [fx, fy] = qpt([x, y], [x + s * 0.2, y - s], [x + s * 0.6, y - s * 0.8], f); for (let j = 0; j < 5; j++) { const a = (j / 5) * TAU; g.beginPath(); g.ellipse(fx + Math.cos(a) * s * 0.06, fy + 4 + Math.sin(a) * s * 0.06, s * 0.06, s * 0.025, a, 0, TAU); g.fill(); } }
+}
+/** far mossy forest backdrop: sky + two rows of stunted tree silhouettes + floor fill */
+function mBack(g: C2, p: Pal, seed: number, hz: number, night: boolean) {
+  const sky = g.createLinearGradient(0, -PAD, 0, hz + 200); sky.addColorStop(0, K(p, night ? "#77736a" : "#b4ae9c", "#050913")); sky.addColorStop(1, K(p, night ? "#999384" : "#d2ccba", "#0c1424"));
+  g.fillStyle = sky; g.fillRect(-PAD, -PAD, W + 2 * PAD, H + 2 * PAD);
+  for (let k = 0; k < 9; k++) mossTree(g, p, -PAD + (k + hs(k, seed)) * (W + 2 * PAD) / 9, hz + 40 * hs(k, seed + 1), 340 + 160 * hs(k, seed + 2), seed + k * 3, { col: DF(p, 4), mcol: DF(p, 4), lean: (hs(k, seed + 3) - 0.5) * 0.5, dmax: 2 });
+  g.fillStyle = DF(p, 4); g.fillRect(-PAD, hz + 30, W + 2 * PAD, H + PAD - hz);
+  for (let k = 0; k < 7; k++) mossTree(g, p, -PAD + (k + hs(k, seed + 5)) * (W + 2 * PAD) / 7, hz + 110 + 50 * hs(k, seed + 6), 500 + 200 * hs(k, seed + 7), seed + 50 + k * 3, { col: DF(p, 3), mcol: DF(p, 3), lean: (hs(k, seed + 8) - 0.5) * 0.6, dmax: 3 });
+  for (let k = 0; k < 4; k++) bamboo(g, p, -60 + k * 330 + 80 * hs(k, seed + 9), hz + 150, 420, 7, seed + 60 + k, DF(p, 3));
+  g.fillStyle = DF(p, 3); g.fillRect(-PAD, hz + 150, W + 2 * PAD, H + PAD - hz - 150);
+}
+/** midground: big mossy trees (given), rhododendron, tree ferns */
+function mMid(g: C2, p: Pal, seed: number, trees: [number, number, number, number][]) {
+  for (let k = 0; k < trees.length; k++) { const [x, yb, h, lean] = trees[k]; mossTree(g, p, x, yb, h, seed + k * 11, { col: DF(p, 2), mcol: K(p, "#5e6a3c", "#0a1424"), lean, dmax: 3 }); }
+  for (let k = 0; k < 3; k++) treeFern(g, p, 100 + k * 380 + 90 * hs(k, seed + 1), trees[0][1] + 20, 280 + 80 * hs(k, seed + 2), seed + 30 + k, DF(p, 2));
+  for (let k = 0; k < 4; k++) rhodo(g, p, 40 + k * 300 + 70 * hs(k, seed + 3), trees[0][1] + 40, 120, seed + 40 + k);
+}
+/** near floor: earth, moss carpets, roots, litter, ferns, ground pitchers, fungi, orchids, tufts */
+function mGround(g: C2, p: Pal, y0: number, seed: number, o: { path?: boolean } = {}) {
+  const gg = g.createLinearGradient(0, y0, 0, H + PAD); gg.addColorStop(0, K(p, "#6a5c40", "#090d18")); gg.addColorStop(1, K(p, "#3e3424", "#03050b")); g.fillStyle = gg; g.fillRect(-PAD, y0, W + 2 * PAD, H + PAD - y0);
+  litter(g, p, -PAD, W + PAD, y0 + 10, H + PAD, 520, 0.7, 2.6, seed);
+  if (o.path) { g.strokeStyle = K(p, "rgba(140,112,80,0.55)", "rgba(20,28,46,0.6)"); g.lineWidth = 90; g.beginPath(); g.moveTo(-PAD, y0 + 120); g.quadraticCurveTo(540, y0 + 200, W + PAD, y0 + 260); g.stroke(); }
+  for (let k = 0; k < 5; k++) mossCarpet(g, p, -PAD + k * 280, -PAD + k * 280 + 260, y0 + 40 + 200 * hs(k, seed + 1), 22 + 16 * hs(k, seed + 2), seed + 10 + k, 26);
+  rootSteps(g, p, [[60, y0 + 110], [300, y0 + 150], [560, y0 + 190], [820, y0 + 230], [1030, y0 + 270]], 150, seed + 20);
+  for (let k = 0; k < 6; k++) fern(g, -40 + k * 220 + 50 * hs(k, seed + 3), y0 + 60 + 60 * hs(k, seed + 4), 90 + 50 * hs(k, seed + 5), 0, seed + 30 + k, LEAF(p, k));
+  pitcher(g, p, 900, y0 + 140, 1.4, seed + 40); pitcher(g, p, 180, y0 + 220, 1.2, seed + 41); mushrooms(g, p, 640, y0 + 120, 1.2, seed + 42); mushrooms(g, p, 80, y0 + 300, 1.5, seed + 43);
+  orchid(g, p, 420, y0 + 90, 40, seed + 44); orchid(g, p, 980, y0 + 260, 46, seed + 45); rock(g, p, 760, y0 + 300, 30, seed + 46); rock(g, p, 300, y0 + 360, 22, seed + 47);
+  for (let k = 0; k < 36; k++) tuft(g, hs(k, seed + 50) * (W + 2 * PAD) - PAD, y0 + 50 + hs(k, seed + 51) * (H - y0), 14 + 22 * hs(k, seed + 52), 5, 0.05, LEAF(p, k), seed + k, 1.3);
+}
+/** live beard moss strand(s) hanging from a point, swaying with the gust */
+function beardLive(c: C2, p: Pal, x: number, y: number, len: number, t: number, seed: number, wind = 1, col?: string) {
+  c.strokeStyle = col ?? MOSS(p, seed); c.lineCap = "round";
+  for (let k = 0; k < 5; k++) { const L = len * (0.5 + 0.5 * hs(k, seed)), sw = wind * (6 + 10 * hs(k, seed + 1)) * Math.sin(t * (0.7 + 0.2 * hs(k, seed + 2)) + seed + k), bx = x + (k - 2) * 3;
+    c.lineWidth = 1 + 1.4 * hs(k, seed + 3); c.beginPath(); c.moveTo(bx, y); c.quadraticCurveTo(bx + sw * 0.3, y + L * 0.5, bx + sw, y + L); c.stroke(); }
+}
+/** dew drop glint on a leaf tip */
+function dew(c: C2, p: Pal, x: number, y: number, t: number, seed: number) {
+  const g0 = 0.4 + 0.6 * Math.pow(0.5 + 0.5 * Math.sin(t * 0.9 + seed * 2.1), 4);
+  c.fillStyle = K(p, `rgba(255,252,240,${0.85 * g0})`, `rgba(170,190,230,${0.6 * g0})`); c.beginPath(); c.arc(x, y, 2.3, 0, TAU); c.fill();
+}
+function dragonfly(c: C2, p: Pal, x: number, y: number, s: number, t: number, seed: number) {
+  const f = 0.35 + 0.35 * Math.abs(Math.sin(t * 30 + seed)); c.strokeStyle = K(p, "#2a2218", "#05080f"); c.lineWidth = 2 * s; c.beginPath(); c.moveTo(x - 16 * s, y); c.lineTo(x + 10 * s, y); c.stroke();
+  c.fillStyle = K(p, `rgba(250,246,232,${f})`, `rgba(150,170,210,${f * 0.6})`); for (const sd of [-1, 1]) for (const ox of [2, 7]) { c.beginPath(); c.ellipse(x + ox * s, y + sd * 6 * s, 3 * s, 9 * s, sd * 0.3, 0, TAU); c.fill(); }
+}
+function kingfisher(c: C2, p: Pal, x: number, y: number, s: number, t: number) {
+  const bob = Math.pow(Math.max(0, Math.sin(t * 1.3)), 8) * 3 * s; c.save(); c.translate(x, y - bob); c.scale(s, s);
+  c.fillStyle = K(p, "#3a5060", "#060a14"); c.beginPath(); c.ellipse(0, 0, 7, 10, 0.3, 0, TAU); c.fill(); c.beginPath(); c.arc(-3, -11, 6, 0, TAU); c.fill();
+  c.beginPath(); c.moveTo(-8, -12); c.lineTo(-22, -9); c.lineTo(-8, -9); c.fill(); c.beginPath(); c.moveTo(3, 6); c.lineTo(8, 16); c.lineTo(4, 16); c.fill();
+  c.fillStyle = K(p, "#c88a50", "#141c2e"); c.beginPath(); c.ellipse(-1, 3, 4, 6, 0.3, 0, TAU); c.fill(); c.restore();
+}
+/** crisp hiking-shoe print in mud: sole outline + lugs, wet rim */
+function bootPrint(g: C2, p: Pal, x: number, y: number, s: number, ang: number) {
+  g.save(); g.translate(x, y); g.rotate(ang); g.scale(s, s * 0.55);
+  g.fillStyle = K(p, "#4a3a26", "#04070d"); g.beginPath(); g.ellipse(0, -14, 11, 16, 0, 0, TAU); g.fill(); g.beginPath(); g.ellipse(0, 16, 8.5, 11, 0, 0, TAU); g.fill(); g.fillRect(-7, -4, 14, 14);
+  g.fillStyle = K(p, "#7a6648", "#0e1626"); for (let r = 0; r < 6; r++) for (let q = -1; q <= 1; q++) { const yy = -26 + r * 6.5, ww = r < 4 ? 4 : 3; g.fillRect(q * 5.5 - ww / 2, yy, ww, 3); }
+  for (let r = 0; r < 3; r++) for (let q = -1; q <= 1; q += 2) g.fillRect(q * 3.6 - 1.5, 10 + r * 6, 3, 3);
+  if (lit(p)) { g.strokeStyle = "rgba(250,240,214,0.55)"; g.lineWidth = 1.2; g.beginPath(); g.ellipse(0, -14, 12, 17, 0, Math.PI * 1.1, Math.PI * 1.9); g.stroke(); }
+  g.restore();
+}
+/** crushed clear water bottle lying on its side */
+function bottleLie(c: C2, p: Pal, x: number, y: number, s: number, ang: number) {
+  c.save(); c.translate(x, y); c.rotate(ang);
+  c.fillStyle = K(p, "rgba(220,226,222,0.75)", "rgba(60,80,120,0.6)"); c.beginPath(); c.moveTo(-60 * s, -14 * s); c.lineTo(20 * s, -16 * s); c.quadraticCurveTo(34 * s, -16 * s, 40 * s, -8 * s); c.lineTo(52 * s, -6 * s); c.lineTo(52 * s, 6 * s); c.lineTo(40 * s, 8 * s); c.quadraticCurveTo(34 * s, 15 * s, 20 * s, 15 * s); c.lineTo(-60 * s, 14 * s); c.quadraticCurveTo(-66 * s, 0, -60 * s, -14 * s); c.fill();
+  c.strokeStyle = ink(p); c.lineWidth = 1.4; c.stroke();
+  c.fillStyle = K(p, "#2e4a5a", "#0e1828"); c.fillRect(52 * s, -8 * s, 10 * s, 16 * s);
+  c.strokeStyle = K(p, "rgba(40,30,20,0.55)", "rgba(150,170,210,0.4)"); c.lineWidth = 1;
+  for (let k = 0; k < 5; k++) { c.beginPath(); c.moveTo(-50 * s + k * 15 * s, -13 * s); c.lineTo(-44 * s + k * 15 * s + (k % 2 ? 5 : -5) * s, 0); c.lineTo(-50 * s + k * 15 * s, 13 * s); c.stroke(); }
+  c.fillStyle = K(p, "rgba(255,252,240,0.8)", "rgba(170,190,230,0.5)"); c.fillRect(-40 * s, -10 * s, 50 * s, 2.5 * s);
+  c.fillStyle = K(p, "#c8b890", "#1a2236"); c.fillRect(-30 * s, -12 * s, 34 * s, 24 * s);
+  c.restore();
+}
+/** twisted sweet wrapper (empty), crinkled, striped */
+function wrapper(c: C2, p: Pal, x: number, y: number, s: number, ang: number, seed: number) {
+  c.save(); c.translate(x, y); c.rotate(ang); const f = K(p, ["#d8c49a", "#c8a07a", "#e0d6bc"][seed % 3], "#232c46");
+  c.fillStyle = f; c.beginPath(); c.moveTo(-10 * s, -7 * s); c.quadraticCurveTo(0, -10 * s, 10 * s, -7 * s); c.lineTo(12 * s, 6 * s); c.quadraticCurveTo(0, 9 * s, -11 * s, 7 * s); c.closePath(); c.fill();
+  for (const sd of [-1, 1]) { c.beginPath(); c.moveTo(sd * 10 * s, -3 * s); c.lineTo(sd * 22 * s, -9 * s - hs(seed, sd) * 3 * s); c.lineTo(sd * 20 * s, 0); c.lineTo(sd * 23 * s, 8 * s); c.lineTo(sd * 10 * s, 3 * s); c.closePath(); c.fill(); }
+  c.strokeStyle = ink(p); c.lineWidth = 1; c.stroke();
+  c.strokeStyle = K(p, "rgba(60,30,20,0.6)", "rgba(150,170,210,0.35)"); for (let k = -2; k <= 2; k++) { c.beginPath(); c.moveTo(k * 4 * s, -8 * s); c.lineTo(k * 4 * s + 2 * s, 7 * s); c.stroke(); }
+  c.restore();
+}

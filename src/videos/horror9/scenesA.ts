@@ -587,6 +587,7 @@ function smallRehal(c: C2, p: Pal, x: number, y: number, h: number, dir: number)
   c.fillStyle = PAPER(p); c.beginPath(); c.moveTo(x, y - h * 0.5); c.lineTo(x - dir * h * 0.05, y - h * 0.95); c.lineTo(x - dir * h * 0.38, y - h * 0.86); c.lineTo(x - dir * h * 0.3, y - h * 0.42); c.closePath(); c.fill(); c.stroke();
   c.fillStyle = pc(p, "#2f5a3e", "#0a1424"); c.fillRect(x - h * 0.06, y - h * 0.55, h * 0.12, h * 0.06);
 }
+const GIRL = (p: Pal) => pc(p, "#7d6c52", "#141a2e");
 /** reading pose in seiza facing dir: hand on the book's edge, head bowed, gentle rocking */
 function readPose(x: number, y: number, h: number, dir: 1 | -1, t: number, seed: number): SidePose {
   const rock = 0.04 * Math.sin(t * 1.5 + seed * 1.7);
@@ -622,7 +623,7 @@ function yGirls(k: C2, p: Pal, j: Pj) {
   for (const z of [6.4, 5.6, 4.8]) for (const X of SAF) {
     const [x, y] = PJ(j, X, 0, z), h = LK_TEEN * SC(j, z), sd = Math.round(z * 10 + X * 3);
     smallRehal(k, p, x - 0.36 * h, y, 0.2 * h, -1);
-    kakak(k, p, x, y, h, pc(p, "#a3967a", "#161e34"), readPose(x, y, h, -1, 3 + sd, sd), { t: 3 + sd, act: "pray", seed: sd });
+    kakak(k, p, x, y, h, pc(p, "#7d6c52", "#141a2e"), readPose(x, y, h, -1, 3 + sd, sd), { t: 3 + sd, act: "pray", seed: sd });
   }
 }
 function yasinShot(): Shot {
@@ -667,18 +668,29 @@ function yasinShot(): Shot {
           k.fillStyle = pc(p, "#2a4a3a", "#0a1424"); k.fillRect(120, 470, 400, 150); k.strokeStyle = pc(p, "#c8a040", "#3a3a50"); k.lineWidth = 4; k.strokeRect(126, 476, 388, 138); script(k, p, 150, 490, 520, 570, 1, 2.2, 3, 1);
           k.fillStyle = pc(p, "#7e322c", "#100a18"); k.fillRect(-260, 1140, 1600, 1040);
           k.strokeStyle = pc(p, "rgba(220,180,110,0.5)", "rgba(80,70,110,0.3)"); k.lineWidth = 2; k.beginPath(); for (let y = 1160; y < 2180; y += 70) { k.moveTo(-260, y); k.lineTo(1340, y); } k.stroke();
+          // sejadah rows on the carpet (pattern, arch, fringe), Yasin booklets, slippers by the wall, a songkok, a stacked rehal
+          for (let r = 0; r < 2; r++) for (let i = 0; i < 4; i++) { const x0 = -200 + i * 360 + r * 120, y0 = 1250 + r * 330, w = 250 + r * 60, h = 230 + r * 60;
+            sejadah(k, p, [[x0 + 20, y0], [x0 + w - 20, y0], [x0 + w + 20, y0 + h], [x0 - 20, y0 + h]], i + r * 4); }
+          for (let i = 0; i < 5; i++) { k.save(); k.translate(120 + i * 210, 1215 + 20 * hash(i)); k.rotate((hash(i * 3) - 0.5) * 0.6); k.fillStyle = i % 2 ? pc(p, "#2f5a3e", "#0a1424") : pc(p, "#7a2a28", "#140c1c"); k.fillRect(-45, -16, 90, 32); k.strokeStyle = pc(p, "#c8a050", "#2a2a40"); k.lineWidth = 2; k.strokeRect(-38, -10, 76, 20); k.restore(); }
+          for (let i = 0; i < 4; i++) { k.save(); k.translate(860 + i * 70, 1180 + 10 * hash(i)); k.rotate((hash(i * 7) - 0.5) * 0.5); k.fillStyle = cloth(p, i + 1); k.beginPath(); k.ellipse(-14, 0, 22, 9, 0, 0, TAU); k.ellipse(14, 3, 22, 9, 0.1, 0, TAU); k.fill(); k.strokeStyle = ink(p, 0.8); k.lineWidth = 1.5; k.stroke(); k.restore(); }
         });
         { const x = 560, y = 360; ceilFan(c, p, x, y, 300, t, 2.6, 200); }
         { const x = 90, y = 760; c.fillStyle = pc(p, "#c8a040", "#3a3a50"); c.fillRect(x - 20, y - 40, 40, 44); glowDot(c, x, y, 180, 0.5, "255,214,150"); moths(c, p, x, y - 20, 70, 3, t, 5, 3); }
         clock(c, p, 1000, 330, 44, t, 10.3);
         L(1);
-        const G = [{ x: 600, y: 1010, h: 820, s: 31 }, { x: 330, y: 1130, h: 1000, s: 32 }, { x: 860, y: 1130, h: 1000, s: 33 }];
-        for (const g of G) { smallRehal(c, p, g.x - 0.36 * g.h, g.y, 0.2 * g.h, -1); c.fillStyle = shade(p, 0.3); c.beginPath(); c.ellipse(g.x, g.y + 3, 0.22 * g.h, 0.02 * g.h, 0, 0, TAU); c.fill();
-          kakak(c, p, g.x, g.y, g.h, pc(p, "#a3967a", "#161e34"), readPose(g.x, g.y, g.h, -1, t, g.s), { t, act: "pray", seed: g.s }); }
+        const G = [{ x: 650, y: 985, h: 640, s: 31 }, { x: 380, y: 1120, h: 860, s: 32 }, { x: 900, y: 1120, h: 860, s: 33 }];
+        for (const g of G) { c.fillStyle = shade(p, 0.35); c.beginPath(); c.ellipse(g.x - 0.05 * g.h, g.y + 3, 0.26 * g.h, 0.022 * g.h, 0, 0, TAU); c.fill();
+          smallRehal(c, p, g.x - 0.36 * g.h, g.y, 0.22 * g.h, -1);
+          kakak(c, p, g.x, g.y, g.h, GIRL(p), readPose(g.x, g.y, g.h, -1, t, g.s), { t, act: "pray", seed: g.s });
+          // the Yasin booklet under her hand, open on the rehal
+          { const bx = g.x - 0.36 * g.h, by = g.y - 0.2 * g.h, w = 0.09 * g.h; c.fillStyle = pc(p, "#2f5a3e", "#0a1424"); c.beginPath(); c.moveTo(bx - w - 3, by + 3); c.lineTo(bx + w + 3, by - 6); c.lineTo(bx + w + 3, by + 0.05 * g.h); c.lineTo(bx - w - 3, by + 0.06 * g.h); c.closePath(); c.fill();
+            c.fillStyle = PAPER(p); c.beginPath(); c.moveTo(bx - w, by + 2); c.lineTo(bx, by + 6); c.lineTo(bx + w, by - 5); c.lineTo(bx + w, by + 0.045 * g.h); c.lineTo(bx, by + 0.055 * g.h); c.lineTo(bx - w, by + 0.05 * g.h); c.closePath(); c.fill(); c.strokeStyle = ink(p, 0.7); c.lineWidth = 1.2; c.stroke();
+            c.strokeStyle = ink(p, 0.4); c.lineWidth = 1; c.beginPath(); for (let q = 1; q < 5; q++) { c.moveTo(bx - w * 0.85, by + 4 + q * 0.009 * g.h); c.lineTo(bx - w * 0.1, by + 6 + q * 0.009 * g.h); c.moveTo(bx + w * 0.1, by + 4 + q * 0.009 * g.h); c.lineTo(bx + w * 0.85, by - 3 + q * 0.009 * g.h); } c.stroke(); } }
+        tasbih(c, p, 610, 1250, 1.8, t);
         // the sheer divider in front (left half), breathing; fan wind ripples
-        { const sway = 14 * Math.sin(t * 0.9); c.fillStyle = pc(p, "rgba(246,242,232,0.5)", "rgba(110,130,170,0.26)"); c.beginPath(); c.moveTo(-60, 300); c.lineTo(300, 300); c.quadraticCurveTo(310 + sway, 800, 290 + sway * 1.5, 1240); c.lineTo(-60, 1240); c.closePath(); c.fill();
-          c.strokeStyle = pc(p, "rgba(140,130,110,0.45)", "rgba(110,130,170,0.25)"); c.lineWidth = 2; c.beginPath(); for (let i = 0; i < 10; i++) { const x = -40 + i * 34; c.moveTo(x, 306); c.quadraticCurveTo(x + sway * 0.5 * (i / 10), 800, x + sway * (i / 10), 1236); } c.stroke();
-          c.strokeStyle = pc(p, "#8a8070", "#2a3048"); c.lineWidth = 6; c.beginPath(); c.moveTo(-60, 296); c.lineTo(330, 296); c.stroke(); c.lineWidth = 3; for (let i = 0; i < 9; i++) { c.beginPath(); c.arc(-30 + i * 38, 302, 8, 0, TAU); c.stroke(); } }
+        { const sway = 14 * Math.sin(t * 0.9); c.fillStyle = pc(p, "rgba(246,242,232,0.2)", "rgba(110,130,170,0.12)"); c.beginPath(); c.moveTo(-60, 300); c.lineTo(150, 300); c.quadraticCurveTo(160 + sway, 800, 140 + sway * 1.5, 1240); c.lineTo(-60, 1240); c.closePath(); c.fill();
+          c.strokeStyle = pc(p, "rgba(140,130,110,0.45)", "rgba(110,130,170,0.25)"); c.lineWidth = 2; c.beginPath(); for (let i = 0; i < 6; i++) { const x = -40 + i * 32; c.moveTo(x, 306); c.quadraticCurveTo(x + sway * 0.5 * (i / 10), 800, x + sway * (i / 10), 1236); } c.stroke();
+          c.strokeStyle = pc(p, "#8a8070", "#2a3048"); c.lineWidth = 6; c.beginPath(); c.moveTo(-60, 296); c.lineTo(180, 296); c.stroke(); c.lineWidth = 3; for (let i = 0; i < 6; i++) { c.beginPath(); c.arc(-30 + i * 38, 302, 8, 0, TAU); c.stroke(); } }
         fogBand(c, p, 700, 90, lit(p) ? 0.08 : 0.12, t, 4);
         return;
       }
@@ -698,7 +710,7 @@ function yasinShot(): Shot {
       const seg = ySeg(t);
       if (seg === 0) { const ls: Light[] = [{ k: "spot", x: 540, y: 820, r: 900, i: 0.5, col: SURAU }, { k: "spot", x: 200, y: 780, r: 420, i: 0.45, col: SURAU }, { k: "spot", x: 540, y: 1300, r: 700, i: 0.25, col: SURAU }];
         for (const z of [3, 6, 9]) { const [x, y] = PJ(JS, 0.6, 3.3, z); ls.push({ k: "spot", x, y: (y + PJ(JS, 0.6, 0, z)[1]) / 2, r: 1.7 * SC(JS, z), i: 0.35, col: FLUO }); } return ls; }
-      if (seg === 1) return [{ k: "spot", x: 120, y: 760, r: 700, i: 0.5, col: SURAU }, { k: "spot", x: 600, y: 760, r: 800, i: 0.32, col: SURAU }, { k: "spot", x: 560, y: 600, r: 600, i: 0.25, col: FLUO }];
+      if (seg === 1) return [{ k: "spot", x: 120, y: 760, r: 760, i: 0.55, col: SURAU }, { k: "spot", x: 600, y: 900, r: 800, i: 0.3, col: SURAU }, { k: "spot", x: 540, y: 1450, r: 700, i: 0.3, col: SURAU }, { k: "spot", x: 560, y: 600, r: 600, i: 0.25, col: FLUO }];
       return [{ k: "spot", x: 560, y: 900, r: 700, i: 0.8, col: SURAU }, { k: "spot", x: 540, y: 1000, r: 600, i: 0.5, col: SURAU }, { k: "spot", x: 540, y: 400, r: 600, i: 0.2, col: SURAU }];
     },
     amb: () => 0.14,

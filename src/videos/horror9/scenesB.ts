@@ -821,9 +821,9 @@ function pinAt(c: C2, p: Pal, P: Pin, t: number) {
     c.font = "700 17px serif"; const s1 = P.name, s2 = P.yr, tw = Math.max(c.measureText(s1).width, 40) + 18;
     const tx = P.tag === "L" ? x - 22 - tw : P.tag === "R" ? x + 24 : x - tw / 2, ty = P.tag === "B" ? y + 18 : y - 26;
     c.globalAlpha = a * ta; c.save(); c.translate(tx, ty + (1 - ta) * 8); c.rotate(P.tag === "L" ? -0.03 : 0.03);
-    c.fillStyle = "rgba(0,0,0,0.25)"; c.fillRect(4, 4, tw, 46); c.fillStyle = K(p, "#fbf6e6", "#26324c"); c.fillRect(0, 0, tw, 46);
+    c.fillStyle = "rgba(0,0,0,0.25)"; c.fillRect(4, 4, tw, 46); c.fillStyle = K(p, "#fbf6e6", "#8a94aa"); c.fillRect(0, 0, tw, 46);
     c.strokeStyle = K(p, "#8a2a20", "#ff6a50"); c.lineWidth = 1.5; c.strokeRect(0, 0, tw, 46);
-    c.fillStyle = K(p, "#1a120c", "#e8eeff"); c.fillText(s1, 9, 20); c.fillStyle = K(p, "#b02a20", "#ff7a60"); c.font = "800 16px serif"; c.fillText(s2, 9, 40);
+    c.fillStyle = K(p, "#1a120c", "#06080e"); c.fillText(s1, 9, 20); c.fillStyle = K(p, "#b02a20", "#8a1a14"); c.font = "800 16px serif"; c.fillText(s2, 9, 40);
     c.restore();
   }
   c.globalAlpha = 1;
@@ -843,7 +843,7 @@ const HI_KEYS: [number, number, number, number][] = (() => { // time, zoom, cx, 
   const k: [number, number, number, number][] = [[HIA, 1.72, n[0], n[1]], [PINS[0].t + 0.6, 1.76, n[0], n[1] - 6],
     [PINS[1].t - 0.25, 1.76, n[0], n[1] - 6], [PINS[1].t + 0.45, 1.7, kb[0] + 80, kb[1]], [PINS[2].t - 0.25, 1.74, kb[0] + 80, kb[1] + 6],
     [PINS[2].t + 0.45, 1.72, bk[0], bk[1]], [PINS[3].t - 0.25, 1.76, bk[0], bk[1] + 4], [PINS[3].t + 0.45, 1.66, ph[0] + 40, ph[1]],
-    [PINS[3].t + 1.2, 1.66, ph[0] + 50, ph[1] + 4], [HI_BU - 0.5, 1.55, je[0] - 20, je[1] + 60], [HI_BU + 0.6, 1.0, 540, 930], [HIB, 1.03, 540, 925]];
+    [PINS[3].t + 1.2, 1.66, ph[0] + 50, ph[1] + 4], [HI_BU - 0.5, 1.55, je[0] - 20, je[1] + 60], [HI_BU + 0.6, 0.97, 540, 950], [HIB, 1.0, 540, 945]];
   return k;
 })();
 function hiCam(_u: number, t: number) {
@@ -870,7 +870,7 @@ function drawHistory(c: C2, p: Pal, _u: number, t: number, L: LayerFn) {
     moth(c, p, lx - 40, ly + 90, 60, t, 77, 1.3); }
 }
 function historyLights(_u: number, t: number): Light[] {
-  const ls: Light[] = [{ k: "cone", ox: 985, oy: 195, tx: 560, ty: 900, w: 620, r: 900, i: 0.95, col: WARM, beam: 0.35 }, { k: "spot", x: 540, y: 880, r: 900, i: 0.35, col: WARM }];
+  const ls: Light[] = [{ k: "spot", x: 700, y: 760, r: 900, i: 0.75, col: WARM }, { k: "spot", x: 480, y: 1050, r: 800, i: 0.45, col: WARM }, { k: "cone", ox: 985, oy: 195, tx: 700, ty: 600, w: 260, r: 500, i: 0.25, col: WARM, beam: 0.25 }];
   for (const P of PINS) { const d = pinDrop(t, P.t); if (d > 0.5) { const [x, y] = mp(P.lon, P.lat); ls.push({ k: "spot", x, y: y - 20, r: 70, i: 0.35, col: MAPRED }); } }
   return ls;
 }
@@ -947,19 +947,20 @@ function drawQuestion(c: C2, p: Pal, _u: number, t: number, L: LayerFn) {
     quad(c, [m0, m1, m2, m3], K(p, "#2e5a3a", "#0a1420")); stroke(c, K(p, "#d8b860", "#2a2a30"), 2, () => { const i0 = pr(-0.42, 0, Z - 0.28), i1 = pr(0.42, 0, Z - 0.28), i2 = pr(0.36, 0, Z + 0.82), i3 = pr(-0.36, 0, Z + 0.82); c.moveTo(i0[0], i0[1]); c.lineTo(i1[0], i1[1]); c.lineTo(i2[0], i2[1]); c.lineTo(i3[0], i3[1]); c.closePath();
       const a0 = pr(-0.2, 0, Z + 0.82), a1 = pr(0.2, 0, Z + 0.82), ap = pr(0, 0, Z + 0.45); c.moveTo(a0[0], a0[1]); c.quadraticCurveTo(ap[0], ap[1] - 30, a1[0], a1[1]); });
     const wood = K(p, "#7a5030", "#070b15");
-    quad(c, [pr(-0.2, 0, Z - 0.05), pr(-0.14, 0, Z - 0.05), pr(0.16, 0.26, Z + 0.15), pr(0.1, 0.26, Z + 0.15)], wood); quad(c, [pr(0.2, 0, Z - 0.05), pr(0.14, 0, Z - 0.05), pr(-0.16, 0.26, Z + 0.15), pr(-0.1, 0.26, Z + 0.15)], wood);
+    quad(c, [pr(-0.2, 0, Z - 0.05), pr(-0.17, 0, Z - 0.05), pr(0.16, 0.26, Z + 0.15), pr(0.13, 0.26, Z + 0.15)], wood); quad(c, [pr(0.2, 0, Z - 0.05), pr(0.17, 0, Z - 0.05), pr(-0.16, 0.26, Z + 0.15), pr(-0.13, 0.26, Z + 0.15)], wood);
     quad(c, [pr(-0.2, 0, Z + 0.25), pr(-0.14, 0, Z + 0.25), pr(0.16, 0.24, Z + 0.05), pr(0.1, 0.24, Z + 0.05)], K(p, "#5a3a20", "#05080f"));
-    hatchRect(c, p, pr(-0.2, 0.3, Z)[0], pr(0, 0.3, Z)[1], 0.4 * QF / Z, 0.25 * QF / Z, 6, 0.0, 0.3, 1);
-    // closed book: cover (green, gold border + title band), page edges
-    const b0 = pr(-0.16, 0.3, Z + 0.02), b1 = pr(0.16, 0.3, Z + 0.02), b2 = pr(0.16, 0.24, Z + 0.24), b3 = pr(-0.16, 0.24, Z + 0.24);
-    quad(c, [pr(-0.16, 0.27, Z + 0.02), pr(0.16, 0.27, Z + 0.02), b1, b0], K(p, "#f0e8d0", "#1a2236"));
-    stroke(c, K(p, "rgba(120,100,70,0.5)", "rgba(40,50,80,0.5)"), 1, () => { for (let k = 1; k < 5; k++) { const y = lerp(b0[1], pr(0, 0.27, Z + 0.02)[1], k / 5); c.moveTo(b0[0], y); c.lineTo(b1[0], y); } });
+    // closed Yasin book resting on the rehal, cover toward the camera (drawn in screen space for readability)
+    const bc: P2 = [540, 935], bw = 250, bh = 165, tp = 0.86;
+    const b0: P2 = [bc[0] - bw * tp / 2, bc[1] - bh / 2], b1: P2 = [bc[0] + bw * tp / 2, bc[1] - bh / 2], b2: P2 = [bc[0] + bw / 2, bc[1] + bh / 2], b3: P2 = [bc[0] - bw / 2, bc[1] + bh / 2];
+    quad(c, [b3, b2, [b2[0], b2[1] + 16], [b3[0], b3[1] + 16]], K(p, "#f0e8d0", "#1a2236"));
+    stroke(c, K(p, "rgba(120,100,70,0.5)", "rgba(40,50,80,0.5)"), 1, () => { for (let k = 1; k < 4; k++) line(c, [b3[0] + 3, b3[1] + k * 4], [b2[0] - 3, b2[1] + k * 4]); });
     quad(c, [b0, b1, b2, b3], K(p, "#1e4a2e", "#08121c"));
-    stroke(c, K(p, "#d8b860", "#4a4a40"), 2, () => { const i = [lerp(b0[0], b2[0], 0.08), lerp(b0[1], b2[1], 0.12)]; c.rect(i[0], i[1], (b1[0] - b0[0]) * 0.84, (b3[1] - b0[1]) * 0.76); });
-    const cx = (b0[0] + b1[0]) / 2, cy = (b0[1] + b3[1]) / 2; ell(c, cx, cy, (b1[0] - b0[0]) * 0.2, (b3[1] - b0[1]) * 0.18, K(p, "#d8b860", "#4a4a40"));
-    c.fillStyle = K(p, "#1e4a2e", "#08121c"); c.font = `700 ${Math.round((b1[0] - b0[0]) * 0.11)}px serif`; c.textAlign = "center"; c.fillText("YASIN", cx, cy + (b1[0] - b0[0]) * 0.035); c.textAlign = "left";
+    stroke(c, K(p, "#d8b860", "#4a4a40"), 2.5, () => { const m = 0.1; const q = (u: number, v: number): P2 => [lerp(lerp(b0[0], b1[0], u), lerp(b3[0], b2[0], u), v), lerp(b0[1], b3[1], v)];
+      const a = q(m, m), b = q(1 - m, m), d = q(1 - m, 1 - m), e = q(m, 1 - m); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.lineTo(d[0], d[1]); c.lineTo(e[0], e[1]); c.closePath(); });
+    const cx = bc[0], cy = bc[1]; ell(c, cx, cy - 4, 58, 40, K(p, "#d8b860", "#4a4a40")); ell(c, cx, cy - 4, 52, 34, K(p, "#1e4a2e", "#08121c"));
+    c.fillStyle = K(p, "#d8b860", "#6a6a58"); c.font = "700 28px serif"; c.textAlign = "center"; c.fillText("YASIN", cx, cy + 6); c.textAlign = "left";
     // a ribbon bookmark hanging out, a tasbih beside the rehal, a dropped tudung pin
-    const rb = pr(0.06, 0.24, Z + 0.24), sw = 3 * Math.sin(t * 0.8) * (0.5 + gust(t)); stroke(c, K(p, "#b8302a", "#401820"), 3, () => { c.moveTo(rb[0], rb[1]); c.quadraticCurveTo(rb[0] + sw, rb[1] + 30, rb[0] + 4 + sw * 2, rb[1] + 70); });
+    const rb: P2 = [bc[0] + 40, bc[1] + bh / 2 + 14], sw = 3 * Math.sin(t * 0.8) * (0.5 + gust(t)); stroke(c, K(p, "#b8302a", "#401820"), 3, () => { c.moveTo(rb[0], rb[1]); c.quadraticCurveTo(rb[0] + sw, rb[1] + 30, rb[0] + 4 + sw * 2, rb[1] + 70); });
     for (let k = 0; k < 22; k++) { const a = (k / 22) * TAU, q = pr(0.34 + 0.08 * Math.cos(a), 0, Z + 0.35 + 0.08 * Math.sin(a)); ell(c, q[0], q[1], 5, 4, K(p, "#3a2a1a", "#05080f")); }
     glow(c, p, cx, cy, 260, "190,210,255", 0.15 + 0.15 * hp); }
   // a moth crossing the moonlight near the book, fireflies outside are not visible; a tiny dust drift handled by the engine
