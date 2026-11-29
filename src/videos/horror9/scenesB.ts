@@ -324,8 +324,8 @@ function drawPhoneScreen(c: C2, p: Pal, t: number) {
   c.fillStyle = K(p, "#1a1a20", "#03050a"); c.beginPath(); c.roundRect(-30, -sh / 2 + 10, 60, 14, 7); c.fill();
   c.fillStyle = K(p, "#2a3a5a", "#0c1830"); c.font = "600 20px sans-serif"; c.textAlign = "center"; c.fillText("5:52", 0, -sh / 2 + 52);
   ell(c, 0, -60, 56, 56, K(p, "#8aa0c0", "#2a4070")); ell(c, 0, -74, 20, 20, K(p, "#e8eef6", "#9ab4e4")); c.fillStyle = K(p, "#e8eef6", "#9ab4e4"); c.beginPath(); c.ellipse(0, -30, 34, 22, 0, Math.PI, TAU); c.fill();
-  c.fillStyle = K(p, "#101820", "#e8f0ff"); c.font = "800 44px sans-serif"; c.fillText("ANAK", 0, 40);
-  c.fillStyle = K(p, "#3a4a6a", "#b8c8ec"); c.font = "500 22px sans-serif"; c.fillText("memanggil" + ".".repeat(1 + (Math.floor(ring * 2.5) % 3)), 0, 76);
+  c.fillStyle = K(p, "#101820", "#0c1838"); c.font = "800 46px sans-serif"; c.fillText("ANAK", 0, 40);
+  c.fillStyle = K(p, "#2a3a5a", "#1a2a50"); c.font = "600 22px sans-serif"; c.fillText("memanggil" + ".".repeat(1 + (Math.floor(ring * 2.5) % 3)), 0, 76);
   const pul = 1 + 0.08 * Math.sin(ring * 6);
   ell(c, -62, 170, 30 * pul, 30 * pul, K(p, "#c83a30", "#e05040")); ell(c, 62, 170, 30 * pul, 30 * pul, K(p, "#3aa050", "#50d070"));
   c.textAlign = "left"; c.restore();
@@ -414,9 +414,18 @@ function anWall(g: C2, p: Pal) {
   stroke(g, K(p, "rgba(60,48,34,0.4)", "rgba(40,56,90,0.3)"), 1.2, () => { for (let k = 0; k < 8; k++) line(g, [100, 400 + k * 13], [190, 400 + k * 13]); g.moveTo(400, 300); g.lineTo(430, 380); g.lineTo(420, 460); });
   for (const x of [320, 620]) { ell(g, x, 1300, 10, 10, K(p, "#8a8274", "#0a1020")); }
 }
+let SHC: HTMLCanvasElement | null = null;
+const SHR = 0.25;
 function wallShadows(c: C2, p: Pal, t: number) {
-  const j = jerk(t), SH = 1000, gy = 1660;
-  c.save(); c.filter = "brightness(0) blur(7px)"; c.globalAlpha = K(p, "0.5", "0.75") === "0.5" ? 0.5 : 0.75;
+  if (!SHC) { SHC = document.createElement("canvas"); SHC.width = Math.ceil((W + 2 * PAD) * SHR); SHC.height = Math.ceil((H + 2 * PAD) * SHR); }
+  const g = SHC.getContext("2d")!; g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = "source-over"; g.clearRect(0, 0, SHC.width, SHC.height);
+  g.scale(SHR, SHR); g.translate(PAD, PAD); drawShadowFigs(g, p, t);
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = "source-in"; g.fillStyle = "#000"; g.fillRect(0, 0, SHC.width, SHC.height); g.globalCompositeOperation = "source-over";
+  const a0 = c.globalAlpha; c.globalAlpha = lit(p) ? 0.5 : 0.75; c.imageSmoothingEnabled = true; c.drawImage(SHC, -PAD, -PAD, W + 2 * PAD, H + 2 * PAD); c.globalAlpha = a0;
+}
+function drawShadowFigs(c: C2, p: Pal, t: number) {
+  const j = jerk(t), SH = 960, gy = 1800;
+  c.save();
   c.translate(540, gy); c.transform(1, 0, -0.12, 1, 0, 0); c.translate(-540, -gy);
   const sx = 540 + 40 * j;
   c.save(); c.translate(sx, gy); c.rotate(0.07 * j); c.translate(-sx, -gy);
@@ -425,7 +434,7 @@ function wallShadows(c: C2, p: Pal, t: number) {
   const shL: P2 = [JS.sh[0] - 0.06 * SH + 40 * j, JS.sh[1] + 0.02 * SH], shR: P2 = [JS.sh[0] + 0.04 * SH + 40 * j, JS.sh[1] + 0.04 * SH];
   kakak(c, p, sx - 0.36 * SH + 12 * j, gy, SH * 1.05, "#000", { dir: 1, lean: 0.1, head: 0.1, reachB: shL, gripB: "open", reachF: [shL[0] + 10, shL[1] + 0.18 * SH], gripF: "open", idle: { t, seed: 22, amount: 0.3 } }, { t, act: "stand", seed: 22 });
   kakak(c, p, sx + 0.38 * SH + 12 * j, gy, SH * 1.03, "#000", { dir: -1, lean: 0.1, head: 0.12, reachB: shR, gripB: "open", reachF: [shR[0] - 10, shR[1] + 0.2 * SH], gripF: "open", idle: { t, seed: 23, amount: 0.3 } }, { t, act: "stand", seed: 23 });
-  c.restore(); c.filter = "none";
+  c.restore();
 }
 function drawWall(c: C2, p: Pal, t: number, L: LayerFn) {
   L(0.9); full(c, p, "an:wall", (g) => anWall(g, p), 1);
@@ -437,7 +446,7 @@ function drawWall(c: C2, p: Pal, t: number, L: LayerFn) {
     c.fillStyle = K(p, "rgba(230,226,214,0.5)", "rgba(60,80,110,0.35)"); const sw = 30 * jerk(t) + 10 * Math.sin(t * 0.9); quad(c, [[30, -PAD], [190, -PAD], [210 + sw, 1300], [40 + sw * 0.4, 1320]], c.fillStyle as string); });
 }
 // ---- 2d. muntah: a calm close on the floor: basin, towel, a warden kneeling with a cup of water; the student only from behind
-const MU_GY = 1240, MU_H = 860;
+const MU_GY = 1330, MU_H = 820;
 function anFloor(g: C2, p: Pal) {
   g.fillStyle = K(p, "#e2d8be", "#0d1322"); g.fillRect(-PAD, -PAD, W + 2 * PAD, 800 + PAD); hatchRect(g, p, -PAD, -PAD, W + 2 * PAD, 800 + PAD, 8, 0.06, 0.3, 11);
   g.fillStyle = K(p, "#7d927c", "#0a1220"); g.fillRect(-PAD, 520, W + 2 * PAD, 260); g.fillStyle = K(p, "#3e4a40", "#04070d"); g.fillRect(-PAD, 770, W + 2 * PAD, 14);
@@ -460,17 +469,17 @@ function drawFloor(c: C2, p: Pal, t: number, L: LayerFn) {
   L(0.9); full(c, p, "an:floor", (g) => anFloor(g, p), 1);
   L(1);
   // props: basin, folded towel, a mineral water bottle, minyak angin, tissue box
-  basin(c, p, 330, 1300, 130);
-  quad(c, [[470, 1330], [640, 1316], [660, 1372], [486, 1390]], K(p, "#f0ece0", "#1a2236")); stroke(c, K(p, "rgba(60,50,40,0.5)", "rgba(0,0,0,0.5)"), 2, () => { line(c, [474, 1346], [644, 1332]); line(c, [478, 1360], [650, 1346]); });
-  quad(c, [[470, 1316], [640, 1300], [644, 1318], [474, 1334]], K(p, "#4a78a8", "#0c1428"));
-  { const x = 690, y = 1280; c.fillStyle = K(p, "rgba(220,236,244,0.7)", "rgba(80,110,160,0.5)"); c.fillRect(x, y - 150, 50, 150); c.fillStyle = K(p, "#3a7ab0", "#101c30"); c.fillRect(x, y - 110, 50, 40); c.fillRect(x + 12, y - 172, 26, 22); }
-  { const x = 640, y = 1230; c.fillStyle = K(p, "#2a7a4a", "#0a1a1a"); c.fillRect(x, y - 50, 22, 50); c.fillStyle = K(p, "#e8c040", "#202020"); c.fillRect(x + 4, y - 62, 14, 12); }
+  basin(c, p, 440, 1450, 120);
+  { const ox = 140, oy = 130; quad(c, [[470 + ox, 1330 + oy], [640 + ox, 1316 + oy], [660 + ox, 1372 + oy], [486 + ox, 1390 + oy]], K(p, "#f0ece0", "#1a2236")); stroke(c, K(p, "rgba(60,50,40,0.5)", "rgba(0,0,0,0.5)"), 2, () => { line(c, [474 + ox, 1346 + oy], [644 + ox, 1332 + oy]); line(c, [478 + ox, 1360 + oy], [650 + ox, 1346 + oy]); });
+    quad(c, [[470 + ox, 1316 + oy], [640 + ox, 1300 + oy], [644 + ox, 1318 + oy], [474 + ox, 1334 + oy]], K(p, "#4a78a8", "#0c1428")); }
+  { const x = 250, y = 1490; c.fillStyle = K(p, "rgba(220,236,244,0.7)", "rgba(80,110,160,0.5)"); c.fillRect(x, y - 150, 50, 150); c.fillStyle = K(p, "#3a7ab0", "#101c30"); c.fillRect(x, y - 110, 50, 40); c.fillRect(x + 12, y - 172, 26, 22); }
+  { const x = 320, y = 1500; c.fillStyle = K(p, "#2a7a4a", "#0a1a1a"); c.fillRect(x, y - 50, 22, 50); c.fillStyle = K(p, "#e8c040", "#202020"); c.fillRect(x + 4, y - 62, 14, 12); }
   // the student from behind (sitting, knees up, head bowed: no face), the warden kneeling with a cup of water
-  const SJ = kakak(c, p, 40, MU_GY + 60, Math.round(MU_H * 0.98), p.fig, { dir: -1, posture: "kneesUp", head: 0.45, idle: { t, seed: 31, amount: 0.4 } }, { t, act: "stand", seed: 31 });
+  const SJ = kakak(c, p, 150, MU_GY + 40, Math.round(MU_H * 0.98), p.fig, { dir: -1, posture: "kneesUp", head: 0.45, idle: { t, seed: 31, amount: 0.4 } }, { t, act: "stand", seed: 31 });
   const offer = settle(t, AN_MU - 0.1, AN_MU + 0.6, 0, 1, 0.04);
-  const cup: P2 = [lerp(640, 470, offer), lerp(940, 900, offer) + 3 * Math.sin(t * 1.3)];
+  const cup: P2 = [lerp(700, 590, offer), lerp(1060, 1020, offer) + 3 * Math.sin(t * 1.3)];
   const back: P2 = [SJ.sh[0] + 0.08 * MU_H, SJ.sh[1] + 0.06 * MU_H + 4 * Math.sin(t * 2)];
-  const JW = kakak(c, p, 800, MU_GY, MU_H, p.fig, { dir: -1, posture: "kneel", lean: 0.12, head: 0.3, gripB: "glass", reachB: cup, gripF: "open", reachF: back, idle: { t, seed: 32, amount: 0.4 } }, { t, act: "stand", seed: 32 });
+  const JW = kakak(c, p, 840, MU_GY, MU_H, p.fig, { dir: -1, posture: "kneel", lean: 0.12, head: 0.3, gripB: "glass", reachB: cup, gripF: "open", reachF: back, idle: { t, seed: 32, amount: 0.4 } }, { t, act: "stand", seed: 32 });
   { const a = JW.anchB.c, r = 0.024 * MU_H; c.fillStyle = K(p, "rgba(220,236,244,0.75)", "rgba(110,140,190,0.55)"); c.fillRect(a[0] - r, a[1] - 0.06 * MU_H, 2 * r, 0.09 * MU_H);
     ell(c, a[0], a[1] - 0.06 * MU_H, r, r * 0.3, K(p, "rgba(180,210,230,0.9)", "rgba(140,170,220,0.6)")); drawGripFingers(c, JW, "B", p.fig); }
   fgBlur(c, L, 9, () => { c.fillStyle = K(p, "#1a1410", "#020408"); c.fillRect(W - 20, 600, 60, 1400); });
@@ -503,7 +512,7 @@ const SU_HZ = 560, SU_BASE = 860;
 const sS = (y: number) => (y - SU_HZ) / 1240;
 const SU_ROWS: { y: number; xs: number[]; kind: "g" | "b" }[] = [
   { y: 940, xs: [60, 330, 600], kind: "b" }, { y: 1030, xs: [-20, 260, 540], kind: "b" },
-  { y: 1300, xs: [120, 470], kind: "g" }, { y: 1460, xs: [-40, 330], kind: "g" },
+  { y: 1300, xs: [120, 470], kind: "g" }, { y: 1460, xs: [-40, 330], kind: "g" }, { y: 1650, xs: [-120, 380], kind: "g" },
 ];
 const US = { x: 800, y: 1400 };
 function suInterior(g: C2, p: Pal) {

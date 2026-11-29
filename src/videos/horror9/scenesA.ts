@@ -383,12 +383,12 @@ function hookShot(): Shot {
     lights: (u, t) => {
       const seg = hSeg(t);
       if (seg !== 1) {
-        const ls: Light[] = [{ k: "cone", ox: 560, oy: -200, tx: 540, ty: 900, w: 330, r: 520, i: 0.85, col: FLUO, beam: 0.35 }, { k: "spot", x: 540, y: 860, r: 520, i: 0.45, col: FLUO }, { k: "spot", x: 540, y: 1400, r: 760, i: 0.22, col: FLUO }, { k: "spot", x: 100, y: 520, r: 360, i: 0.22, col: MOON }];
+        const ls: Light[] = [{ k: "cone", ox: 560, oy: -200, tx: 540, ty: 900, w: 330, r: 520, i: 0.85, col: FLUO, beam: 0.18 }, { k: "spot", x: 540, y: 860, r: 520, i: 0.45, col: FLUO }, { k: "spot", x: 540, y: 1400, r: 760, i: 0.22, col: FLUO }, { k: "spot", x: 100, y: 520, r: 360, i: 0.22, col: MOON }];
         for (let i = 1; i < TUBES.length; i++) { const [x, y] = PJ(JL, 0, DCEIL - 0.05, TUBES[i]); ls.push({ k: "spot", x, y: y + 100, r: 900 / TUBES[i] + 60, i: 0.3 * (i === TUBES.length - 1 ? farTube(t) : 1), col: FLUO }); }
         return ls;
       }
       const ls: Light[] = [];
-      for (let i = 0; i < TUBES.length; i++) { const [x, y] = PJ(JW, 0, DCEIL, TUBES[i]), [, fy] = PJ(JW, 0, 0, TUBES[i] + 0.5), b = i === TUBES.length - 1 ? farTube(t) : 1; ls.push({ k: "cone", ox: x, oy: y, tx: x, ty: fy, w: 1.4 * SC(JW, TUBES[i]), r: 1.6 * SC(JW, TUBES[i]), i: 0.6 * b, col: FLUO, beam: i === 0 ? 0 : 0.1 }); }
+      for (let i = 0; i < TUBES.length; i++) { const [x, y] = PJ(JW, 0, DCEIL, TUBES[i]), [, fy] = PJ(JW, 0, 0, TUBES[i] + 0.5), b = i === TUBES.length - 1 ? farTube(t) : 1; ls.push({ k: "spot", x, y: (y + fy) / 2, r: 1.7 * SC(JW, TUBES[i]), i: 0.6 * b, col: FLUO }); }
       ls.push({ k: "spot", x: 540, y: 1500, r: 700, i: 0.25, col: FLUO }, { k: "spot", x: 120, y: 700, r: 300, i: 0.15, col: MOON }, { k: "spot", x: 960, y: 700, r: 300, i: 0.15, col: MOON });
       return ls;
     },
@@ -453,6 +453,12 @@ function plField(k: C2, p: Pal) {
   for (const [gx, gy, s] of [[60, 1130, 1], [1000, 1130, 1]] as V3[]) { k.strokeStyle = pc(p, "#f4efe0", "#5a6a8a"); k.lineWidth = 4 * s; k.beginPath(); k.moveTo(gx - 60, gy); k.lineTo(gx - 60, gy - 64); k.lineTo(gx + 60, gy - 64); k.lineTo(gx + 60, gy); k.stroke();
     k.strokeStyle = pc(p, "rgba(240,236,220,0.45)", "rgba(100,120,150,0.3)"); k.lineWidth = 1; k.beginPath(); for (let q = 0; q < 10; q++) { k.moveTo(gx - 60 + q * 12, gy - 64); k.lineTo(gx - 50 + q * 12, gy - 6); } for (let q = 0; q < 5; q++) { k.moveTo(gx - 60, gy - 64 + q * 13); k.lineTo(gx + 60, gy - 60 + q * 12); } k.stroke(); }
   if (lit(p)) { k.strokeStyle = "rgba(40,40,20,0.3)"; k.lineWidth = 1; k.beginPath(); for (let i = 0; i < 900; i++) { const x = -250 + hash(i * 2.7) * 1600, y = 1070 + Math.pow(hash(i * 5.1), 0.7) * 1100, h = 4 + 10 * (y - 1040) / 900; k.moveTo(x, y); k.lineTo(x + 2, y - h); } k.stroke(); }
+  // a laterite path across the field, a puddle, a bench, a drain with a culvert, a dropped ball near the goal
+  k.fillStyle = pc(p, "#a8885e", "#0c1222"); k.beginPath(); k.moveTo(700, 1062); k.bezierCurveTo(760, 1300, 420, 1500, 520, 2180); k.lineTo(760, 2180); k.bezierCurveTo(660, 1500, 860, 1300, 740, 1062); k.closePath(); k.fill();
+  k.fillStyle = pc(p, "rgba(200,210,214,0.7)", "#1a2848"); k.beginPath(); k.ellipse(620, 1560, 90, 22, -0.1, 0, TAU); k.fill(); k.strokeStyle = ink(p, 0.5); k.lineWidth = 1.5; k.stroke();
+  k.fillStyle = WOOD2(p); k.fillRect(150, 1300, 220, 14); k.fillRect(150, 1270, 220, 10); k.fillRect(160, 1314, 10, 40); k.fillRect(350, 1314, 10, 40);
+  k.fillStyle = pc(p, "#5a6a5a", "#060c18"); k.fillRect(-260, 1780, 1600, 30); k.strokeStyle = ink(p, 0.6); k.beginPath(); k.moveTo(-260, 1780); k.lineTo(1340, 1780); k.stroke();
+  k.fillStyle = WHITE(p); k.beginPath(); k.arc(1000 - 80, 1150, 9, 0, TAU); k.fill();
   // guard house at the gate on the left, a bin, a bench
   k.fillStyle = pc(p, "#d8ccb0", "#141c34"); k.fillRect(-90, 1000, 90, 64); k.strokeStyle = ink(p); k.lineWidth = 2; k.strokeRect(-90, 1000, 90, 64); k.fillStyle = "rgba(255,226,170,0.95)"; k.fillRect(-70, 1016, 30, 22); k.fillStyle = pc(p, "#7a5a44", "#0a0f1e"); k.fillRect(-100, 990, 110, 12);
 }
@@ -668,32 +674,32 @@ function yasinShot(): Shot {
         L(1);
         const G = [{ x: 600, y: 1010, h: 820, s: 31 }, { x: 330, y: 1130, h: 1000, s: 32 }, { x: 860, y: 1130, h: 1000, s: 33 }];
         for (const g of G) { smallRehal(c, p, g.x - 0.36 * g.h, g.y, 0.2 * g.h, -1); c.fillStyle = shade(p, 0.3); c.beginPath(); c.ellipse(g.x, g.y + 3, 0.22 * g.h, 0.02 * g.h, 0, 0, TAU); c.fill();
-          kakak(c, p, g.x, g.y, g.h, WHITE(p), readPose(g.x, g.y, g.h, -1, t, g.s), { t, act: "pray", seed: g.s }); }
+          kakak(c, p, g.x, g.y, g.h, pc(p, "#cbbf9f", "#1a2238"), readPose(g.x, g.y, g.h, -1, t, g.s), { t, act: "pray", seed: g.s }); }
         // the sheer divider in front (left half), breathing; fan wind ripples
-        { const sway = 14 * Math.sin(t * 0.9); c.fillStyle = pc(p, "rgba(246,242,232,0.5)", "rgba(110,130,170,0.26)"); c.beginPath(); c.moveTo(-60, 860); c.lineTo(420, 860); c.quadraticCurveTo(430 + sway, 1050, 410 + sway * 1.5, 1240); c.lineTo(-60, 1240); c.closePath(); c.fill();
-          c.strokeStyle = pc(p, "rgba(140,130,110,0.45)", "rgba(110,130,170,0.25)"); c.lineWidth = 2; c.beginPath(); for (let i = 0; i < 12; i++) { const x = -40 + i * 38; c.moveTo(x, 866); c.quadraticCurveTo(x + sway * 0.5 * (i / 12), 1050, x + sway * (i / 12), 1236); } c.stroke();
-          c.strokeStyle = pc(p, "#c8b880", "#2a3048"); c.lineWidth = 6; c.beginPath(); c.moveTo(-60, 858); c.lineTo(430, 858); c.moveTo(424, 858); c.lineTo(424, 1250); c.stroke(); }
+        { const sway = 14 * Math.sin(t * 0.9); c.fillStyle = pc(p, "rgba(246,242,232,0.5)", "rgba(110,130,170,0.26)"); c.beginPath(); c.moveTo(-60, 300); c.lineTo(300, 300); c.quadraticCurveTo(310 + sway, 800, 290 + sway * 1.5, 1240); c.lineTo(-60, 1240); c.closePath(); c.fill();
+          c.strokeStyle = pc(p, "rgba(140,130,110,0.45)", "rgba(110,130,170,0.25)"); c.lineWidth = 2; c.beginPath(); for (let i = 0; i < 10; i++) { const x = -40 + i * 34; c.moveTo(x, 306); c.quadraticCurveTo(x + sway * 0.5 * (i / 10), 800, x + sway * (i / 10), 1236); } c.stroke();
+          c.strokeStyle = pc(p, "#8a8070", "#2a3048"); c.lineWidth = 6; c.beginPath(); c.moveTo(-60, 296); c.lineTo(330, 296); c.stroke(); c.lineWidth = 3; for (let i = 0; i < 9; i++) { c.beginPath(); c.arc(-30 + i * 38, 302, 8, 0, TAU); c.stroke(); } }
         fogBand(c, p, 700, 90, lit(p) ? 0.08 : 0.12, t, 4);
         return;
       }
       // ---- CLOSE: a finger follows the line of Yasin (right to left), warm lamp light, the sleeve of a telekung, tasbih on the wrist
       L(0.6); FULLB(c, p, "h9_ys_cbg", 10, (k) => { k.fillStyle = pc(p, "#7e322c", "#100a18"); k.fillRect(-260, -260, 1600, 2440); k.fillStyle = WALL(p); k.fillRect(-260, -260, 1600, 820);
-        for (let i = 0; i < 5; i++) { k.fillStyle = WHITE(p); k.beginPath(); k.ellipse(-100 + i * 320, 520, 120, 240, 0, 0, TAU); k.fill(); } });
+        for (let i = 0; i < 5; i++) { k.fillStyle = pc(p, "#b8ae96", "#161e34"); k.beginPath(); k.moveTo(-160 + i * 320, 760); k.quadraticCurveTo(-100 + i * 320, 300, -40 + i * 320, 760); k.fill(); } });
       for (let i = 0; i < 6; i++) glowDot(c, 120 + i * 170, 380 + 60 * hash(i), 60, 0.12 + 0.06 * Math.sin(t + i), "255,214,150");
       L(1); rehalBook(c, p, 520, 1420, 1.35, { t });
       { const q = sst(SY - 0.1, YB, t), ly = 1420 - 455 * 1.35 + 58 * 1.35 + (2.7 / 8) * (1420 - 205 * 1.35 - 14 * 1.35 - (1420 - 455 * 1.35 + 58 * 1.35)), fx = lerp(860, 600, q), fy = ly + 6 + 3 * Math.sin(t * 2);
-        c.fillStyle = WHITE(p); c.beginPath(); c.moveTo(fx + 60, fy + 190); c.quadraticCurveTo(fx + 260, fy + 260, fx + 560, fy + 420); c.lineTo(fx + 560, fy + 900); c.lineTo(fx + 120, fy + 900); c.quadraticCurveTo(fx + 30, fy + 500, fx + 30, fy + 220); c.closePath(); c.fill(); c.strokeStyle = ink(p, 0.7); c.lineWidth = 2; c.stroke(); // sleeve
-        if (lit(p)) { c.strokeStyle = "rgba(60,50,30,0.35)"; c.beginPath(); for (let i = 0; i < 4; i++) { c.moveTo(fx + 70 + i * 50, fy + 260 + i * 30); c.quadraticCurveTo(fx + 120 + i * 60, fy + 500, fx + 140 + i * 70, fy + 880); } c.stroke(); }
-        drawHand(c, fx + 70, fy + 205, 3.5, 2200, "point", p.fig, { curl: 0.5 });
-        tasbih(c, p, fx + 110, fy + 220, 1.2, t); }
+        c.fillStyle = pc(p, "#d6ccb2", "#1a2238"); c.beginPath(); c.moveTo(fx + 250, fy + 120); c.quadraticCurveTo(fx + 420, fy + 140, fx + 700, fy + 260); c.lineTo(fx + 700, fy + 700); c.lineTo(fx + 330, fy + 700); c.quadraticCurveTo(fx + 280, fy + 400, fx + 250, fy + 190); c.closePath(); c.fill(); c.strokeStyle = ink(p, 0.7); c.lineWidth = 2; c.stroke(); // sleeve
+        if (lit(p)) { c.strokeStyle = "rgba(60,50,30,0.35)"; c.beginPath(); for (let i = 0; i < 4; i++) { c.moveTo(fx + 290 + i * 50, fy + 170 + i * 30); c.quadraticCurveTo(fx + 340 + i * 60, fy + 400, fx + 360 + i * 70, fy + 690); } c.stroke(); }
+        drawHand(c, fx + 290, fy + 150, 4.3, 3200, "point", p.fig, { curl: 0.5 });
+        tasbih(c, p, fx + 330, fy + 170, 1.3, t); }
       fg(c, p, L, () => { c.beginPath(); c.ellipse(-40, 1700, 260, 200, 0, 0, TAU); c.fill(); }, 10);
     },
     lights: (u, t) => {
       const seg = ySeg(t);
       if (seg === 0) { const ls: Light[] = [{ k: "spot", x: 540, y: 820, r: 900, i: 0.5, col: SURAU }, { k: "spot", x: 200, y: 780, r: 420, i: 0.45, col: SURAU }, { k: "spot", x: 540, y: 1300, r: 700, i: 0.25, col: SURAU }];
-        for (const z of [3, 6, 9]) { const [x, y] = PJ(JS, 0.6, 3.3, z); ls.push({ k: "cone", ox: x, oy: y, tx: x, ty: PJ(JS, 0.6, 0, z)[1], w: 1.6 * SC(JS, z), r: 1.6 * SC(JS, z), i: 0.4, col: FLUO, beam: 0.08 }); } return ls; }
-      if (seg === 1) return [{ k: "spot", x: 120, y: 760, r: 700, i: 0.75, col: SURAU }, { k: "spot", x: 600, y: 760, r: 800, i: 0.5, col: SURAU }, { k: "cone", ox: 560, oy: 200, tx: 600, ty: 1000, w: 500, r: 600, i: 0.35, col: FLUO, beam: 0.25 }];
-      return [{ k: "cone", ox: 200, oy: -100, tx: 560, ty: 1000, w: 420, r: 700, i: 0.9, col: SURAU, beam: 0.4 }, { k: "spot", x: 540, y: 1000, r: 600, i: 0.5, col: SURAU }, { k: "spot", x: 540, y: 400, r: 600, i: 0.2, col: SURAU }];
+        for (const z of [3, 6, 9]) { const [x, y] = PJ(JS, 0.6, 3.3, z); ls.push({ k: "spot", x, y: (y + PJ(JS, 0.6, 0, z)[1]) / 2, r: 1.7 * SC(JS, z), i: 0.35, col: FLUO }); } return ls; }
+      if (seg === 1) return [{ k: "spot", x: 120, y: 760, r: 700, i: 0.5, col: SURAU }, { k: "spot", x: 600, y: 760, r: 800, i: 0.32, col: SURAU }, { k: "spot", x: 560, y: 600, r: 600, i: 0.25, col: FLUO }];
+      return [{ k: "cone", ox: 200, oy: -100, tx: 560, ty: 1000, w: 420, r: 700, i: 0.8, col: SURAU, beam: 0.12 }, { k: "spot", x: 540, y: 1000, r: 600, i: 0.5, col: SURAU }, { k: "spot", x: 540, y: 400, r: 600, i: 0.2, col: SURAU }];
     },
     amb: () => 0.14,
     cam: cuts([{ a: YA, z0: 1.04, z1: 1.09, cx0: 540, cy0: 900, cx1: 520, cy1: 910 }, { a: Y_CUT, z0: 1.05, z1: 1.09, cx0: 560, cy0: 900, cx1: 560, cy1: 880 }, { a: SY, z0: 1.08, z1: 1.14, cx0: 600, cy0: 960, cx1: 640, cy1: 960 }], YB),
@@ -710,12 +716,10 @@ type Sitter = { s: 1 | -1; i: number; X: number; Y: number; dz: number; k: numbe
 const SITTERS: Sitter[] = [
   { s: 1, i: 2, X: 1.5, Y: 1.41, dz: 0.5, k: 2, seed: 41 }, { s: -1, i: 2, X: -1.45, Y: 0.47, dz: 0.5, k: 2, seed: 42 },
   { s: -1, i: 1, X: -1.4, Y: 1.41, dz: 0.5, k: 1, seed: 43 }, { s: 1, i: 1, X: 1.35, Y: 0.47, dz: 0.5, k: 1, seed: 44 },
-  { s: -1, i: 0, X: -1.2, Y: 0.47, dz: 0.5, k: 0, seed: 45 },
+  { s: -1, i: 0, X: -1.05, Y: 0.47, dz: 0.55, k: 0, seed: 45 },
 ];
 const occNoise = (s: number, i: number): BunkO => { const lo = SITTERS.some((q) => q.s === s && q.i === i && q.Y < 1), hi = SITTERS.some((q) => q.s === s && q.i === i && q.Y > 1); const d = occDefault(s, i); return { ...d, lumpLo: lo ? false : d.lumpLo, lumpHi: hi ? false : d.lumpHi, netLo: lo ? false : true, netHi: hi ? false : d.netHi }; };
 function noiseShot(): Shot {
-  const doorA = sst(BISING + 0.05, BISING + 0.65, 0);
-  void doorA;
   return {
     name: "noise", a: NA, b: NB, dust: 0.3,
     draw: (c, p, u, t, L) => {
@@ -736,22 +740,22 @@ function noiseShot(): Shot {
         for (const S of SITTERS.filter((q) => q.i === i)) {
           const z = rowZ(i) + S.dz, [x, y] = PJ(JN, S.X, S.Y, z), h = LK_TEEN * SC(JN, z), dir = (S.s < 0 ? 1 : -1) as 1 | -1;
           const up = settle(t, SWITCH[S.k] + 0.15 + 0.1 * hash(S.seed), SWITCH[S.k] + 1.05, 0, 1, 0.04), turn = sst(SWITCH[S.k] + 0.6, SWITCH[S.k] + 1.2, t);
-          c.save(); c.beginPath(); const [cx0] = PJ(JN, S.s * 0.84, 0, rowZ(i)); if (S.s < 0) c.rect(-400, -400, cx0 + 400, 3000); else c.rect(cx0, -400, 2000, 3000); c.clip();
-          kakak(c, p, x, y, h, p.fig, { dir, posture: "cross", roll: -dir * 1.25 * (1 - up), head: 0.1 - 0.25 * turn, look: -0.1 * turn, reachF: [x + dir * 0.14 * h, y - 0.06 * h], gripF: "relaxed", reachB: [x - dir * 0.1 * h, y - 0.05 * h], gripB: "open", idle: { t, seed: S.seed, amount: 0.5 } }, { t, act: "stand", seed: S.seed });
-          c.restore();
+                    kakak(c, p, x, y, h, p.fig, { dir, posture: "cross", roll: -dir * 1.25 * (1 - up), head: 0.1 - 0.25 * turn, look: -0.1 * turn, reachF: [x + dir * 0.14 * h, y - 0.06 * h], gripF: "relaxed", reachB: [x - dir * 0.1 * h, y - 0.05 * h], gripB: "open", idle: { t, seed: S.seed, amount: 0.5 } }, { t, act: "stand", seed: S.seed });
           // the blanket pushed down over the legs
           { const sc = SC(JN, z), [bx, by] = PJ(JN, S.X - dir * 0.2, S.Y, z); c.fillStyle = cloth(p, S.seed); c.beginPath(); c.ellipse(bx + dir * 0.25 * sc, by - 0.05 * sc, 0.32 * sc, 0.08 * sc, 0, Math.PI, TAU); c.fill(); }
           bunkFront(c, p, JN, S.s, i);
         }
       }
       // slippers in the aisle, a dropped Yasin booklet near, the window glow of dawn is in the lights
+      for (const [X, Z, r, ci] of [[-0.45, 1.25, 0.3, 1], [0.35, 1.5, -0.4, 3], [0.1, 2.6, 0.2, 5]] as [number, number, number, number][]) { const [x, y] = PJ(JN, X, 0, Z), sc = SC(JN, Z); c.save(); c.translate(x, y); c.rotate(r); c.fillStyle = cloth(p, ci); c.beginPath(); c.ellipse(-0.06 * sc, 0, 0.11 * sc, 0.04 * sc, 0, 0, TAU); c.ellipse(0.07 * sc, 0.01 * sc, 0.11 * sc, 0.04 * sc, 0.1, 0, TAU); c.fill(); c.strokeStyle = ink(p, 0.7); c.lineWidth = 1.5; c.stroke(); c.restore(); }
+      { const [x, y] = PJ(JN, -0.2, 0, 1.9), sc = SC(JN, 1.9); c.save(); c.translate(x, y); c.rotate(0.25); c.fillStyle = pc(p, "#2f5a3e", "#0a1424"); c.fillRect(-0.1 * sc, -0.03 * sc, 0.2 * sc, 0.14 * sc); c.strokeStyle = pc(p, "#c8a050", "#2a2a40"); c.lineWidth = 1.5; c.strokeRect(-0.085 * sc, -0.015 * sc, 0.17 * sc, 0.11 * sc); c.restore(); }
       fogBand(c, p, 760, 100, lit(p) ? 0.1 : 0.16, t, 9);
       fg(c, p, L, () => { c.fillRect(1050, -100, 60, 2200); }, 8);
     },
     lights: (u, t) => {
       const ls: Light[] = [];
       for (let i = 0; i < DROWS - 1; i++) for (const s of [-1, 1]) { const z = rowZ(i) + BDEP + 0.45, [x, y] = PJ(JN, s * DXW, 2.4, z); ls.push({ k: "spot", x, y, r: 0.9 * SC(JN, z), i: 0.22, col: DAWN }); }
-      for (let k = 0; k < TUBES.length; k++) { const b = tubeOn(t, k); if (b < 0.01) continue; const [x, y] = PJ(JN, 0, DCEIL, TUBES[k]), [, fy] = PJ(JN, 0, 0, TUBES[k] + 0.4); ls.push({ k: "cone", ox: x, oy: y, tx: x, ty: fy, w: 1.5 * SC(JN, TUBES[k]), r: 1.8 * SC(JN, TUBES[k]), i: 0.7 * b, col: FLUO, beam: k === 0 ? 0 : 0.1 }); }
+      for (let k = 0; k < TUBES.length; k++) { const b = tubeOn(t, k); if (b < 0.01) continue; const [x, y] = PJ(JN, 0, DCEIL, TUBES[k]), [, fy] = PJ(JN, 0, 0, TUBES[k] + 0.4); ls.push({ k: "spot", x, y: (y + fy) / 2, r: 1.8 * SC(JN, TUBES[k]), i: 0.7 * b, col: FLUO }); }
       const q = sst(BISING + 0.05, BISING + 0.7, t); if (q > 0) { const [dx, dy] = PJ(JN, 0, 1.0, DEND), [, fy] = PJ(JN, 0, 0, DEND - 3); ls.push({ k: "cone", ox: dx, oy: dy, tx: dx, ty: fy, w: 90, r: 200, i: 0.6 * q, col: CORRIDOR, beam: 0.4 }); }
       return ls;
     },
@@ -787,7 +791,7 @@ function screamShot(): Shot {
         { if (!SHC) { SHC = document.createElement("canvas"); SHC.width = 540; SHC.height = 960; }
           const k = SHC.getContext("2d")!; k.setTransform(1, 0, 0, 1, 0, 0); k.clearRect(0, 0, 540, 960); k.setTransform(0.5, 0, 0, 0.5, 0, 0);
           const sh = "#000", gx = 560, gy = 1260, gh = 1150, w1 = t * 5.2, w2 = t * 3.7;
-          const J = kakak(k, p, gx, gy, gh, sh, { dir: 1, posture: "kneel", lean: 0.1 + 0.28 * amp * Math.sin(w1), roll: 0.12 * amp * Math.sin(w2 + 1), head: 0.3 * amp * Math.sin(w1 + 0.8) - 0.1, armB: [1.6 + 0.9 * amp * Math.sin(w1 * 1.1), -0.6], armF: [2.2 + 0.7 * amp * Math.sin(w2 + 2), -0.4], gripF: "open", gripB: "open", breath: br * 2, idle: { t, seed: 50, amount: 0.3 } }, { t, act: "stand", seed: 50 });
+          const J = kakak(k, p, gx, gy, gh, sh, { dir: 1, posture: "kneel", lean: 0.1 + 0.28 * amp * Math.sin(w1), roll: 0.12 * amp * Math.sin(w2 + 1), head: 0.3 * amp * Math.sin(w1 + 0.8) - 0.1, armB: [1.2 + 0.5 * amp * Math.sin(w1 * 1.1), -0.9], armF: [1.4 + 0.45 * amp * Math.sin(w2 + 2), -0.8], gripF: "open", gripB: "open", breath: br * 2, idle: { t, seed: 50, amount: 0.3 } }, { t, act: "stand", seed: 50 });
           const sh1 = J.sh;
           kakak(k, p, gx - 330, gy, gh * 0.98, sh, { dir: 1, posture: "kneel", lean: 0.35, head: 0.2, reachB: [sh1[0] - 30, sh1[1] + 10], gripB: "open", reachF: [sh1[0] - 60, sh1[1] + 60], gripF: "open", idle: { t, seed: 51, amount: 0.4 } }, { t, act: "stand", seed: 51 });
           kakak(k, p, gx + 340, gy, gh * 0.96, sh, { dir: -1, posture: "kneel", lean: 0.3, head: 0.25, reachB: [sh1[0] + 70, sh1[1] + 70], gripB: "open", reachF: [sh1[0] + 110, sh1[1] + 140], gripF: "open", idle: { t, seed: 52, amount: 0.4 } }, { t, act: "stand", seed: 52 });
@@ -834,7 +838,7 @@ function screamShot(): Shot {
     },
     lights: (u, t) => {
       if (t < MERAUNG) return [{ k: "spot", x: 540, y: 800, r: 620, i: 0.9, col: WARM }, { k: "spot", x: 540, y: 1280, r: 520, i: 0.4, col: WARM }, { k: "spot", x: 540, y: 400, r: 500, i: 0.2, col: FLUO }];
-      return [{ k: "cone", ox: 540, oy: -300, tx: 520, ty: 1100, w: 420, r: 620, i: 0.85, col: FLUO, beam: 0.3 }, { k: "spot", x: 880, y: 610, r: 260, i: 0.35, col: FLUO }, { k: "spot", x: 520, y: 1500, r: 600, i: 0.2, col: FLUO }];
+      return [{ k: "spot", x: 520, y: 960, r: 620, i: 0.8, col: FLUO }, { k: "spot", x: 880, y: 610, r: 260, i: 0.35, col: FLUO }, { k: "spot", x: 520, y: 1500, r: 600, i: 0.2, col: FLUO }];
     },
     amb: () => 0.09,
     cam: cuts([{ a: SA, z0: 1.05, z1: 1.1, cx0: 540, cy0: 820, cx1: 540, cy1: 800 }, { a: MERAUNG, z0: 1.08, z1: 1.12, cx0: 540, cy0: 1000, cx1: 560, cy1: 1010 }], SB),
@@ -880,6 +884,11 @@ function phonesRoom(k: C2, p: Pal) {
   box(k, p, 655, PFY - 1.85 * PXM, 160, 1.85 * PXM, LOCK(p)); k.strokeStyle = ink(p, 0.6); k.lineWidth = 1.5; k.beginPath(); k.moveTo(735, PFY - 1.8 * PXM); k.lineTo(735, PFY - 6); for (let q = 0; q < 4; q++) { k.moveTo(670, PFY - 1.65 * PXM + q * 10); k.lineTo(725, PFY - 1.65 * PXM + q * 10); k.moveTo(745, PFY - 1.65 * PXM + q * 10); k.lineTo(800, PFY - 1.65 * PXM + q * 10); } k.stroke();
   k.fillStyle = PAPER(p); k.fillRect(680, PFY - 1.35 * PXM, 40, 22); k.fillRect(750, PFY - 1.35 * PXM, 40, 22); k.fillStyle = pc(p, "#c8a040", "#1a1a2a"); k.fillRect(722, PFY - 1.05 * PXM, 9, 13); k.fillRect(739, PFY - 1.05 * PXM, 9, 13);
   frontBunk(k, p, 30, 640, 3); frontBunk(k, p, 840, 1460, 7);
+  // near floor: a school bag, a closed Yasin on its rehal, a pail with a toothbrush cup, slippers, a dropped tudung pin, a plastic mat edge
+  k.fillStyle = pc(p, "#9a8a6a", "#0c1222"); k.fillRect(-260, PFY + 360, 1600, 26); k.strokeStyle = ink(p, 0.5); k.beginPath(); k.moveTo(-260, PFY + 360); k.lineTo(1340, PFY + 360); k.stroke();
+  box(k, p, 120, PFY + 200, 170, 150, pc(p, "#3a5a8a", "#0c1428")); k.strokeStyle = ink(p, 0.7); k.lineWidth = 3; k.beginPath(); k.moveTo(150, PFY + 200); k.quadraticCurveTo(205, PFY + 140, 260, PFY + 200); k.moveTo(130, PFY + 260); k.lineTo(280, PFY + 260); k.stroke();
+  smallRehal(k, p, 520, PFY + 330, 150, 1);
+  box(k, p, 860, PFY + 220, 120, 120, cloth(p, 5)); k.fillStyle = pc(p, "#e8e0c8", "#1a2236"); k.fillRect(880, PFY + 196, 22, 36); k.fillStyle = pc(p, "#c85a4a", "#24142a"); k.fillRect(912, PFY + 204, 16, 28);
   for (let q = 0; q < 3; q++) { k.save(); k.translate(560 + q * 110, PFY + 50 + 20 * hash(q)); k.rotate((hash(q * 5) - 0.5) * 0.5); k.fillStyle = cloth(p, q + 2); k.beginPath(); k.ellipse(-18, 0, 30, 11, 0, 0, TAU); k.ellipse(20, 3, 30, 11, 0.1, 0, TAU); k.fill(); k.strokeStyle = ink(p, 0.8); k.lineWidth = 1.5; k.stroke(); k.restore(); }
 }
 /** the dial / calling screen (crisp Malay UI): phase 0 contacts list, 1 calling MAK */
