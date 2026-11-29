@@ -281,7 +281,7 @@ function camTrap(c: C2, p: Pal, x: number, y: number, s: number, t: number, ledO
   c.fillStyle = `rgba(255,60,40,${0.35 + 0.65 * ledOn * (0.6 + 0.4 * Math.sin(t * 6))})`; c.beginPath(); c.arc(w * 0.3, s * 0.15, s * 0.014, 0, TAU); c.fill(); // status LED
   c.fillStyle = pc(p, "#6e6a50", "#0e1628"); c.fillRect(w * 0.44, -s * 0.2, w * 0.1, s * 0.12); c.fillRect(w * 0.44, s * 0.1, w * 0.1, s * 0.12); // latches
   c.fillStyle = pc(p, "#efe9d8", "#26304a"); c.fillRect(-w * 0.36, s * 0.34, w * 0.72, s * 0.1);
-  c.fillStyle = pc(p, "#1a140e", "#8a9abb"); c.font = `700 ${Math.round(s * 0.07)}px "DejaVu Sans Mono", monospace`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("KAMERA 1", 0, s * 0.392);
+  c.fillStyle = pc(p, "#1a140e", "#04060b"); c.font = `700 ${Math.round(s * 0.07)}px "DejaVu Sans Mono", monospace`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("KAMERA 1", 0, s * 0.392);
   c.restore();
 }
 
@@ -719,8 +719,8 @@ function marker(c: C2, p: Pal, x: number, y: number, s: number) {
   c.fillStyle = pc(p, "#7a5e40", "#0c1424"); c.fillRect(x - bw / 2 - 6, by - 6, bw + 12, bh + 12);
   c.fillStyle = pc(p, "#f2ead6", "#2a3654"); c.fillRect(x - bw / 2, by, bw, bh);
   if (lit(p)) { c.strokeStyle = p.ink; c.lineWidth = 2.4; c.strokeRect(x - bw / 2 - 6, by - 6, bw + 12, bh + 12); c.fillStyle = "rgba(120,100,60,0.25)"; c.fillRect(x - bw / 2, by + bh * 0.8, bw, bh * 0.2); }
-  c.fillStyle = pc(p, "#141010", "#a8b8d8"); c.font = `800 ${Math.round(bh * 0.46)}px "DejaVu Sans", Arial, sans-serif`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("G. BATU PUTIH", x, by + bh * 0.52, bw * 0.9);
-  c.fillStyle = pc(p, "#3a2c1e", "#0a1020"); for (const sx of [-1, 1]) { c.beginPath(); c.arc(x + sx * bw * 0.45, by + bh * 0.5, 3, 0, TAU); c.fill(); }
+  c.fillStyle = pc(p, "#141010", "#04060b"); c.font = `800 ${Math.round(bh * 0.46)}px "DejaVu Sans", Arial, sans-serif`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("G. BATU PUTIH", x, by + bh * 0.52, bw * 0.82);
+  c.fillStyle = pc(p, "#3a2c1e", "#0a1020"); for (const sx of [-1, 1]) { c.beginPath(); c.arc(x + sx * bw * 0.47, by + bh * 0.2, 3, 0, TAU); c.fill(); }
 }
 function ntPatch(k: C2, p: Pal) {
   // CLOSE, high angle: the soil patch fills the middle (engine words at y 860-1000), scratch grooves under them, footprints, stick, moss edge
