@@ -492,6 +492,478 @@ const AN_CAM = cuts([
   { a: AN_MU, z0: 1.08, z1: 1.12, cx0: 540, cy0: 1000, cx1: 520, cy1: 990 },
 ], ANB);
 
+// =================================================================================================
+// 3. SURAU (31.13-34.31): that night they sleep in the surau: rows of students lying on the carpet under blankets (girls nearest, a sheer
+//    tabir, boys beyond), the ustaz awake reading by a small lamp, fans turning, moths; [surau] cut outside: the open door, warm light,
+//    rows of slippers on the steps, the night, crickets.
+// =================================================================================================
+const [SUA, SUB] = SHOT_RANGE("surau");
+const SU_CUT = CUE("surau");
+const SU_HZ = 560, SU_BASE = 860;
+const sS = (y: number) => (y - SU_HZ) / 1240;
+const SU_ROWS: { y: number; xs: number[]; kind: "g" | "b" }[] = [
+  { y: 940, xs: [60, 330, 600], kind: "b" }, { y: 1030, xs: [-20, 260, 540], kind: "b" },
+  { y: 1300, xs: [120, 470], kind: "g" }, { y: 1460, xs: [-40, 330], kind: "g" },
+];
+const US = { x: 800, y: 1400 };
+function suInterior(g: C2, p: Pal) {
+  // back wall + ceiling band
+  g.fillStyle = K(p, "#e8e0c8", "#0d1322"); g.fillRect(-PAD, -PAD, W + 2 * PAD, SU_BASE + PAD);
+  hatchRect(g, p, -PAD, 120, W + 2 * PAD, SU_BASE - 120, 9, 0.06, 0.2, 13);
+  g.fillStyle = K(p, "#cfc4a8", "#0a0f1c"); g.fillRect(-PAD, -PAD, W + 2 * PAD, 120 + PAD); g.fillStyle = K(p, "#a8946a", "#080c18"); g.fillRect(-PAD, 112, W + 2 * PAD, 14);
+  for (let x = -PAD; x < W + PAD; x += 40) { quad(g, [[x, 126], [x + 20, 126], [x + 10, 140]], K(p, "#b89a5a", "#0a0e1a")); } // carved fascia
+  g.fillStyle = K(p, "#c8b890", "#0b101e"); g.fillRect(-PAD, SU_BASE - 120, W + 2 * PAD, 120); // tiled dado
+  stroke(g, K(p, "rgba(90,70,40,0.35)", "rgba(30,44,74,0.4)"), 1, () => { for (let x = -PAD; x < W + PAD; x += 30) line(g, [x, SU_BASE - 120], [x, SU_BASE]); line(g, [-PAD, SU_BASE - 60], [W + PAD, SU_BASE - 60]); });
+  // mihrab niche (arched, tiled) with a small lamp niche, a calligraphy band over it
+  const mx = 420; g.fillStyle = K(p, "#8a6a40", "#070b15"); g.beginPath(); g.moveTo(mx - 110, SU_BASE); g.lineTo(mx - 110, 420); g.quadraticCurveTo(mx, 260, mx + 110, 420); g.lineTo(mx + 110, SU_BASE); g.closePath(); g.fill();
+  g.fillStyle = K(p, "#3a6a6a", "#081420"); g.beginPath(); g.moveTo(mx - 86, SU_BASE); g.lineTo(mx - 86, 432); g.quadraticCurveTo(mx, 300, mx + 86, 432); g.lineTo(mx + 86, SU_BASE); g.closePath(); g.fill();
+  stroke(g, K(p, "rgba(220,200,140,0.5)", "rgba(60,80,110,0.4)"), 1.5, () => { for (let k = 0; k < 9; k++) for (let j = 0; j < 5; j++) { const x = mx - 70 + j * 35, y = 460 + k * 44; g.moveTo(x, y); g.lineTo(x + 17, y + 22); g.lineTo(x, y + 44); g.lineTo(x - 17, y + 22); g.closePath(); } });
+  g.fillStyle = K(p, "#1e3a2c", "#081420"); g.fillRect(mx - 200, 190, 400, 60); stroke(g, K(p, "#d8b860", "#4a4a40"), 2.5, () => { for (let k = 0; k < 10; k++) { const x = mx - 180 + k * 38; g.moveTo(x, 236); g.quadraticCurveTo(x + 12, 196 + 14 * hs(k, 2), x + 26, 228); } });
+  // mimbar: wooden pulpit with steps and a small canopy
+  { const x = 580; g.fillStyle = K(p, "#6a4424", "#060a14"); g.fillRect(x, 520, 120, SU_BASE - 520); quad(g, [[x - 10, 520], [x + 130, 520], [x + 110, 470], [x + 10, 470]], K(p, "#5a3a1e", "#05080f"));
+    for (let k = 0; k < 5; k++) g.fillRect(x - 30 - k * 18, SU_BASE - 60 - k * 50, 40 + k * 18, 12); hatchRect(g, p, x, 520, 120, SU_BASE - 520, 6, 0.22, 0.05, 4);
+    stroke(g, K(p, "#3a2410", "#03050a"), 2, () => { for (let k = 0; k < 6; k++) { g.moveTo(x + 10 + k * 18, 560); g.quadraticCurveTo(x + 19 + k * 18, 540, x + 28 + k * 18, 560); } }); }
+  // arched windows (night) left, Quran shelf, prayer-time board, clock, calligraphy frame, speakers
+  for (const x of [-60, 150]) { g.fillStyle = K(p, "#4a5878", "#081028"); g.beginPath(); g.moveTo(x, 760); g.lineTo(x, 420); g.quadraticCurveTo(x + 60, 350, x + 120, 420); g.lineTo(x + 120, 760); g.closePath(); g.fill();
+    stroke(g, K(p, "#5a4a30", "#05080f"), 5, () => { line(g, [x + 60, 380], [x + 60, 760]); line(g, [x, 560], [x + 120, 560]); }); }
+  g.fillStyle = K(p, "#5a3a1e", "#060a14"); g.fillRect(760, 600, 200, 150); for (let r = 0; r < 2; r++) for (let k = 0; k < 14; k++) { g.fillStyle = K(p, ["#2a5a3a", "#6a2a2a", "#d8b860", "#1e3a5a"][(k + r) % 4], "#0a1020"); g.fillRect(768 + k * 13, 610 + r * 70, 10, 56); }
+  g.fillStyle = K(p, "#101214", "#03050a"); g.fillRect(780, 300, 260, 110); for (let k = 0; k < 6; k++) { g.fillStyle = K(p, "#c83a2a", "#ff5a40"); g.fillRect(800 + (k % 3) * 80, 316 + Math.floor(k / 3) * 46, 60, 26); }
+  clockFace(g, p, 700, 330, 36);
+  for (const x of [250, 1000]) { quad(g, [[x, 160], [x + 50, 160], [x + 44, 230], [x + 6, 230]], K(p, "#3a3a3e", "#060a14")); }
+  // the open door at the far right: the night outside, a veranda pillar, slippers
+  { const dx = 1000, dy = 500; g.fillStyle = K(p, "#3e4c6c", "#071028"); g.fillRect(dx, dy, 220, SU_BASE - dy); ell(g, dx + 160, dy + 70, 14, 14, K(p, "#f4eed8", "#c8d4f0"));
+    g.fillStyle = K(p, "#2a2e36", "#04070f"); g.fillRect(dx + 60, dy, 26, SU_BASE - dy); g.beginPath(); g.ellipse(dx + 160, SU_BASE - 40, 90, 70, 0, Math.PI, TAU); g.fill();
+    for (let k = 0; k < 5; k++) ell(g, dx + 20 + k * 36, SU_BASE - 6, 14, 5, K(p, "#5a5a60", "#05080f"));
+    g.fillStyle = K(p, "#5a3a1e", "#05080f"); g.fillRect(dx - 16, dy - 16, 16, SU_BASE - dy + 16); g.fillRect(dx - 16, dy - 16, 240, 16);
+    quad(g, [[dx - 120, SU_BASE - 90], [dx - 40, SU_BASE - 90], [dx - 46, SU_BASE], [dx - 114, SU_BASE]], K(p, "#3a6a3a", "#0a1420")); g.fillStyle = K(p, "#f0e8d0", "#1a2236"); g.fillRect(dx - 104, SU_BASE - 80, 50, 18); }
+  // carpet in perspective: saf rows with arch motifs
+  g.fillStyle = K(p, "#9a3a34", "#0d0c1a"); g.fillRect(-PAD, SU_BASE, W + 2 * PAD, H + PAD - SU_BASE);
+  for (let k = 0; k < 14; k++) {
+    const y0 = SU_BASE + Math.pow(k / 14, 1.7) * (H + PAD - SU_BASE), y1 = SU_BASE + Math.pow((k + 1) / 14, 1.7) * (H + PAD - SU_BASE), s = sS((y0 + y1) / 2), aw = 230 * s;
+    g.fillStyle = K(p, k % 2 ? "#a8443a" : "#8e3430", k % 2 ? "#100e1e" : "#0c0b18"); g.fillRect(-PAD, y0, W + 2 * PAD, y1 - y0);
+    stroke(g, K(p, "rgba(230,190,110,0.55)", "rgba(80,70,100,0.45)"), Math.max(1, 3 * s), () => { line(g, [-PAD, y0], [W + PAD, y0]);
+      for (let x = 540 - Math.ceil((540 + PAD) / aw) * aw; x < W + PAD; x += aw) { g.moveTo(x + aw * 0.12, y1 - 2); g.lineTo(x + aw * 0.12, y0 + (y1 - y0) * 0.45); g.quadraticCurveTo(x + aw * 0.5, y0 + (y1 - y0) * 0.02, x + aw * 0.88, y0 + (y1 - y0) * 0.45); g.lineTo(x + aw * 0.88, y1 - 2); } });
+  }
+  for (let k = 0; k < 600; k++) { const x = -PAD + hs(k, 71) * (W + 2 * PAD), y = SU_BASE + hs(k, 72) * (H + PAD - SU_BASE); g.fillStyle = K(p, "rgba(60,20,16,0.3)", "rgba(30,30,60,0.3)"); g.fillRect(x, y, 2, 1.5); }
+  // pillars (round, with base) left + right foreground-mid
+  for (const [x, y] of [[-40, 1500], [960, 1240]] as [number, number][]) { const s = sS(y), w = 120 * s; g.fillStyle = K(p, "#e0d6bc", "#0e1424"); g.fillRect(x - w / 2, -PAD, w, y + PAD); hatchRect(g, p, x - w / 2, -PAD, w * 0.4, y + PAD, 5, 0.25, 0, 3); g.fillStyle = K(p, "#b8a888", "#0a0f1c"); g.fillRect(x - w * 0.65, y - 40 * s, w * 1.3, 40 * s); }
+}
+/** a sheer tabir (divider) across the room between the girls and the boys: translucent panels on stands, hems sway */
+function tabir(c: C2, p: Pal, t: number) {
+  const y = 1150, s = sS(y), h = 1.4 * 395 * s;
+  for (let k = 0; k < 4; k++) { const x0 = -PAD + k * 220, x1 = x0 + 214, sw = 6 * Math.sin(t * 0.7 + k) + 6 * gust(t + k);
+    c.fillStyle = K(p, "rgba(236,232,222,0.55)", "rgba(70,90,130,0.35)"); c.beginPath(); c.moveTo(x0, y - h); c.lineTo(x1, y - h); c.lineTo(x1 + sw, y - 6); c.lineTo(x0 + sw, y - 4); c.closePath(); c.fill();
+    stroke(c, K(p, "rgba(120,110,90,0.35)", "rgba(20,30,50,0.5)"), 1, () => { for (let j = 1; j < 6; j++) { const xx = x0 + j * 36; c.moveTo(xx, y - h); c.lineTo(xx + sw, y - 6); } });
+    stroke(c, K(p, "#6a5a40", "#04070d"), 3, () => { line(c, [x0, y - h - 8], [x0, y]); line(c, [x0 - 12, y], [x0 + 12, y]); }); }
+  stroke(c, K(p, "#6a5a40", "#04070d"), 3, () => line(c, [-PAD, y - h - 4], [W * 0.82, y - h - 4]));
+}
+function sleeper(c: C2, p: Pal, x: number, y: number, kind: "g" | "b", seed: number, t: number) {
+  const s = sS(y), Hh = Math.round(TEEN * s), br = Math.sin(t * 1.4 + seed * 1.7);
+  shadowAt(c, p, x, y + 4, 0.55 * Hh, 0.05 * Hh);
+  ell(c, x - 0.05 * Hh, y + 2, 0.62 * Hh, 0.07 * Hh, K(p, hs(seed, 4) > 0.5 ? "#c8a85a" : "#4a7a5a", "#0c0e1c")); // sejadah / mat
+  const pose: SidePose = { dir: 1, posture: "lie", eye: 1, idle: { t, seed, amount: 0.2 } };
+  const J = kind === "g" ? kakak(c, p, x, y, Hh, p.fig, pose, { t, act: "stand", seed }) : adik(c, p, x, y, Hh, p.fig, pose, { t, helmet: "none", seed });
+  // pillow under the head
+  ell(c, J.head[0] - 0.02 * Hh, y - 0.03 * Hh, 0.1 * Hh, 0.04 * Hh, K(p, "#f0ece0", "#18202e"));
+  // blanket from the neck to the feet, breathing
+  const xa = Math.min(J.neck[0], J.LB.a[0]) + 0.04 * Hh * (J.neck[0] < J.LB.a[0] ? 1 : 0), xb = Math.max(J.neck[0], J.LB.a[0]) + 0.05 * Hh, top = y - 0.16 * Hh - 0.006 * Hh * br;
+  const col = K(p, ["#5a7aa8", "#c8785a", "#7a9a6a", "#d8c890", "#8a6aa0"][seed % 5], ["#0e1628", "#140f1e", "#0c1620", "#161826", "#120f22"][seed % 5]);
+  c.fillStyle = col; c.beginPath(); c.moveTo(xa, y + 2); c.quadraticCurveTo(xa - 0.02 * Hh, top, xa + 0.15 * Hh, top + 0.01 * Hh); c.quadraticCurveTo(lerp(xa, xb, 0.55), top - 0.03 * Hh, xb - 0.12 * Hh, top + 0.05 * Hh); c.quadraticCurveTo(xb, top + 0.06 * Hh, xb + 0.01 * Hh, y + 2); c.closePath(); c.fill();
+  stroke(c, K(p, "rgba(40,30,20,0.4)", "rgba(0,0,0,0.5)"), Math.max(1, 2 * s), () => { for (let k = 1; k < 4; k++) { const xx = lerp(xa, xb, k / 4); c.moveTo(xx, top + 0.02 * Hh); c.quadraticCurveTo(xx + 0.03 * Hh, y - 0.06 * Hh, xx - 0.01 * Hh, y); } line(c, [xa + 0.02 * Hh, top + 0.03 * Hh], [xa + 0.06 * Hh, y]); });
+  return J;
+}
+function drawSurauIn(c: C2, p: Pal, t: number, L: LayerFn) {
+  const cr = cricketsOn(t);
+  L(0.85); full(c, p, "su:in", (g) => suInterior(g, p), 1.25);
+  clockHands(c, p, 700, 330, 36, 11, 40 + (t - SUA) / 60, t);
+  for (let k = 0; k < 3; k++) moth(c, p, 1110, 560, 30 + 14 * k, t, 40 + k, 0.7);
+  for (const [x, y, s] of [[300, 300, 0.6], [780, 300, 0.6], [140, 120, 1.0], [880, 110, 1.0]] as [number, number, number][]) ceilingFan(c, p, x, y, s, t, 2.4);
+  L(0.95);
+  for (const R of SU_ROWS.slice(0, 2)) R.xs.forEach((x, i) => sleeper(c, p, x, R.y, R.kind, i * 7 + R.y, t));
+  tabir(c, p, t);
+  L(1);
+  for (const R of SU_ROWS.slice(2)) R.xs.forEach((x, i) => sleeper(c, p, x, R.y, R.kind, i * 7 + R.y, t));
+  // the ustaz awake by a small lamp, reading (head bowed to the book on a rehal), cross-legged, facing left
+  const s = sS(US.y), UH = Math.round(ADULT * s);
+  shadowAt(c, p, US.x, US.y, 0.35 * UH);
+  const rh: P2 = [US.x - 0.33 * UH, US.y];
+  quad(c, [[rh[0] - 0.12 * UH, rh[1] - 0.2 * UH], [rh[0], rh[1] - 0.05 * UH], [rh[0] + 0.1 * UH, rh[1] - 0.22 * UH], [rh[0] - 0.02 * UH, rh[1] - 0.34 * UH]], K(p, "#7a5030", "#070b15")); // rehal X
+  quad(c, [[rh[0] - 0.1 * UH, rh[1] - 0.26 * UH], [rh[0] + 0.1 * UH, rh[1] - 0.26 * UH], [rh[0] + 0.06 * UH, rh[1] - 0.3 * UH], [rh[0] - 0.06 * UH, rh[1] - 0.3 * UH]], K(p, "#f2ead6", "#1a2236")); // open pages
+  const turn = ((t - SUA) % 2.6) / 2.6;
+  ustaz(c, p, US.x, US.y, UH, p.fig, { dir: -1, posture: "cross", head: 0.36, eye: 0.6, gripF: "relaxed", gripB: "open", reachB: [rh[0] + 0.07 * UH, rh[1] - 0.3 * UH + (turn > 0.85 ? -0.02 * UH : 0)], reachF: [rh[0] + 0.12 * UH, rh[1] - 0.18 * UH], idle: { t, seed: 8, amount: 0.4 } }, { t, act: "stand", seed: 8 });
+  // the lamp (small reading lamp on the floor) + moths circling it
+  { const lx = US.x + 0.32 * UH, ly = US.y; quad(c, [[lx - 22, ly], [lx + 22, ly], [lx + 14, ly - 14], [lx - 14, ly - 14]], K(p, "#3a3226", "#05080f")); stroke(c, K(p, "#3a3226", "#05080f"), 4, () => { c.moveTo(lx, ly - 12); c.quadraticCurveTo(lx + 20, ly - 90, lx - 10, ly - 120); });
+    quad(c, [[lx - 34, ly - 100], [lx + 10, ly - 120], [lx + 16, ly - 96], [lx - 26, ly - 78]], K(p, "#c8a050", "#2a2018")); glow(c, p, lx - 12, ly - 80, 160, "255,200,130", 0.5);
+    for (let k = 0; k < 4; k++) moth(c, p, lx - 10, ly - 120, 26 + 12 * k, t, 50 + k, 0.8 + 0.2 * cr); }
+  // foreground: slippers + a folded telekung near the camera, a tasbih (blurred)
+  fgBlur(c, L, 8, () => { c.fillStyle = K(p, "#1a1410", "#020408"); c.fillRect(-PAD, 1780, 380, 200); ell(c, 900, 1800, 160, 60, K(p, "#e8e2d2", "#0a1020")); });
+}
+// ---- outside view at [surau]
+function suOutside(g: C2, p: Pal) {
+  const sky = g.createLinearGradient(0, -PAD, 0, 900); sky.addColorStop(0, K(p, "#7a8098", "#050a18")); sky.addColorStop(1, K(p, "#a4a8b4", "#0e1a34")); g.fillStyle = sky; g.fillRect(-PAD, -PAD, W + 2 * PAD, 1100 + PAD);
+  for (let k = 0; k < 70; k++) ell(g, hs(k, 81) * (W + 2 * PAD) - PAD, hs(k, 82) * 520, 1 + hs(k, 83), 1 + hs(k, 83), K(p, "rgba(255,255,240,0.6)", "rgba(220,230,255,0.8)"));
+  ell(g, 880, 160, 34, 34, K(p, "#f4eed8", "#d8e0f8"));
+  // coconut palms + hills silhouettes
+  g.fillStyle = K(p, "#5a5e6a", "#060c1c"); g.beginPath(); g.moveTo(-PAD, 760); for (let x = -PAD; x <= W + PAD; x += 40) g.lineTo(x, 700 - 60 * Math.sin(x * 0.006 + 1) - 30 * Math.sin(x * 0.017)); g.lineTo(W + PAD, 900); g.lineTo(-PAD, 900); g.fill();
+  for (const [x, h] of [[60, 640], [1010, 700]] as [number, number][]) { stroke(g, K(p, "#2a2c34", "#03060f"), 10, () => { g.moveTo(x, 1000); g.quadraticCurveTo(x + 30, 1000 - h * 0.5, x + 10, 1000 - h); });
+    for (let k = 0; k < 9; k++) { const a = -3 + k * 0.42; stroke(g, K(p, "#2a2c34", "#03060f"), 4, () => { g.moveTo(x + 10, 1000 - h); g.quadraticCurveTo(x + 10 + Math.cos(a) * 90, 1000 - h + Math.sin(a) * 60, x + 10 + Math.cos(a) * 170, 1000 - h + 60 + Math.sin(a) * 50); }); } }
+  // the surau: dome + finial, roof, walls, veranda, the open door with warm light
+  ell(g, 540, 380, 150, 130, K(p, "#8aa09a", "#0c1626")); g.fillStyle = K(p, "#8aa09a", "#0c1626"); g.fillRect(390, 380, 300, 90);
+  stroke(g, K(p, "rgba(40,50,50,0.5)", "rgba(0,0,0,0.5)"), 2, () => { for (let k = 1; k < 8; k++) { const x = 390 + k * 37.5; g.moveTo(x, 470); g.quadraticCurveTo(540 + (x - 540) * 0.6, 300, 540, 252); } });
+  stroke(g, K(p, "#c8a850", "#3a3a40"), 4, () => line(g, [540, 250], [540, 190])); g.fillStyle = K(p, "#c8a850", "#3a3a40"); g.beginPath(); g.arc(540, 180, 14, 0.6, TAU - 0.6); g.fill();
+  quad(g, [[120, 640], [960, 640], [1040, 560], [40, 560]], K(p, "#7a5a3e", "#080c18")); quad(g, [[40, 560], [1040, 560], [900, 470], [180, 470]], K(p, "#6a4a32", "#070b15"));
+  stroke(g, K(p, "rgba(40,24,10,0.5)", "rgba(0,0,0,0.5)"), 2, () => { for (let k = 0; k < 20; k++) line(g, [180 + k * 37, 470], [40 + k * 52, 560]); });
+  g.fillStyle = K(p, "#e8e0c8", "#10182a"); g.fillRect(120, 640, 840, 460); hatchRect(g, p, 120, 640, 840, 460, 9, 0.08, 0.2, 17);
+  for (const x of [170, 820]) { g.fillStyle = K(p, "#4a5878", "#081028"); g.beginPath(); g.moveTo(x, 940); g.lineTo(x, 760); g.quadraticCurveTo(x + 45, 700, x + 90, 760); g.lineTo(x + 90, 940); g.closePath(); g.fill(); stroke(g, K(p, "#5a4a30", "#05080f"), 4, () => line(g, [x + 45, 730], [x + 45, 940])); }
+  g.fillStyle = K(p, "#f4dca0", "#a07a44"); g.fillRect(380, 700, 320, 400); // the doorway (warm)
+  // inside through the door: carpet rows + blanket mounds + a pillar
+  g.fillStyle = K(p, "#b8644a", "#5a3020"); g.fillRect(380, 960, 320, 140); stroke(g, K(p, "rgba(255,220,150,0.6)", "rgba(255,200,130,0.4)"), 2, () => { for (let k = 0; k < 4; k++) line(g, [380, 980 + k * 32], [700, 980 + k * 32]); });
+  for (let k = 0; k < 4; k++) ell(g, 420 + k * 80, 1000 + (k % 2) * 40, 46, 18, K(p, ["#5a7aa8", "#c8785a", "#7a9a6a", "#d8c890"][k], "#3a2a28"));
+  g.fillStyle = K(p, "#c89a60", "#6a4a2c"); g.fillRect(560, 700, 24, 280);
+  g.fillStyle = K(p, "#5a3a1e", "#060a14"); g.fillRect(366, 690, 14, 410); g.fillRect(700, 690, 14, 410); g.fillRect(366, 686, 348, 14);
+  quad(g, [[700, 700], [800, 730], [800, 1080], [700, 1100]], K(p, "#7a5030", "#0a0e18")); // door leaf open outward
+  // veranda floor, steps, rows of slippers
+  g.fillStyle = K(p, "#c8bea4", "#0b101c"); g.fillRect(40, 1100, 1000, 50); g.fillStyle = K(p, "#b0a68c", "#090e18"); g.fillRect(20, 1150, 1040, 40); g.fillRect(0, 1190, 1080, 40);
+  for (const [y, n, x0, dx] of [[1124, 14, 70, 66], [1170, 12, 110, 72], [1212, 10, 160, 78]] as [number, number, number, number][]) for (let k = 0; k < n; k++) { if (y === 1124 && k > 4 && k < 9) continue; const x = x0 + k * dx + 8 * hs(k, y), col = K(p, ["#3a5a8a", "#8a3a3a", "#2a2a2e", "#4a7a4a", "#e8e0d0"][(k + y) % 5], "#05080f");
+    ell(g, x, y, 16, 5, col, 0.1 * (hs(k, y + 1) - 0.5)); ell(g, x + 22, y + 2, 16, 5, col, 0.1 * (hs(k, y + 2) - 0.5)); }
+  // wudhu area (left): a tiled wall with taps, a trough; a bicycle by the right pillar; a shoe rack
+  g.fillStyle = K(p, "#9ab0b0", "#0c1626"); g.fillRect(-PAD, 900, 140 + PAD, 300); for (let k = 0; k < 4; k++) { g.fillStyle = K(p, "#c8c8c0", "#2a3450"); g.fillRect(-120 + k * 60, 960, 8, 30); g.fillRect(-124 + k * 60, 956, 24, 6); }
+  g.fillStyle = K(p, "#6a7a7a", "#081020"); g.fillRect(-PAD, 1060, 140 + PAD, 30);
+  stroke(g, K(p, "#2a2a2e", "#03050a"), 4, () => { g.arc(920, 1130, 50, 0, TAU); g.moveTo(1070, 1130); g.arc(1020, 1130, 50, 0, TAU); line(g, [920, 1130], [960, 1060]); line(g, [960, 1060], [1020, 1130]); line(g, [960, 1060], [1000, 1060]); line(g, [950, 1040], [975, 1040]); line(g, [1000, 1060], [1010, 1030]); });
+  // ground: grass, a path, puddles
+  g.fillStyle = K(p, "#5a6040", "#060c16"); g.fillRect(-PAD, 1230, W + 2 * PAD, H + PAD - 1230);
+  quad(g, [[400, 1230], [700, 1230], [820, H + PAD], [260, H + PAD]], K(p, "#a89a7a", "#0a0f1a"));
+  for (let k = 0; k < 400; k++) { const x = -PAD + hs(k, 91) * (W + 2 * PAD), y = 1240 + hs(k, 92) * 700; if (x > 380 && x < 720 + (y - 1230) * 0.2 && x > 400 - (y - 1230) * 0.2) continue; stroke(g, K(p, "#3a4228", "#03070f"), 1.5, () => { g.moveTo(x, y); g.lineTo(x + 4 * (hs(k, 93) - 0.5), y - 10 - 14 * hs(k, 94)); }); }
+}
+function drawSurauOut(c: C2, p: Pal, t: number, L: LayerFn) {
+  const cr = cricketsOn(t), mi = mist(t);
+  L(0.8); full(c, p, "su:out", (g) => suOutside(g, p), 1);
+  // the lamp above the door + moths, a drip from the wudhu tap with rings, fireflies, a frog, a cat on the step, mist
+  { const lx = 540, ly = 660; quad(c, [[lx - 18, ly - 10], [lx + 18, ly - 10], [lx + 12, ly + 12], [lx - 12, ly + 12]], K(p, "#f8e8c0", "#ffe0a0")); glow(c, p, lx, ly, 150, "255,210,150", 0.55);
+    for (let k = 0; k < 5; k++) moth(c, p, lx, ly, 24 + 12 * k, t, 60 + k, 0.8); }
+  { const q = ((t * 0.8) % 1); ell(c, -36, 996 + q * 60, 2.5, 4, K(p, "rgba(220,236,244,0.9)", "rgba(150,180,230,0.8)")); const r = ((t * 0.8 + 0.5) % 1); c.strokeStyle = K(p, `rgba(240,250,255,${0.6 * (1 - r)})`, `rgba(150,180,230,${0.5 * (1 - r)})`); c.lineWidth = 1; c.beginPath(); c.ellipse(-36, 1072, 4 + r * 20, 1.5 + r * 5, 0, 0, TAU); c.stroke(); }
+  for (let k = 0; k < 14; k++) { const x = hs(k, 101) * 1080 + 16 * Math.sin(t * 0.5 + k), y = 1150 + hs(k, 102) * 500 + 10 * Math.sin(t * 0.7 + k * 2), a = (0.4 + 0.6 * cr) * (0.5 + 0.5 * Math.sin(t * 2 + k * 1.7)); ell(c, x, y, 2.5, 2.5, K(p, `rgba(255,250,200,${a})`, `rgba(220,255,160,${a})`)); glow(c, p, x, y, 14, "200,255,150", 0.4 * a); }
+  { const x = 200, y = 1380, th = 1 + 0.25 * cr * Math.max(0, Math.sin(t * 7)); ell(c, x, y, 22, 14, K(p, "#4a5030", "#04080f")); ell(c, x + 14, y - 10, 12 * th, 9 * th, K(p, "#5a6038", "#060a12")); }
+  { const x = 760, y = 1145, br = 1 + 0.03 * Math.sin(t * 2.2); ell(c, x, y - 18, 42 * br, 22 * br, K(p, "#3a3430", "#04070d")); ell(c, x + 36, y - 30, 16, 14, K(p, "#3a3430", "#04070d")); quad(c, [[x + 28, y - 40], [x + 32, y - 56], [x + 40, y - 42]], K(p, "#3a3430", "#04070d")); }
+  fogBand(c, p, 1000, 110, 0.5 * mi, t, 3); fogBand(c, p, 1280, 80, 0.4 * mi, t, 6);
+  fgBlur(c, L, 9, () => { c.fillStyle = K(p, "#141008", "#020408"); for (let k = 0; k < 12; k++) { const x = -60 + k * 40, h = 200 + 120 * hs(k, 7); c.beginPath(); c.ellipse(x + 10 * Math.sin(t * 0.6 + k), 1900 - h * 0.3, 30, h, 0.3 * (hs(k, 8) - 0.5), 0, TAU); c.fill(); }
+    for (let k = 0; k < 8; k++) { const x = 900 + k * 40, h = 160 + 100 * hs(k, 9); c.beginPath(); c.ellipse(x, 1920 - h * 0.3, 28, h, 0.2, 0, TAU); c.fill(); } });
+}
+function drawSurau(c: C2, p: Pal, _u: number, t: number, L: LayerFn) { if (t < SU_CUT) drawSurauIn(c, p, t, L); else drawSurauOut(c, p, t, L); }
+function surauLights(_u: number, t: number): Light[] {
+  if (t < SU_CUT) { const s = sS(US.y), UH = ADULT * s; return [{ k: "spot", x: US.x + 0.26 * UH, y: US.y - 100, r: 560, i: 0.8 * (0.96 + 0.04 * Math.sin(t * 3.1)), col: SURAU }, { k: "spot", x: 1100, y: 640, r: 360, i: 0.3, col: MOON }, { k: "spot", x: 420, y: 560, r: 300, i: 0.22, col: LAMP }, { k: "spot", x: 400, y: 1300, r: 800, i: 0.14, col: SURAU }]; }
+  return [{ k: "spot", x: 540, y: 900, r: 520, i: 0.85, col: SURAU }, { k: "spot", x: 540, y: 1180, r: 600, i: 0.35, col: SURAU }, { k: "spot", x: 880, y: 160, r: 900, i: 0.2, col: MOON }, { k: "spot", x: 540, y: 660, r: 220, i: 0.4, col: LAMP }];
+}
+const SU_CAM = cuts([
+  { a: SUA, z0: 1.06, z1: 1.2, cx0: 520, cy0: 1060, cx1: 640, cy1: 1160 },
+  { a: SU_CUT, z0: 1.12, z1: 1.18, cx0: 540, cy0: 920, cy1: 900 },
+], SUB);
+
+// =================================================================================================
+// 4. HISTORY (34.31-41.9): a hand-drawn paper map of Peninsular Malaysia (ink, accurate outline from lon/lat, faint state borders) under a
+//    desk lamp. Jeli is already pinned; pins with red thread drop in at [nilai] [kepalaBatas] [batuKikir] [pengkalanHulu] while the camera
+//    eases across; [bukan] pull back to all pins joined by thread. Coordinates are real (lon, lat), projected equirectangular.
+// =================================================================================================
+const [HIA, HIB] = SHOT_RANGE("history");
+const MS = 163;
+const mp = (lon: number, lat: number): P2 => [540 + (lon - 101.95) * MS, 630 + (5.7 - lat) * MS];
+const COAST: P2[] = [ // west coast N->S, south tip, east coast S->N, then the Thai border E->W
+  [100.14, 6.69], [100.13, 6.55], [100.12, 6.42], [100.2, 6.3], [100.27, 6.18], [100.3, 6.08], [100.33, 5.95], [100.37, 5.82], [100.35, 5.7], [100.37, 5.58], [100.38, 5.45], [100.36, 5.38],
+  [100.39, 5.28], [100.42, 5.18], [100.43, 5.05], [100.52, 4.95], [100.6, 4.85], [100.62, 4.72], [100.6, 4.55], [100.62, 4.4], [100.6, 4.25], [100.7, 4.1], [100.8, 3.95], [100.95, 3.82],
+  [101.1, 3.65], [101.25, 3.35], [101.32, 3.15], [101.38, 3.0], [101.42, 2.85], [101.5, 2.7], [101.7, 2.58], [101.8, 2.5], [101.86, 2.4], [102.0, 2.35], [102.15, 2.25], [102.25, 2.18],
+  [102.4, 2.12], [102.55, 2.05], [102.75, 1.92], [102.93, 1.82], [103.1, 1.68], [103.3, 1.55], [103.42, 1.42], [103.51, 1.27], [103.6, 1.33], [103.7, 1.43], [103.8, 1.46], [103.95, 1.43],
+  [104.05, 1.38], [104.2, 1.37], [104.28, 1.4], [104.25, 1.55], [104.2, 1.75], [104.1, 1.95], [103.95, 2.15], [103.85, 2.4], [103.75, 2.55], [103.65, 2.68], [103.55, 2.85], [103.48, 3.1],
+  [103.45, 3.35], [103.45, 3.55], [103.38, 3.75], [103.35, 3.85], [103.38, 4.05], [103.42, 4.2], [103.45, 4.45], [103.45, 4.6], [103.42, 4.78], [103.3, 5.0], [103.2, 5.2], [103.14, 5.33],
+  [103.05, 5.45], [102.9, 5.6], [102.75, 5.72], [102.55, 5.85], [102.4, 6.0], [102.3, 6.12], [102.2, 6.2], [102.1, 6.24],
+  [102.05, 6.15], [101.98, 6.03], [101.9, 5.92], [101.82, 5.86], [101.7, 5.82], [101.58, 5.88], [101.48, 5.84], [101.4, 5.72], [101.3, 5.63], [101.18, 5.67], [101.1, 5.77], [101.02, 5.82],
+  [100.92, 5.95], [100.82, 6.1], [100.68, 6.25], [100.55, 6.4], [100.42, 6.52], [100.32, 6.65], [100.2, 6.72],
+];
+const ISLANDS: [number, number][][] = [
+  [[100.19, 5.47], [100.27, 5.48], [100.33, 5.44], [100.34, 5.37], [100.32, 5.28], [100.26, 5.25], [100.2, 5.28], [100.18, 5.37]], // Pulau Pinang
+  [[99.65, 6.42], [99.8, 6.45], [99.92, 6.38], [99.9, 6.28], [99.78, 6.25], [99.66, 6.3]], // Langkawi
+  [[104.12, 2.88], [104.2, 2.82], [104.18, 2.72], [104.12, 2.76]], // Tioman
+  [[100.54, 4.25], [100.58, 4.24], [100.57, 4.19], [100.53, 4.2]], // Pangkor
+  [[102.98, 5.8], [103.03, 5.79], [103.02, 5.75], [102.97, 5.76]], [[102.7, 5.93], [102.76, 5.92], [102.75, 5.89], [102.7, 5.89]], // Redang, Perhentian
+];
+const SINGAPURA: [number, number][] = [[103.62, 1.32], [103.75, 1.45], [103.95, 1.42], [104.03, 1.36], [103.85, 1.27], [103.7, 1.28]];
+const THAI: [number, number][] = [[102.1, 6.24], [101.95, 6.4], [101.7, 6.7], [101.45, 6.92], [101.2, 7.3], [99.9, 7.3], [99.95, 7.0], [100.05, 6.85], [100.14, 6.69]];
+const SUMATERA: [number, number][] = [[99.3, 3.4], [99.6, 3.0], [100.0, 2.7], [100.35, 2.35], [100.75, 2.15], [101.1, 1.95], [101.45, 1.68], [101.75, 1.65], [102.1, 1.5], [102.5, 1.2], [102.8, 0.9], [99.3, 0.9]];
+const BORDERS: [number, number][][] = [
+  [[100.17, 6.33], [100.3, 6.42], [100.38, 6.55]], // Perlis-Kedah
+  [[100.37, 5.58], [100.5, 5.56], [100.55, 5.3], [100.47, 5.13]], // Pulau Pinang (Seberang Perai)
+  [[100.55, 5.3], [100.68, 5.3], [100.82, 5.47], [100.9, 5.65], [100.97, 5.83]], // Kedah-Perak
+  [[101.5, 5.86], [101.45, 5.4], [101.35, 5.0], [101.4, 4.75]], // Perak-Kelantan
+  [[101.4, 4.75], [101.38, 4.45], [101.55, 4.05], [101.6, 3.75]], // Perak-Pahang
+  [[101.6, 3.75], [101.3, 3.8], [100.92, 3.84]], // Perak-Selangor
+  [[102.55, 5.85], [102.45, 5.4], [102.38, 5.0], [102.5, 4.75]], // Kelantan-Terengganu
+  [[101.4, 4.75], [101.8, 4.6], [102.2, 4.65], [102.5, 4.75]], // Kelantan-Pahang
+  [[102.5, 4.75], [102.8, 4.5], [103.2, 4.3], [103.4, 4.15]], // Terengganu-Pahang
+  [[101.6, 3.75], [101.78, 3.4], [101.88, 3.08], [101.98, 2.98]], // Selangor-Pahang
+  [[101.98, 2.98], [101.86, 2.9], [101.76, 2.86], [101.7, 2.72], [101.74, 2.57]], // Selangor-N.Sembilan
+  [[101.98, 2.98], [102.25, 3.05], [102.5, 2.95], [102.6, 2.75]], // N.Sembilan-Pahang
+  [[102.6, 2.75], [102.65, 2.5], [102.55, 2.4]], // N.Sembilan-Johor
+  [[102.55, 2.4], [102.3, 2.45], [102.05, 2.48], [101.96, 2.38]], // N.Sembilan-Melaka
+  [[102.55, 2.4], [102.6, 2.2], [102.54, 2.07]], // Melaka-Johor
+  [[102.6, 2.75], [102.9, 2.8], [103.3, 2.75], [103.65, 2.68]], // Johor-Pahang
+];
+const RIVERS: [number, number][][] = [
+  [[101.2, 5.5], [101.05, 5.1], [100.95, 4.75], [101.05, 4.4], [100.98, 4.1], [100.85, 3.95]], // Perak
+  [[102.0, 4.55], [102.25, 4.0], [102.5, 3.65], [102.9, 3.55], [103.2, 3.5], [103.45, 3.53]], // Pahang
+  [[101.9, 4.95], [102.05, 5.3], [102.15, 5.7], [102.2, 6.1], [102.24, 6.2]], // Kelantan
+  [[102.7, 2.6], [102.6, 2.3], [102.56, 2.07]], // Muar
+];
+type Pin = { name: string; yr: string; lon: number; lat: number; t: number; tag: "L" | "R" | "B" };
+const PINS: Pin[] = [
+  { name: "NILAI", yr: "2019", lon: 101.8, lat: 2.82, t: CUE("nilai"), tag: "L" },
+  { name: "KEPALA BATAS", yr: "2022", lon: 100.43, lat: 5.52, t: CUE("kepalaBatas"), tag: "L" },
+  { name: "BATU KIKIR", yr: "2024", lon: 102.31, lat: 2.86, t: CUE("batuKikir"), tag: "R" },
+  { name: "PENGKALAN HULU", yr: "2025", lon: 100.99, lat: 5.7, t: CUE("pengkalanHulu"), tag: "B" },
+  { name: "JELI", yr: "2026", lon: 101.84, lat: 5.7, t: -1, tag: "R" },
+];
+const HI_BU = CUE("bukan");
+const MAPR = { x: 60, y: 380, w: 960, h: 1060 };
+function polyPath(g: C2, pts: [number, number][], close = true) { g.beginPath(); pts.forEach(([lo, la], i) => { const [x, y] = mp(lo, la); if (i) g.lineTo(x, y); else g.moveTo(x, y); }); if (close) g.closePath(); }
+function hiDesk(g: C2, p: Pal) {
+  g.fillStyle = K(p, "#6a4426", "#080b14"); g.fillRect(-PAD, -PAD, W + 2 * PAD, H + 2 * PAD);
+  stroke(g, K(p, "rgba(30,16,6,0.35)", "rgba(20,30,50,0.4)"), 1.4, () => { for (let k = 0; k < 70; k++) { const y = -PAD + k * 32; g.moveTo(-PAD, y); for (let x = -PAD; x < W + PAD; x += 80) g.lineTo(x, y + 6 * Math.sin(x * 0.006 + k)); } });
+  // notebook (top-left) with handwriting lines, a newspaper clipping (top-right, generic), pencil, eraser, ruler, mug, pin box, thread spool
+  quad(g, [[-100, 40], [330, 10], [350, 330], [-80, 360]], K(p, "#ece4cc", "#141c2c")); stroke(g, K(p, "rgba(60,80,140,0.4)", "rgba(60,80,120,0.3)"), 1, () => { for (let k = 0; k < 10; k++) line(g, [-80, 70 + k * 28], [330, 42 + k * 28]); });
+  stroke(g, K(p, "rgba(40,30,20,0.6)", "rgba(90,100,130,0.4)"), 1.5, () => { for (let k = 0; k < 8; k++) { let x = -60; g.moveTo(x, 66 + k * 28); while (x < 250 - 60 * hs(k, 3)) { x += 8; g.lineTo(x, 66 + k * 28 - (x + 60) * 0.065 + 3 * Math.sin(x * 0.7 + k)); } } });
+  quad(g, [[700, 30], [1060, 60], [1040, 350], [690, 320]], K(p, "#d8d0b8", "#121a2a")); g.fillStyle = K(p, "#2a2420", "#04070d"); g.fillRect(720, 62, 280, 30);
+  stroke(g, K(p, "rgba(40,30,20,0.5)", "rgba(80,90,110,0.4)"), 1.2, () => { for (let k = 0; k < 12; k++) line(g, [714, 112 + k * 17], [k % 4 === 3 ? 850 : 1020, 112 + k * 17 + 3]); });
+  g.fillStyle = K(p, "#8a8478", "#1a2236"); g.fillRect(860, 150, 150, 100);
+  // bottom: ruler, pencil, eraser, mug, pin box, spool of red thread, spectacles
+  quad(g, [[-60, 1520], [700, 1470], [704, 1520], [-56, 1572]], K(p, "#d8c070", "#1a1a22")); stroke(g, K(p, "#2a2010", "#04070d"), 1.5, () => { for (let k = 0; k < 60; k++) { const x = -50 + k * 12.5, y = 1520 - (x + 60) * 0.066; line(g, [x, y], [x, y + (k % 5 ? 10 : 20)]); } });
+  stroke(g, K(p, "#e0a020", "#1a1a20"), 16, () => line(g, [760, 1560], [1060, 1460])); stroke(g, K(p, "#2a2a2e", "#04070d"), 16, () => line(g, [1060, 1460], [1080, 1453]));
+  ell(g, 620, 1620, 40, 22, K(p, "#e8a0a0", "#1a1426"));
+  ell(g, 230, 1680, 110, 100, K(p, "#3a5a7a", "#0a1020")); ell(g, 230, 1676, 90, 80, K(p, "#6a3a1a", "#0a0a14")); stroke(g, K(p, "#3a5a7a", "#0a1020"), 16, () => { g.arc(340, 1680, 40, -1.2, 1.2); });
+  quad(g, [[880, 1600], [1060, 1590], [1070, 1700], [890, 1712]], K(p, "#c8b890", "#141a28")); for (let k = 0; k < 12; k++) { ell(g, 905 + (k % 6) * 26, 1630 + Math.floor(k / 6) * 40, 8, 8, K(p, ["#c83a30", "#e8c040", "#3a6ab0"][k % 3], "#201828")); }
+  ell(g, 760, 1700, 46, 46, K(p, "#b8a07a", "#141a28")); ell(g, 760, 1700, 34, 34, K(p, "#b8302a", "#2a1418")); ell(g, 760, 1700, 10, 10, K(p, "#8a6a40", "#0a0e18"));
+  stroke(g, K(p, "#b8302a", "#2a1418"), 2, () => { g.moveTo(790, 1690); g.quadraticCurveTo(830, 1640, 880, 1650); });
+  // the paper map sheet: off-white with foxing, fold creases, masking tape at the corners (sheet is part of this layer; ink is on the map layer)
+  g.fillStyle = "rgba(0,0,0,0.35)"; g.fillRect(MAPR.x + 14, MAPR.y + 16, MAPR.w, MAPR.h);
+}
+function hiMap(g: C2, p: Pal) {
+  const { x, y, w, h } = MAPR;
+  g.fillStyle = K(p, "#efe6cc", "#162036"); g.fillRect(x, y, w, h);
+  for (let k = 0; k < 40; k++) ell(g, x + hs(k, 111) * w, y + hs(k, 112) * h, 6 + 30 * hs(k, 113), 4 + 20 * hs(k, 114), K(p, "rgba(170,130,70,0.08)", "rgba(40,50,80,0.12)"), hs(k, 115) * 3);
+  // coffee ring stain (bottom-right sea)
+  g.strokeStyle = K(p, "rgba(140,90,40,0.35)", "rgba(40,40,60,0.3)"); g.lineWidth = 5; g.beginPath(); g.arc(905, 1320, 62, 0.3, 5.9); g.stroke(); g.lineWidth = 2; g.beginPath(); g.arc(905, 1320, 56, 0, TAU); g.stroke();
+  g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
+  // graticule (faint) + ticks with degrees
+  stroke(g, K(p, "rgba(90,110,140,0.22)", "rgba(90,110,160,0.18)"), 1, () => { for (let lo = 100; lo <= 104; lo++) { const [xx] = mp(lo, 0); line(g, [xx, y], [xx, y + h]); } for (let la = 2; la <= 6; la++) { const [, yy] = mp(0, la); line(g, [x, yy], [x + w, yy]); } });
+  g.fillStyle = K(p, "rgba(60,70,90,0.7)", "rgba(110,130,170,0.6)"); g.font = "italic 600 14px serif";
+  for (let lo = 100; lo <= 104; lo += 2) { const [xx] = mp(lo, 0); g.fillText(lo + "°T", xx + 4, y + 18); }
+  for (let la = 2; la <= 6; la += 2) { const [, yy] = mp(0, la); g.fillText(la + "°U", x + 6, yy - 4); }
+  // neighbours: Thailand + Sumatera (light hatch), Singapura
+  for (const poly of [THAI, SUMATERA, SINGAPURA]) { polyPath(g, poly); g.fillStyle = K(p, "#e2d8bc", "#1a243c"); g.fill(); g.save(); polyPath(g, poly); g.clip(); hatchRect(g, p, x, y, w, h, 6, 0.16, 0.9, 2); g.restore(); g.strokeStyle = K(p, "rgba(60,50,40,0.55)", "rgba(110,130,170,0.5)"); g.lineWidth = 1.5; g.setLineDash([5, 4]); polyPath(g, poly); g.stroke(); g.setLineDash([]); }
+  // sea: wave strokes following the coast (offset rings) + scattered ripples
+  g.save(); g.beginPath(); g.rect(x, y, w, h); polyPath(g, COAST); for (const isl of ISLANDS) { const q = isl.map(([lo, la]) => mp(lo, la)); g.moveTo(q[0][0], q[0][1]); q.forEach((pt) => g.lineTo(pt[0], pt[1])); g.closePath(); } g.clip("evenodd");
+  for (let r = 1; r <= 4; r++) { g.strokeStyle = K(p, `rgba(50,80,120,${0.4 - r * 0.07})`, `rgba(90,120,170,${0.35 - r * 0.06})`); g.lineWidth = 1.3; g.lineJoin = "round"; g.save(); polyPath(g, COAST); g.lineWidth = r * 14; g.globalAlpha = 1; g.strokeStyle = "rgba(0,0,0,0)"; g.restore();
+    g.setLineDash([10, 6]); g.lineWidth = 1.2; g.beginPath(); COAST.forEach(([lo, la], i) => { const [xx, yy] = mp(lo, la); const off = r * 9 * (lo < 102.0 ? -1 : 1); if (i) g.lineTo(xx + off, yy); else g.moveTo(xx + off, yy); }); g.stroke(); g.setLineDash([]); }
+  stroke(g, K(p, "rgba(50,80,120,0.35)", "rgba(90,120,170,0.3)"), 1.2, () => { for (let k = 0; k < 120; k++) { const xx = x + hs(k, 121) * w, yy = y + hs(k, 122) * h; g.moveTo(xx, yy); g.quadraticCurveTo(xx + 5, yy - 4, xx + 10, yy); g.quadraticCurveTo(xx + 15, yy + 4, xx + 20, yy); } });
+  g.restore();
+  // the land: a pale wash, faint state borders, Titiwangsa hachures, rivers
+  polyPath(g, COAST); g.fillStyle = K(p, "#f4ecd4", "#1c2840"); g.fill();
+  for (const isl of ISLANDS) { polyPath(g, isl); g.fill(); }
+  g.save(); polyPath(g, COAST); g.clip();
+  g.strokeStyle = K(p, "rgba(120,80,60,0.45)", "rgba(130,140,180,0.35)"); g.lineWidth = 1.4; g.setLineDash([6, 5]); for (const b of BORDERS) { polyPath(g, b, false); g.stroke(); } g.setLineDash([]);
+  stroke(g, K(p, "rgba(90,70,50,0.5)", "rgba(120,130,170,0.4)"), 1.2, () => { const ridge: [number, number][] = [[101.35, 5.75], [101.45, 5.2], [101.5, 4.8], [101.6, 4.3], [101.72, 3.8], [101.85, 3.3], [102.0, 2.95]];
+    for (let k = 0; k < ridge.length - 1; k++) for (let j = 0; j < 6; j++) { const f = j / 6, lo = lerp(ridge[k][0], ridge[k + 1][0], f), la = lerp(ridge[k][1], ridge[k + 1][1], f), [xx, yy] = mp(lo, la), s = 7 + 3 * hs(k * 6 + j, 5);
+      g.moveTo(xx - s, yy + s * 0.5); g.lineTo(xx, yy - s * 0.6); g.lineTo(xx + s, yy + s * 0.5); g.moveTo(xx - s * 0.2, yy); g.lineTo(xx + s * 0.4, yy + s * 0.3); } });
+  stroke(g, K(p, "rgba(50,90,140,0.6)", "rgba(100,130,190,0.5)"), 1.6, () => { for (const r of RIVERS) r.forEach(([lo, la], i) => { const [xx, yy] = mp(lo, la); if (i) g.lineTo(xx + 3 * Math.sin(i * 2.3), yy); else g.moveTo(xx, yy); }); });
+  g.restore();
+  // coastline in ink (double line), islands
+  g.strokeStyle = ink(p); g.lineWidth = 2.6; polyPath(g, COAST); g.stroke(); for (const isl of ISLANDS) { polyPath(g, isl); g.stroke(); }
+  g.lineWidth = 0.8; g.strokeStyle = K(p, "rgba(22,14,10,0.5)", "rgba(150,170,210,0.4)"); g.beginPath(); COAST.forEach(([lo, la], i) => { const [xx, yy] = mp(lo, la); if (i) g.lineTo(xx + 3, yy + 3); else g.moveTo(xx + 3, yy + 3); }); g.stroke();
+  // lettering: states, seas, neighbours
+  const lab = (s: string, lo: number, la: number, size: number, rot = 0, it = false, a = 0.75) => { const [xx, yy] = mp(lo, la); g.save(); g.translate(xx, yy); g.rotate(rot); g.fillStyle = K(p, `rgba(40,30,22,${a})`, `rgba(170,185,215,${a * 0.8})`); g.font = `${it ? "italic " : ""}600 ${size}px serif`; g.textAlign = "center"; g.fillText(s, 0, 0); g.restore(); };
+  lab("PERLIS", 100.28, 6.5, 10); lab("KEDAH", 100.62, 6.0, 15); lab("P. PINANG", 99.95, 5.12, 11); lab("PERAK", 101.05, 4.65, 17); lab("KELANTAN", 102.0, 5.15, 16); lab("TERENGGANU", 102.95, 4.95, 14, 0.5);
+  lab("PAHANG", 102.65, 3.75, 19); lab("SELANGOR", 101.38, 3.45, 13, 0.6); lab("N. SEMBILAN", 102.08, 2.58, 11); lab("MELAKA", 102.25, 2.32, 9); lab("JOHOR", 103.3, 2.05, 17);
+  lab("SELAT  MELAKA", 100.35, 3.55, 17, -1.0, true, 0.55); lab("LAUT  CHINA  SELATAN", 103.95, 4.4, 17, 1.25, true, 0.55); lab("THAILAND", 101.0, 6.55, 14, 0, true, 0.5); lab("SUMATERA", 100.05, 1.9, 13, -0.5, true, 0.45); lab("SINGAPURA", 103.83, 1.2, 9, 0, true, 0.45);
+  // compass rose (Selat Melaka) + scale bar (100 km ~ 0.9 deg)
+  { const [cx, cy] = mp(99.95, 2.6); stroke(g, K(p, "rgba(40,30,22,0.7)", "rgba(150,170,210,0.5)"), 1.5, () => { g.arc(cx, cy, 34, 0, TAU); line(g, [cx, cy - 52], [cx, cy + 52]); line(g, [cx - 52, cy], [cx + 52, cy]); });
+    quad(g, [[cx, cy - 56], [cx + 9, cy], [cx, cy + 8], [cx - 9, cy]], K(p, "#2a1e14", "#8a9ac0")); g.fillStyle = K(p, "#2a1e14", "#8a9ac0"); g.font = "700 15px serif"; g.textAlign = "center"; g.fillText("U", cx, cy - 62); g.textAlign = "left"; }
+  { const [sx, sy] = mp(102.85, 1.0), L100 = MS * 0.9; g.fillStyle = K(p, "#2a1e14", "#8a9ac0"); g.fillRect(sx, sy, L100 / 2, 6); g.strokeStyle = g.fillStyle as string; g.lineWidth = 1.5; g.strokeRect(sx, sy, L100, 6); g.font = "600 12px serif"; g.fillText("0", sx - 3, sy - 5); g.fillText("50", sx + L100 / 2 - 7, sy - 5); g.fillText("100 km", sx + L100 - 10, sy - 5); }
+  // pencil marks: a circle around Jeli, a question mark scribble near it
+  { const [jx, jy] = mp(101.84, 5.7); g.strokeStyle = K(p, "rgba(60,60,70,0.55)", "rgba(130,140,170,0.45)"); g.lineWidth = 1.6; g.beginPath(); g.ellipse(jx, jy, 34, 28, -0.2, 0.2, TAU + 0.1); g.stroke(); }
+  // title cartouche (top-right sea)
+  { const [tx, ty] = mp(103.25, 6.55); g.strokeStyle = K(p, "rgba(40,30,22,0.7)", "rgba(150,170,210,0.5)"); g.lineWidth = 1.5; g.strokeRect(tx - 80, ty - 34, 230, 60); g.strokeRect(tx - 75, ty - 29, 220, 50);
+    g.fillStyle = K(p, "rgba(40,30,22,0.85)", "rgba(170,185,215,0.7)"); g.font = "700 17px serif"; g.fillText("SEMENANJUNG", tx - 58, ty - 8); g.font = "italic 600 15px serif"; g.fillText("MALAYSIA", tx - 18, ty + 13); }
+  g.restore();
+  // fold creases + edge wear + masking tape
+  stroke(g, K(p, "rgba(120,100,70,0.35)", "rgba(10,14,24,0.5)"), 2, () => { line(g, [x + w / 3, y], [x + w / 3, y + h]); line(g, [x + (2 * w) / 3, y], [x + (2 * w) / 3, y + h]); line(g, [x, y + h / 2], [x + w, y + h / 2]); });
+  stroke(g, K(p, "rgba(255,255,245,0.4)", "rgba(60,80,120,0.25)"), 1, () => { line(g, [x + w / 3 + 2, y], [x + w / 3 + 2, y + h]); line(g, [x, y + h / 2 + 2], [x + w, y + h / 2 + 2]); });
+  stroke(g, K(p, "rgba(90,60,30,0.6)", "rgba(10,14,24,0.6)"), 2, () => { g.rect(x, y, w, h); });
+  for (const [tx, ty, a] of [[x - 10, y - 4, -0.5], [x + w - 50, y - 8, 0.45], [x - 14, y + h - 36, 0.5]] as [number, number, number][]) { g.save(); g.translate(tx + 30, ty + 20); g.rotate(a); g.fillStyle = K(p, "rgba(230,214,160,0.85)", "rgba(60,70,90,0.6)"); g.fillRect(-40, -12, 80, 24); g.restore(); }
+}
+const pinDrop = (t: number, ta: number) => (ta < 0 ? 1 : settle(t, ta - 0.05, ta + 0.45, 0, 1, 0.1));
+function pinAt(c: C2, p: Pal, P: Pin, t: number) {
+  const d = pinDrop(t, P.t); if (d <= 0.001) return;
+  const [x, y] = mp(P.lon, P.lat), up = (1 - Math.min(1, d)) * 70, sc = 1 + (1 - Math.min(1, d)) * 0.5, a = clamp(d * 3);
+  // shadow (cast by the lamp from the upper right) + puncture ring
+  c.globalAlpha = a; ell(c, x - 10 - up * 0.4, y + 6, 10 * (1 - up / 140), 4, K(p, "rgba(40,24,10,0.45)", "rgba(0,0,0,0.6)"));
+  stroke(c, K(p, "rgba(40,24,10,0.6)", "rgba(0,0,0,0.6)"), 1.5, () => { c.arc(x, y, 3, 0, TAU); });
+  stroke(c, K(p, "#9a9aa0", "#5a6a8a"), 2.4, () => line(c, [x, y], [x + 4 * sc, y - 20 * sc - up]));
+  const hx = x + 4 * sc, hy = y - 24 * sc - up; ell(c, hx, hy, 11 * sc, 11 * sc, K(p, "#c8221c", "#ff4a3a")); ell(c, hx - 3.5 * sc, hy - 3.5 * sc, 3.5 * sc, 3 * sc, "rgba(255,240,230,0.85)");
+  glow(c, p, hx, hy, 40, "255,80,60", 0.45 * a);
+  // the paper tag with name + year (slides in after the pin lands)
+  const ta = P.t < 0 ? 1 : move(t, P.t + 0.2, P.t + 0.6, 0, 1); if (ta > 0.01) {
+    c.font = "700 17px serif"; const s1 = P.name, s2 = P.yr, tw = Math.max(c.measureText(s1).width, 40) + 18;
+    const tx = P.tag === "L" ? x - 22 - tw : P.tag === "R" ? x + 24 : x - tw / 2, ty = P.tag === "B" ? y + 18 : y - 26;
+    c.globalAlpha = a * ta; c.save(); c.translate(tx, ty + (1 - ta) * 8); c.rotate(P.tag === "L" ? -0.03 : 0.03);
+    c.fillStyle = "rgba(0,0,0,0.25)"; c.fillRect(4, 4, tw, 46); c.fillStyle = K(p, "#fbf6e6", "#26324c"); c.fillRect(0, 0, tw, 46);
+    c.strokeStyle = K(p, "#8a2a20", "#ff6a50"); c.lineWidth = 1.5; c.strokeRect(0, 0, tw, 46);
+    c.fillStyle = K(p, "#1a120c", "#e8eeff"); c.fillText(s1, 9, 20); c.fillStyle = K(p, "#b02a20", "#ff7a60"); c.font = "800 16px serif"; c.fillText(s2, 9, 40);
+    c.restore();
+  }
+  c.globalAlpha = 1;
+}
+/** red thread from pin a to pin b, grown 0..1, slight sag + sway */
+function thread(c: C2, p: Pal, a: Pin, b: Pin, f: number, t: number) {
+  if (f <= 0.001) return;
+  const A = mp(a.lon, a.lat), B = mp(b.lon, b.lat), ha: P2 = [A[0] + 4, A[1] - 22], hb: P2 = [B[0] + 4, B[1] - 22];
+  const e: P2 = [lerp(ha[0], hb[0], f), lerp(ha[1], hb[1], f)], mx = (ha[0] + e[0]) / 2, my = (ha[1] + e[1]) / 2 + 10 * f + 2 * Math.sin(t * 1.3 + a.lon);
+  c.strokeStyle = "rgba(0,0,0,0.25)"; c.lineWidth = 2.5; c.beginPath(); c.moveTo(ha[0] - 8, ha[1] + 18); c.quadraticCurveTo(mx - 8, my + 22, e[0] - 8, e[1] + 18); c.stroke();
+  c.strokeStyle = K(p, "#c0261e", "#ff5040"); c.lineWidth = 2.6; c.beginPath(); c.moveTo(ha[0], ha[1]); c.quadraticCurveTo(mx, my, e[0], e[1]); c.stroke();
+  c.strokeStyle = K(p, "rgba(255,180,160,0.6)", "rgba(255,160,140,0.5)"); c.lineWidth = 0.8; c.beginPath(); c.moveTo(ha[0], ha[1] - 1); c.quadraticCurveTo(mx, my - 1, e[0], e[1] - 1); c.stroke();
+}
+const HI_KEYS: [number, number, number, number][] = (() => { // time, zoom, cx, cy
+  const at = (i: number) => { const P = PINS[i], [x, y] = mp(P.lon, P.lat); return [x + (P.tag === "L" ? -40 : P.tag === "R" ? 50 : 0), y + 10] as P2; };
+  const [n, kb, bk, ph, je] = [0, 1, 2, 3, 4].map(at);
+  const k: [number, number, number, number][] = [[HIA, 1.72, n[0], n[1]], [PINS[0].t + 0.6, 1.76, n[0], n[1] - 6],
+    [PINS[1].t - 0.25, 1.76, n[0], n[1] - 6], [PINS[1].t + 0.45, 1.7, kb[0] + 80, kb[1]], [PINS[2].t - 0.25, 1.74, kb[0] + 80, kb[1] + 6],
+    [PINS[2].t + 0.45, 1.72, bk[0], bk[1]], [PINS[3].t - 0.25, 1.76, bk[0], bk[1] + 4], [PINS[3].t + 0.45, 1.66, ph[0] + 40, ph[1]],
+    [PINS[3].t + 1.2, 1.66, ph[0] + 50, ph[1] + 4], [HI_BU - 0.5, 1.55, je[0] - 20, je[1] + 60], [HI_BU + 0.6, 1.0, 540, 930], [HIB, 1.03, 540, 925]];
+  return k;
+})();
+function hiCam(_u: number, t: number) {
+  const K0 = HI_KEYS; let i = 0; while (i < K0.length - 2 && t >= K0[i + 1][0]) i++;
+  const a = K0[i], b = K0[i + 1];
+  return { z: move(t, a[0], b[0], a[1], b[1]), cx: move(t, a[0], b[0], a[2], b[2]), cy: move(t, a[0], b[0], a[3], b[3]), rot: 0 };
+}
+function drawHistory(c: C2, p: Pal, _u: number, t: number, L: LayerFn) {
+  L(0.9); full(c, p, "hi:desk", (g) => hiDesk(g, p), 1);
+  // living desk: tea steam, a moth around the lamp shade, the spool turning a little as thread is pulled
+  for (let k = 0; k < 3; k++) { c.strokeStyle = K(p, "rgba(255,255,250,0.35)", "rgba(150,170,210,0.25)"); c.lineWidth = 3; c.beginPath(); c.moveTo(220 + k * 25, 1660); for (let j = 1; j < 12; j++) c.lineTo(220 + k * 25 + Math.sin(j * 0.6 + t * 1.5 + k) * (4 + j * 1.5), 1660 - j * 16); c.stroke(); }
+  L(1); layer(c, p, "hi:map", MAPR.x - 30, MAPR.y - 30, MAPR.w + 60, MAPR.h + 60, 1.8, (g) => hiMap(g, p));
+  // the bottom-right corner of the sheet lifts a little in a draught
+  { const lift = 6 + 6 * gust(t), x1 = MAPR.x + MAPR.w, y1 = MAPR.y + MAPR.h; quad(c, [[x1 - 70, y1], [x1, y1 - 70], [x1 - 6 - lift, y1 - 6 - lift]], K(p, "#ddd2b4", "#121a2e")); stroke(c, K(p, "rgba(90,60,30,0.6)", "rgba(0,0,0,0.5)"), 1.5, () => { c.moveTo(x1 - 70, y1); c.lineTo(x1 - 6 - lift, y1 - 6 - lift); c.lineTo(x1, y1 - 70); }); }
+  // threads (chronological: Nilai -> Kepala Batas -> Batu Kikir -> Pengkalan Hulu -> Jeli), then pins over them
+  for (let k = 1; k < PINS.length; k++) { const tb = k < 4 ? PINS[k].t + 0.25 : HI_BU - 0.6; thread(c, p, PINS[k - 1], PINS[k], move(t, tb, tb + 0.7, 0, 1), t); }
+  for (const P of PINS) pinAt(c, p, P, t);
+  // a pulse ring on each new pin as it lands, and on all at [bukan]
+  for (const P of PINS) { const tt = P.t < 0 ? HI_BU : P.t + 0.35, q = (t - tt) / 0.9; if (q > 0 && q < 1) { const [x, y] = mp(P.lon, P.lat); c.strokeStyle = K(p, `rgba(190,30,20,${0.6 * (1 - q)})`, `rgba(255,90,70,${0.6 * (1 - q)})`); c.lineWidth = 2; c.beginPath(); c.ellipse(x, y, 10 + 50 * q, 6 + 30 * q, 0, 0, TAU); c.stroke(); } }
+  if (t > HI_BU - 0.2) for (const P of PINS.slice(0, 4)) { const q = (t - HI_BU - 0.1 * PINS.indexOf(P)) / 0.9; if (q > 0 && q < 1) { const [x, y] = mp(P.lon, P.lat); c.strokeStyle = K(p, `rgba(190,30,20,${0.5 * (1 - q)})`, `rgba(255,90,70,${0.5 * (1 - q)})`); c.lineWidth = 2; c.beginPath(); c.ellipse(x, y, 10 + 40 * q, 6 + 24 * q, 0, 0, TAU); c.stroke(); } }
+  // the desk lamp (top right, half out of frame) + moth
+  L(1.2); { const lx = 1010, ly = 150; stroke(c, K(p, "#2a2a2e", "#04070d"), 14, () => { c.moveTo(1240, -PAD); c.lineTo(1120, 40); c.lineTo(lx + 30, ly - 40); });
+    quad(c, [[lx - 90, ly + 30], [lx + 60, ly - 60], [lx + 90, ly - 20], [lx - 40, ly + 70]], K(p, "#2e5a3e", "#06100e")); ell(c, lx - 25, ly + 45, 60, 16, K(p, "#fff4d0", "#ffe6b0"), -0.55); glow(c, p, lx - 25, ly + 45, 200, "255,220,160", 0.5);
+    moth(c, p, lx - 40, ly + 90, 60, t, 77, 1.3); }
+}
+function historyLights(_u: number, t: number): Light[] {
+  const ls: Light[] = [{ k: "cone", ox: 985, oy: 195, tx: 560, ty: 900, w: 620, r: 900, i: 0.95, col: WARM, beam: 0.35 }, { k: "spot", x: 540, y: 880, r: 900, i: 0.35, col: WARM }];
+  for (const P of PINS) { const d = pinDrop(t, P.t); if (d > 0.5) { const [x, y] = mp(P.lon, P.lat); ls.push({ k: "spot", x, y: y - 20, r: 70, i: 0.35, col: MAPRED }); } }
+  return ls;
+}
+
+// =================================================================================================
+// 5. QUESTION (41.9-44.94): the empty dorm aisle at night (low camera), bunks with mosquito nets on both sides, moonlight through the
+//    louvres; one net moves in a draught; in front, the Yasin book CLOSED on its rehal. Slow push-in, a light pulse on each heartbeat.
+// =================================================================================================
+const [QUA, QUB] = SHOT_RANGE("question");
+const QF = 900, QHZ = 800, QCAM = 0.45;
+const pr = (X: number, Y: number, Z: number): P2 => [540 + (X * QF) / Z, QHZ + ((QCAM - Y) * QF) / Z];
+const BUNKZ = [1.6, 3.3, 5.0, 6.7, 8.4, 10.1];
+function bunk(g: C2, p: Pal, side: number, Z: number, seed: number) {
+  const xi = 1.0 * side, xo = 3.0 * side, zw = 0.95, col = K(p, "#4a4c52", "#060a14"), lw = (z: number) => Math.max(1.5, 0.05 * QF / z);
+  const P = (X: number, Y: number, z: number) => pr(X, Y, z);
+  // mattresses (lower + upper) as boxes, pillows at the wall end, folded blankets
+  for (const my of [0.38, 1.28]) {
+    const top = [P(xi, my + 0.12, Z), P(xo, my + 0.12, Z), P(xo, my + 0.12, Z + zw), P(xi, my + 0.12, Z + zw)];
+    quad(g, top, K(p, "#d8d0e0", "#121a2c")); quad(g, [P(xi, my + 0.12, Z), P(xi, my + 0.12, Z + zw), P(xi, my, Z + zw), P(xi, my, Z)], K(p, "#b8b0c4", "#0e1424"));
+    stroke(g, K(p, "rgba(80,70,100,0.4)", "rgba(0,0,0,0.5)"), 1, () => { for (let k = 1; k < 4; k++) line(g, P(xi, my + 0.12, Z + (zw * k) / 4), P(xo, my + 0.12, Z + (zw * k) / 4)); });
+    const pl = [P(xo - 0.05 * side, my + 0.24, Z + 0.1), P(xo - 0.45 * side, my + 0.24, Z + 0.1), P(xo - 0.45 * side, my + 0.14, Z + 0.85), P(xo - 0.05 * side, my + 0.14, Z + 0.85)]; quad(g, pl, K(p, "#f2eee2", "#18202e"));
+    if (hs(seed, my) > 0.35) quad(g, [P(xi + 0.15 * side, my + 0.22, Z + 0.15), P(xi + 0.7 * side, my + 0.22, Z + 0.15), P(xi + 0.7 * side, my + 0.22, Z + 0.8), P(xi + 0.15 * side, my + 0.22, Z + 0.8)], K(p, ["#5a7aa8", "#c8785a", "#7a9a6a", "#8a6aa0"][Math.floor(hs(seed, my + 1) * 4)], "#0e1424"));
+  }
+  // iron frame: 4 posts, rails, a ladder at the aisle end
+  stroke(g, col, lw(Z), () => { for (const X of [xi, xo]) for (const z of [Z, Z + zw]) line(g, P(X, 0, z), P(X, 1.75, z)); });
+  stroke(g, col, lw(Z) * 0.8, () => { for (const Y of [0.38, 1.28, 1.75]) { line(g, P(xi, Y, Z), P(xi, Y, Z + zw)); line(g, P(xi, Y, Z), P(xo, Y, Z)); line(g, P(xi, Y, Z + zw), P(xo, Y, Z + zw)); } line(g, P(xi, 1.55, Z), P(xi, 1.55, Z + zw)); });
+  stroke(g, col, lw(Z) * 0.6, () => { for (let k = 1; k < 5; k++) line(g, P(xi, k * 0.3, Z + zw), P(xi, k * 0.3, Z + zw - 0.0)); for (let k = 1; k < 6; k++) line(g, P(xi, 0.38 + k * 0.24, Z + zw - 0.02), P(xi, 0.38 + k * 0.24, Z + zw - 0.25)); line(g, P(xi, 0.38, Z + zw - 0.25), P(xi, 1.75, Z + zw - 0.25)); });
+  // mosquito net hanging from a frame above the upper bunk, tied up on some
+  const tied = hs(seed, 9) > 0.5, nt = 2.2;
+  g.fillStyle = K(p, "rgba(236,232,222,0.32)", "rgba(80,100,140,0.25)");
+  if (tied) { const a = P(xi, nt, Z + zw / 2), b = P(xo, nt, Z + zw / 2); quad(g, [a, b, P(xo, 1.85, Z + zw / 2), P(xi, 1.85, Z + zw / 2)], g.fillStyle as string); }
+  else quad(g, [P(xi, nt, Z), P(xi, nt, Z + zw), P(xi, 0.45, Z + zw), P(xi, 0.45, Z)], g.fillStyle as string);
+  stroke(g, K(p, "rgba(120,110,100,0.3)", "rgba(40,50,80,0.4)"), 1, () => { for (let k = 0; k < 6; k++) { const z = Z + (zw * k) / 5; line(g, P(xi, nt, z), P(xi, tied ? 1.85 : 0.45, z)); } line(g, P(xi, nt, Z), P(xo, nt, Z)); });
+  // a towel on the rail, flip-flops under the bed, a pail with toiletries
+  quad(g, [P(xi, 1.75, Z + 0.2), P(xi, 1.75, Z + 0.5), P(xi, 1.45, Z + 0.52), P(xi, 1.45, Z + 0.22)], K(p, ["#c8584a", "#4a78a8", "#e8c05a", "#6aa080"][seed % 4], "#0c1428"));
+  ell(g, ...P(xi + 0.4 * side, 0, Z + 0.4), 0.12 * QF / Z, 0.02 * QF / Z, K(p, "#3a5a8a", "#05080f"));
+}
+function quRoom(g: C2, p: Pal) {
+  g.fillStyle = K(p, "#d8ceb4", "#0c1220"); g.fillRect(-PAD, -PAD, W + 2 * PAD, H + 2 * PAD);
+  const ZB = 12.5;
+  // ceiling, side walls (with louvres), floor, back wall + dark doorway
+  quad(g, [[-PAD, -PAD], [W + PAD, -PAD], pr(3.1, 3.2, ZB), pr(-3.1, 3.2, ZB)], K(p, "#cfc6ae", "#0a0f1c"));
+  quad(g, [[-PAD, H + PAD], [W + PAD, H + PAD], pr(3.1, 0, ZB), pr(-3.1, 0, ZB)], K(p, "#a89c82", "#090d18"));
+  stroke(g, K(p, "rgba(60,50,36,0.35)", "rgba(30,44,74,0.45)"), 1.2, () => { for (let k = 0; k < 24; k++) { const z = 0.6 + k * 0.5; line(g, pr(-3.1, 0, z), pr(3.1, 0, z)); } for (let k = -6; k <= 6; k++) line(g, pr(k * 0.5, 0, 0.4), pr(k * 0.5, 0, ZB)); });
+  for (const s of [-1, 1]) { quad(g, [pr(3.1 * s, 3.2, 0.3), pr(3.1 * s, 3.2, ZB), pr(3.1 * s, 0, ZB), pr(3.1 * s, 0, 0.3)], K(p, "#e0d6bc", "#0d1322"));
+    quad(g, [pr(3.1 * s, 1.0, 0.3), pr(3.1 * s, 1.0, ZB), pr(3.1 * s, 0, ZB), pr(3.1 * s, 0, 0.3)], K(p, "#7d927c", "#0a1220"));
+    for (let k = 0; k < 6; k++) { const z0 = 2.2 + k * 1.7, z1 = z0 + 0.8; quad(g, [pr(3.1 * s, 2.7, z0), pr(3.1 * s, 2.7, z1), pr(3.1 * s, 1.9, z1), pr(3.1 * s, 1.9, z0)], K(p, "#5a6478", "#081028"));
+      stroke(g, K(p, "rgba(40,30,20,0.6)", "rgba(10,14,24,0.9)"), 1.2, () => { for (let j = 1; j < 7; j++) line(g, pr(3.1 * s, 1.9 + j * 0.11, z0), pr(3.1 * s, 1.9 + j * 0.11, z1)); }); } }
+  quad(g, [pr(-3.1, 3.2, ZB), pr(3.1, 3.2, ZB), pr(3.1, 0, ZB), pr(-3.1, 0, ZB)], K(p, "#d2c8ae", "#0b111e"));
+  quad(g, [pr(-0.5, 2.1, ZB), pr(0.5, 2.1, ZB), pr(0.5, 0, ZB), pr(-0.5, 0, ZB)], K(p, "#1a1a20", "#020408"));
+  // ceiling: tubes (off) + fans, conduit
+  for (let k = 0; k < 6; k++) { const z = 1.8 + k * 1.9; quad(g, [pr(-0.6, 3.15, z), pr(0.6, 3.15, z), pr(0.6, 3.1, z + 0.12), pr(-0.6, 3.1, z + 0.12)], K(p, "#efe8d8", "#182032")); }
+  // lockers along the back wall corners with padlocks, a notice board, a clock
+  for (const s of [-1, 1]) for (let k = 0; k < 3; k++) { const X = s * (1.4 + k * 0.5); quad(g, [pr(X, 1.8, ZB - 0.5), pr(X + 0.48 * s, 1.8, ZB - 0.5), pr(X + 0.48 * s, 0, ZB - 0.5), pr(X, 0, ZB - 0.5)], K(p, "#8a9098", "#0c1220")); ell(g, ...pr(X + 0.38 * s, 1.0, ZB - 0.5), 2.5, 3, K(p, "#c8b070", "#2a2a30")); }
+  for (let k = BUNKZ.length - 1; k >= 0; k--) { bunk(g, p, -1, BUNKZ[k], k * 2); bunk(g, p, 1, BUNKZ[k], k * 2 + 1); }
+  // aisle floor details: a sandal pair, a folded telekung on a stool far away, a pail
+  ell(g, ...pr(-0.4, 0, 4), 10, 3, K(p, "#8a3a3a", "#05080f")); ell(g, ...pr(-0.25, 0, 4.1), 10, 3, K(p, "#8a3a3a", "#05080f"));
+}
+function drawQuestion(c: C2, p: Pal, _u: number, t: number, L: LayerFn) {
+  const cr = cricketsOn(t), hp = heartPulse(t);
+  L(0.9); full(c, p, "qu:room", (g) => quRoom(g, p), 1.3);
+  // the far tube glows faintly (eased hum), moths, a fan slowly turning, a cicak
+  { const a = pr(0, 3.12, 9.4); glow(c, p, a[0], a[1], 90, "200,220,255", 0.25 + 0.05 * Math.sin(t * 2)); for (let k = 0; k < 2; k++) moth(c, p, a[0], a[1] + 10, 20 + 10 * k, t, 90 + k, 0.5); }
+  for (const z of [2.7, 6.5]) { const q = pr(0, 3.0, z), s = 1.3 / z * 1.6; ceilingFan(c, p, q[0], q[1], s, t, 0.7, -PAD); }
+  cicak(c, p, pr(-3.1, 2.4, 3.0)[0] + 20, pr(-3.1, 2.4, 3.0)[1], 1.1, t, 4, 1.2);
+  // the moving net: a loose net on the near-right bunk breathes in the draught
+  { const Z = BUNKZ[0], zw = 0.95, sw = 0.12 * Math.sin(t * 0.9) + 0.18 * gust(t + 1);
+    c.fillStyle = K(p, "rgba(236,232,222,0.38)", "rgba(90,110,150,0.32)"); c.beginPath(); const a = pr(1.0, 2.2, Z), b = pr(1.0, 2.2, Z + zw), d0 = pr(1.0 - sw, 0.45, Z + zw), d1 = pr(1.0 - sw * 1.4, 0.45, Z + zw * 0.5), d2 = pr(1.0 - sw, 0.45, Z);
+    c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.lineTo(d0[0], d0[1]); c.quadraticCurveTo(d1[0], d1[1] + 10, d2[0], d2[1]); c.closePath(); c.fill();
+    stroke(c, K(p, "rgba(140,130,120,0.4)", "rgba(60,80,120,0.4)"), 1, () => { for (let k = 0; k <= 6; k++) { const f = k / 6, top = pr(1.0, 2.2, Z + zw * f), bot = pr(1.0 - sw * (1 + 0.4 * Math.sin(f * Math.PI)), 0.45, Z + zw * f); c.moveTo(top[0], top[1]); c.quadraticCurveTo((top[0] + bot[0]) / 2 + 6 * Math.sin(t + k), (top[1] + bot[1]) / 2, bot[0], bot[1]); } }); }
+  L(1);
+  // foreground: prayer mat + rehal (X stand) + the Yasin book CLOSED on it
+  { const Z = 1.15, m0 = pr(-0.5, 0, Z - 0.35), m1 = pr(0.5, 0, Z - 0.35), m2 = pr(0.42, 0, Z + 0.9), m3 = pr(-0.42, 0, Z + 0.9);
+    quad(c, [m0, m1, m2, m3], K(p, "#2e5a3a", "#0a1420")); stroke(c, K(p, "#d8b860", "#2a2a30"), 2, () => { const i0 = pr(-0.42, 0, Z - 0.28), i1 = pr(0.42, 0, Z - 0.28), i2 = pr(0.36, 0, Z + 0.82), i3 = pr(-0.36, 0, Z + 0.82); c.moveTo(i0[0], i0[1]); c.lineTo(i1[0], i1[1]); c.lineTo(i2[0], i2[1]); c.lineTo(i3[0], i3[1]); c.closePath();
+      const a0 = pr(-0.2, 0, Z + 0.82), a1 = pr(0.2, 0, Z + 0.82), ap = pr(0, 0, Z + 0.45); c.moveTo(a0[0], a0[1]); c.quadraticCurveTo(ap[0], ap[1] - 30, a1[0], a1[1]); });
+    const wood = K(p, "#7a5030", "#070b15");
+    quad(c, [pr(-0.2, 0, Z - 0.05), pr(-0.14, 0, Z - 0.05), pr(0.16, 0.26, Z + 0.15), pr(0.1, 0.26, Z + 0.15)], wood); quad(c, [pr(0.2, 0, Z - 0.05), pr(0.14, 0, Z - 0.05), pr(-0.16, 0.26, Z + 0.15), pr(-0.1, 0.26, Z + 0.15)], wood);
+    quad(c, [pr(-0.2, 0, Z + 0.25), pr(-0.14, 0, Z + 0.25), pr(0.16, 0.24, Z + 0.05), pr(0.1, 0.24, Z + 0.05)], K(p, "#5a3a20", "#05080f"));
+    hatchRect(c, p, pr(-0.2, 0.3, Z)[0], pr(0, 0.3, Z)[1], 0.4 * QF / Z, 0.25 * QF / Z, 6, 0.0, 0.3, 1);
+    // closed book: cover (green, gold border + title band), page edges
+    const b0 = pr(-0.16, 0.3, Z + 0.02), b1 = pr(0.16, 0.3, Z + 0.02), b2 = pr(0.16, 0.24, Z + 0.24), b3 = pr(-0.16, 0.24, Z + 0.24);
+    quad(c, [pr(-0.16, 0.27, Z + 0.02), pr(0.16, 0.27, Z + 0.02), b1, b0], K(p, "#f0e8d0", "#1a2236"));
+    stroke(c, K(p, "rgba(120,100,70,0.5)", "rgba(40,50,80,0.5)"), 1, () => { for (let k = 1; k < 5; k++) { const y = lerp(b0[1], pr(0, 0.27, Z + 0.02)[1], k / 5); c.moveTo(b0[0], y); c.lineTo(b1[0], y); } });
+    quad(c, [b0, b1, b2, b3], K(p, "#1e4a2e", "#08121c"));
+    stroke(c, K(p, "#d8b860", "#4a4a40"), 2, () => { const i = [lerp(b0[0], b2[0], 0.08), lerp(b0[1], b2[1], 0.12)]; c.rect(i[0], i[1], (b1[0] - b0[0]) * 0.84, (b3[1] - b0[1]) * 0.76); });
+    const cx = (b0[0] + b1[0]) / 2, cy = (b0[1] + b3[1]) / 2; ell(c, cx, cy, (b1[0] - b0[0]) * 0.2, (b3[1] - b0[1]) * 0.18, K(p, "#d8b860", "#4a4a40"));
+    c.fillStyle = K(p, "#1e4a2e", "#08121c"); c.font = `700 ${Math.round((b1[0] - b0[0]) * 0.11)}px serif`; c.textAlign = "center"; c.fillText("YASIN", cx, cy + (b1[0] - b0[0]) * 0.035); c.textAlign = "left";
+    // a ribbon bookmark hanging out, a tasbih beside the rehal, a dropped tudung pin
+    const rb = pr(0.06, 0.24, Z + 0.24), sw = 3 * Math.sin(t * 0.8) * (0.5 + gust(t)); stroke(c, K(p, "#b8302a", "#401820"), 3, () => { c.moveTo(rb[0], rb[1]); c.quadraticCurveTo(rb[0] + sw, rb[1] + 30, rb[0] + 4 + sw * 2, rb[1] + 70); });
+    for (let k = 0; k < 22; k++) { const a = (k / 22) * TAU, q = pr(0.34 + 0.08 * Math.cos(a), 0, Z + 0.35 + 0.08 * Math.sin(a)); ell(c, q[0], q[1], 5, 4, K(p, "#3a2a1a", "#05080f")); }
+    glow(c, p, cx, cy, 260, "190,210,255", 0.15 + 0.15 * hp); }
+  // a moth crossing the moonlight near the book, fireflies outside are not visible; a tiny dust drift handled by the engine
+  moth(c, p, 640, 760, 70, t, 99, 1.1 * (0.6 + 0.4 * cr));
+  fgBlur(c, L, 10, () => { c.fillStyle = K(p, "#141010", "#020408"); c.fillRect(-PAD, -PAD, 120, H + 2 * PAD); c.fillRect(W - 60, -PAD, 120, H + 2 * PAD); });
+}
+function questionLights(_u: number, t: number): Light[] {
+  const hp = heartPulse(t), ls: Light[] = [];
+  for (const s of [-1, 1]) for (let k = 0; k < 4; k++) { const z0 = 2.2 + k * 1.7 + 0.4, o = pr(3.1 * s, 2.3, z0), tg = pr(1.2 * s * -0.2, 0, z0 + 0.8); ls.push({ k: "cone", ox: o[0], oy: o[1], tx: tg[0], ty: tg[1], w: 120 / (z0 * 0.4), r: 500 / (z0 * 0.4), i: 0.4, col: MOON, beam: 0.3 }); }
+  const b = pr(0, 0.28, 1.25); ls.push({ k: "spot", x: b[0], y: b[1], r: 420, i: 0.55 + 0.18 * hp, col: MOON }, { k: "spot", x: pr(0, 3.1, 9.4)[0], y: pr(0, 3.1, 9.4)[1], r: 260, i: 0.3, col: CORRIDOR });
+  return ls;
+}
+
 //@@MORE@@
 
 // ================================================================= assembly
@@ -499,6 +971,10 @@ const [ENA, ENB] = SHOT_RANGE("end");
 export const SHOTS_B: Shot[] = [
   { name: "azan", a: AZA, b: AZB, draw: drawAzan, lights: azanLights, dust: 0.35, amb: (_u, t) => 0.18 + 0.08 * warmF(t), cam: AZ_CAM },
   { name: "angry", a: ANA, b: ANB, draw: drawAngry, lights: angryLights, dust: 0.2, amb: (_u, t) => [0.12, 0.14, 0.1, 0.22][anSec(t)], cam: AN_CAM },
+  { name: "surau", a: SUA, b: SUB, draw: drawSurau, lights: surauLights, dust: 0.25, amb: (_u, t) => (t < SU_CUT ? 0.1 : 0.12), cam: SU_CAM },
+  { name: "history", a: HIA, b: HIB, draw: drawHistory, lights: historyLights, dust: 0.3, amb: () => 0.16, cam: hiCam },
+  { name: "question", a: QUA, b: QUB, draw: drawQuestion, lights: questionLights, dust: 0.25, amb: () => 0.08,
+    cam: (_u, t) => { const b = pr(0, 0.28, 1.25); return { z: move(t, QUA, QUB, 1.04, 1.26) + 0.008 * heartPulse(t), cx: move(t, QUA, QUB, 540, b[0]), cy: move(t, QUA, QUB, 930, b[1] + 10), rot: 0 }; } },
   { name: "end", a: ENA, b: ENB, draw: (c) => { c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = "#000"; c.fillRect(0, 0, W, H); c.restore(); }, lights: () => [], amb: () => 0, cam: () => ({ z: 1.04, cx: 540, cy: 960, rot: 0 }) },
 ];
 void AZ_US; void MED; void MOON; void PHONE; void MAPRED; void TL; void settle; void heartPulse; void cricketsOn; void mist; void fogBand; void mak;

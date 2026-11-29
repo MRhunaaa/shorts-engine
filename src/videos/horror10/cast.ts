@@ -320,7 +320,7 @@ export function jaslinda(c: C2, p: Pal, x: number, y: number, H: number, fill: s
     stickTip = W(wx, lf);
     Object.assign(pose, { posture: "crouch", head: 0.42 + 0.1 * wk, lean: 0.05, gripB: "bottle", drawHeld: false, reachB: W(wx - 0.075, 0.2), holdAngB: Math.atan2(0.075, 0.2 - lf) + 0.15 });
   } else if (act === "drink") {
-    if (pitcher) Object.assign(pose, { posture: "kneel", lean: 0.06 + 0.06 * wk, head: -0.28, gripB: "bottle", drawHeld: false, eye: 0.55, jaw: 0.35, gripF: "cupMouth", curlF: 0.4 });
+    if (pitcher) Object.assign(pose, { posture: "kneel", lean: 0.06 + 0.06 * wk, head: -0.28, gripB: "relaxed", curlB: 0.55, eye: 0.55, jaw: 0.35 });
     else { const cyc = frac(t / 3.4); lift = sst(0.18, 0.42, cyc) * (1 - sst(0.8, 0.97, cyc));
       Object.assign(pose, { posture: "kneel", lean: 0.5 * (1 - lift) + 0.08 + 0.05 * wk, head: 0.38 * (1 - lift) - 0.12 * lift, gripF: "cupMouth", gripB: "cupMouth", curlF: 0.42, curlB: 0.42, jaw: 0.3 * sst(0.6, 1, lift), eye: Math.max(0.5 * lift, 0.28 * wk) }); }
   } else if (act === "stagger") {
@@ -339,13 +339,13 @@ export function jaslinda(c: C2, p: Pal, x: number, y: number, H: number, fill: s
   // second pass: hand targets that depend on the head (cupped hands, pitcher, hands over the face)
   if ((act === "drink" || act === "cry") && !pose0.reachB) {
     const J1 = sideJoints(x, y, H, pose, look), F1 = frame(J1, look);
-    if (act === "cry") { const sy = 0.008 * u * sob; pose.reachB = add(toW(F1, F1.hp(0.62, 1.12)), [0, sy]); pose.reachF = add(toW(F1, F1.hp(0.74, 1.2)), [0, sy]); }
+    if (act === "cry") { const sy = 0.008 * u * sob; pose.reachB = add(toW(F1, F1.hp(0.62, 0.78)), [0, sy]); pose.reachF = add(toW(F1, F1.hp(0.78, 0.86)), [0, sy]); }
     else if (pitcher) {
-      const lips = toW(F1, F1.hp(0.58, 0.3)), s = 0.09 * u, tilt = -d * 1.25; // mouth at the lips, urn below-forward
+      const lips = toW(F1, F1.hp(0.58, 0.3)), s = 0.11 * u, tilt = -d * 1.25; // mouth at the lips, urn below-forward
       const cc: P2 = [lips[0] + d * Math.sin(1.25) * 0.5 * s, lips[1] + Math.cos(1.25) * 0.5 * s];
-      pitcherAt = { c: cc, tilt }; pose.reachB = add(cc, [d * 0.012 * u, 0.045 * u]); pose.holdAngB = 2.2; pose.reachF = add(cc, [d * 0.03 * u, 0.09 * u]);
+      pitcherAt = { c: cc, tilt }; const base: P2 = [cc[0] + d * Math.sin(1.25) * 0.42 * s, cc[1] + Math.cos(1.25) * 0.42 * s]; pose.reachB = add(base, [-d * 0.022 * u, 0.06 * u]);
     } else {
-      const low = W(0.28, 0.17), hiB = toW(F1, F1.hp(0.5, 1.32)), hiF = toW(F1, F1.hp(0.6, 1.38));
+      const low = W(0.28, 0.17), hiB = toW(F1, F1.hp(0.52, 1.12)), hiF = toW(F1, F1.hp(0.62, 1.18));
       pose.reachB = lerp2(low, hiB, lift); pose.reachF = lerp2(add(low, [d * 0.02 * u, -0.005 * u]), hiF, lift);
     }
   }
@@ -391,8 +391,8 @@ export function jaslinda(c: C2, p: Pal, x: number, y: number, H: number, fill: s
   // held props over the near hand, then the rig's front fingers on top
   if (pole && !pose0.reachB) { const an = handAnchor(J, "B"); trekPole(c, p, [x + d * pole.tip, y - pole.lift], [an.x, an.y], u, fill, d); drawGripFingers(c, J, "B", fill); }
   if (stickTip && !pose0.reachB) { const an = handAnchor(J, "B"); stick(c, p, [an.x, an.y], stickTip, u, fill); drawGripFingers(c, J, "B", fill); }
-  if (pitcherAt) { periukKera(c, p, pitcherAt.c[0], pitcherAt.c[1], 0.09 * u, pitcherAt.tilt, fill, { t, water: 0.6 + 0.4 * Math.sin(t * 2), pour: 0.02 * u, seed: sd }); drawGripFingers(c, J, "B", fill); }
-  if (act === "stagger" && !pose0.gripB) { const an = handAnchor(J, "B"), ph = pose0.walk ?? t * 2.4; plasticBag(c, p, an.x, an.y + 0.004 * u, 0.2 * u, fill, { t, sway: d * (0.1 * Math.sin(ph + 0.6) + 0.04 * Math.sin(t * 2.3)), seed: sd }); }
+  if (pitcherAt) { periukKera(c, p, pitcherAt.c[0], pitcherAt.c[1], 0.11 * u, pitcherAt.tilt, fill, { t, water: 0.6 + 0.4 * Math.sin(t * 2), pour: 0.02 * u, seed: sd }); }
+  if (act === "stagger" && !pose0.gripB) { const an = handAnchor(J, "B"), ph = pose0.walk ?? t * 2.4; plasticBag(c, p, an.x, an.y + 0.004 * u, 0.22 * u, fill, { t, sway: d * (0.1 * Math.sin(ph + 0.6) + 0.04 * Math.sin(t * 2.3)), seed: sd }); }
   if (act === "drink" && !pitcher && lift > 0.25 && lift < 0.97) { // water dripping from the cupped hands
     const an = handAnchor(J, "B"); c.fillStyle = cv(p, 1.1);
     for (let i = 0; i < 4; i++) { const k = frac(t * 2.2 + i * 0.27), q: P2 = [an.x + d * (0.006 + i * 0.004) * u, an.y + 0.01 * u + k * k * 0.12 * u]; c.beginPath(); c.ellipse(q[0], q[1], 0.0022 * u, 0.0038 * u, 0, 0, TAU); c.fill(); }
