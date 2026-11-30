@@ -12,7 +12,7 @@ import {
 } from "./types";
 import { lit, fogBand, hash, clamp, lerp, cuts, gust } from "./kit";
 import { stanley, penyelamat, keluarga, sizeFor, footPlant, walkDistance } from "./cast";
-import type { SidePose, Joints } from "./cast";
+import type { Joints } from "./cast";
 import * as A from "./scenesA";
 
 const TAU = Math.PI * 2;
@@ -63,6 +63,8 @@ const JC = new Map<string, { t: number; J: Joints }>();
 const jset = (id: string, t: number, J: Joints) => JC.set(id, { t, J });
 const jget = (id: string, t: number) => { const e = JC.get(id); return e && Math.abs(e.t - t) < 0.05 ? e.J : null; };
 const shadowAt = (c: C2, p: Pal, x: number, y: number, w: number, h = w * 0.14) => { c.fillStyle = K(p, "rgba(40,24,12,0.3)", "rgba(0,0,0,0.42)"); c.beginPath(); c.ellipse(x, y + 1, w, h, 0, 0, TAU); c.fill(); };
+/** internal hard cuts land between two frames (nearest half frame, <= 17 ms from the cue) so the 5-sub-frame motion blur never mixes two setups */
+const snap = (s: number) => (Math.round(s * 30 - 0.5) + 0.5) / 30;
 const spot = (x: number, y: number, r: number, i: number, col: RGB): Light => ({ k: "spot", x, y, r, i, col });
 const cone = (o: P2, aim: P2, w: number, i: number, col: RGB, beam = 0.6): Light => ({ k: "cone", ox: o[0], oy: o[1], tx: aim[0], ty: aim[1], w, r: w * 1.3, i, col, beam });
 
@@ -93,10 +95,10 @@ function granite(g: C2, p: Pal, x: number, y: number, w: number, h: number, seed
   g.save(); path(); g.clip();
   // exfoliation sheets (onion-skin arcs parallel to the dome)
   g.strokeStyle = K(p, "rgba(60,52,40,0.32)", "rgba(2,4,10,0.45)"); g.lineWidth = Math.max(1, w * 0.004);
-  for (let k = 1; k < 4; k++) { const f = 1 - k * 0.17; g.beginPath(); g.ellipse(x + (hs(k, seed + 2) - 0.5) * w * 0.1, y + h * 0.05, w / 2 * f, h * f, 0, Math.PI * (1.08 + 0.1 * hs(k, seed + 3)), Math.PI * (1.62 + 0.25 * hs(k, seed + 4))); g.stroke(); }
+  for (let k = 1; k < 3; k++) { const f = 1 - k * 0.09, a0 = Math.PI * (1.2 + 0.25 * hs(k, seed + 3)); g.beginPath(); g.ellipse(x + (hs(k, seed + 2) - 0.5) * w * 0.1, y, w / 2 * f, h * f, 0, a0, a0 + Math.PI * (0.18 + 0.12 * hs(k, seed + 4))); g.stroke(); }
   // joints / cracks
   g.strokeStyle = ink(p); g.lineWidth = Math.max(1.2, w * 0.005);
-  for (let k = 0; k < 2; k++) { let cx = x - w * 0.25 + hs(k, seed + 5) * w * 0.5, cy = y - h * 0.95; g.beginPath(); g.moveTo(cx, cy); for (let j = 0; j < 8; j++) { cx += (hs(j + k * 9, seed + 6) - 0.5) * w * 0.07; cy += h * 0.13; g.lineTo(cx, cy); } g.stroke(); }
+  for (let k = 0; k < 3; k++) { let cx = x - w * 0.3 + hs(k, seed + 5) * w * 0.6, cy = y - h * (0.4 + 0.45 * hs(k, seed + 11)); g.beginPath(); g.moveTo(cx, cy); for (let j = 0; j < 4; j++) { cx += (hs(j + k * 9, seed + 6) - 0.5) * w * 0.08; cy += h * (0.05 + 0.05 * hs(j, seed + k)); g.lineTo(cx, cy); } g.stroke(); }
   // woodcut hatch on the shadow side + shading toward the base, granular speckle (feldspar / biotite)
   g.strokeStyle = K(p, "rgba(50,40,30,0.28)", "rgba(0,0,0,0.3)"); g.lineWidth = Math.max(1, w * 0.004);
   for (let k = 0; k < Math.round(w / 9); k++) { const hx = x + w * 0.05 + k * 9 * 0.6; if (hx > x + w / 2) break; g.beginPath(); g.moveTo(hx, y - h * 1.05); g.lineTo(hx + h * 0.5, y + 4); g.stroke(); }
@@ -269,7 +271,7 @@ function katanya(c: C2, p: Pal, t: number) {
 //    water; [hidup] he lifts his head and his hand moves.
 // =================================================================================================
 const [FOA, FOB] = SHOT_RANGE("found");
-const F_PU = CUE("puncak"), F_LM = CUE("lemah"), F_HI = CUE("hidup");
+const F_PU = snap(CUE("puncak")), F_LM = snap(CUE("lemah")), F_HI = CUE("hidup");
 const ROCK = { x: 790, y: 1185, w: 600, h: 560 };
 const SIGN = { x: 640, y: 690, w: 230, h: 84 };
 const FAZ = { x: 600, y: 1178, h: ADULT }, FR1 = { x: 395, y: 1182, h: ADULT, seed: 71 }, FR2 = { x: 175, y: 1170, h: Math.round(ADULT * 0.96), seed: 72 };
@@ -377,8 +379,8 @@ function drawFoundMed(c: C2, p: Pal, t: number, L: LayerFn) {
 }
 function drawFound(c: C2, p: Pal, _u: number, t: number, L: LayerFn) { if (t < F_LM) drawFoundWide(c, p, t, L); else drawFoundMed(c, p, t, L); }
 function foundLights(_u: number, t: number): Light[] {
-  if (t < F_LM) return [spot(900, -100, 1500, 0.55, SUN), spot(SIGN.x + SIGN.w / 2, SIGN.y + 40, 260, 0.3, NOON), spot(FAZ.x - 60, FAZ.y - 250, 380, 0.3, NOON), spot(200, 1400, 700, 0.2, NOON)];
-  return [spot(800, -100, 1500, 0.55, SUN), spot(FM.x - 160, FM.y - 600, 520, 0.32 + 0.06 * settle(t, F_HI, F_HI + 0.6, 0, 1), NOON), spot(300, 1600, 700, 0.2, NOON)];
+  if (t < F_LM) return [spot(900, -100, 1500, 0.38, SUN), spot(SIGN.x + SIGN.w / 2, SIGN.y + 40, 260, 0.3, NOON), spot(FAZ.x - 60, FAZ.y - 250, 380, 0.3, NOON), spot(200, 1400, 700, 0.2, NOON)];
+  return [spot(800, -100, 1500, 0.38, SUN), spot(FM.x - 160, FM.y - 600, 520, 0.32 + 0.06 * settle(t, F_HI, F_HI + 0.6, 0, 1), NOON), spot(300, 1600, 700, 0.2, NOON)];
 }
 
 // =================================================================================================
@@ -386,7 +388,7 @@ function foundLights(_u: number, t: number): Light[] {
 //    standing behind the bed, the drip stand with its bag; b) [air] close on the drip chamber: one drop falls on the cue.
 // =================================================================================================
 const [WDA, WDB] = SHOT_RANGE("ward");
-const W_AIR = CUE("air");
+const W_AIR = snap(CUE("air"));
 const BED = { x0: 150, x1: 930, top: 1060, floor: 1330 };
 const DRIP = { x: 840, bag: 560 };
 const WAZ = { x: 560, y: BED.top + 16, h: Math.round(ADULT * 0.95) }, WBP = { x: 430, y: 1322, h: Math.round(ADULT * 0.98), seed: 61 };
@@ -547,20 +549,34 @@ function wardLights(_u: number, t: number): Light[] {
 //    ridge in mist (three peaks), blinds, a cup on the sill.
 // =================================================================================================
 const [GDA, GDB] = SHOT_RANGE("guarded");
-const G_KE = CUE("keluarga"), G_DI = CUE("dijaga"), G_SI = CUE("siapa1");
+const G_KE = CUE("keluarga"), G_DI = snap(CUE("dijaga")), G_SI = snap(CUE("siapa1"));
 const GH = Math.round(ADULT * 1.12);
 const GAZ = { x: 500, y: 1240, h: GH, sit: Math.round(GH * 0.27) }, GIBU = { x: 285, y: 1330, h: Math.round(GH * 0.95), seed: 62 }, GBAPA = { x: 110, y: 1335, h: GH, seed: 61 };
 const GWIN = { x0: 640, y0: 470, x1: 1000, y1: 980 };
 function brogaView(g: C2, p: Pal, x0: number, x1: number, yb: number, s: number) {
-  // sky, the three granite-crowned peaks of Broga in a row, oil palms below, mist bands (static part)
-  vgrad(g, yb - 700 * s, yb + 200 * s, [[0, K(p, "#d4dcdc", "#22304e")], [1, K(p, "#f2eee2", "#3a4a70")]], x0, x1);
+  // sky, a far range in haze, the three granite-crowned peaks of Broga in a row (grass hatch, shadow sides, boulders, the worn trail),
+  // oil palm rows at the foot. Static part; mist + clouds are drawn live.
+  vgrad(g, yb - 760 * s, yb + 260 * s, [[0, K(p, "#c8d2d6", "#1e2c4a")], [0.7, K(p, "#ece9de", "#34446a")], [1, K(p, "#f2eee2", "#3a4a70")]], x0, x1);
   const mx = (x0 + x1) / 2, w = x1 - x0;
-  hills(g, yb - 120 * s, 20 * s, 17, K(p, "#c8ccc4", "#2a3858"), [[mx - w * 0.6, w * 0.2, 60 * s]], x0, x1);
-  hills(g, yb - 40 * s, 14 * s, 19, K(p, "#9ea490", "#1e2a46"), [[mx - w * 0.28, w * 0.13, 230 * s], [mx + w * 0.02, w * 0.12, 270 * s], [mx + w * 0.3, w * 0.13, 300 * s]], x0, x1);
-  for (let k = 0; k < 14; k++) { const px = mx + w * (-0.4 + 0.75 * hs(k, 21)), pk = [[-0.28, 230], [0.02, 270], [0.3, 300]][k % 3]; const bx = mx + w * pk[0] + (hs(k, 22) - 0.5) * w * 0.12; void px; g.fillStyle = K(p, "#b4b0a2", "#24304e"); g.beginPath(); g.ellipse(bx, yb - 40 * s - pk[1] * s * 0.92 + hs(k, 23) * 40 * s, (6 + 8 * hs(k, 24)) * s, (4 + 5 * hs(k, 25)) * s, 0, 0, TAU); g.fill(); }
-  g.strokeStyle = K(p, "rgba(160,80,50,0.6)", "rgba(40,26,40,0.6)"); g.lineWidth = 2 * s; g.beginPath(); g.moveTo(mx - w * 0.45, yb - 30 * s); g.quadraticCurveTo(mx - w * 0.3, yb - 160 * s, mx - w * 0.28, yb - 250 * s); g.stroke(); // the trail scar up peak 1
-  for (let r = 0; r < 3; r++) for (let k = 0; k < 30; k++) { const x = x0 + k * w / 26 + (r % 2) * w / 52, y = yb - 10 * s + r * 14 * s; g.fillStyle = K(p, "#6e7a5a", "#121c32"); g.beginPath(); g.ellipse(x, y, 8 * s, 5 * s, 0, 0, TAU); g.fill(); }
-  g.fillStyle = K(p, "#5e6a4a", "#0e1628"); g.fillRect(x0, yb + 20 * s, w, 400 * s);
+  hills(g, yb - 150 * s, 16 * s, 17, K(p, "#cdd2ca", "#2a3858"), [[mx - w * 0.55, w * 0.25, 70 * s], [mx + w * 0.55, w * 0.2, 60 * s]], x0, x1);
+  vgrad(g, yb - 240 * s, yb - 60 * s, [[0, K(p, "rgba(240,238,228,0)", "rgba(52,70,106,0)")], [1, K(p, "rgba(240,238,228,0.7)", "rgba(52,70,106,0.5)")]], x0, x1);
+  const PK: [number, number, number][] = [[mx - w * 0.3, w * 0.12, 200 * s], [mx - w * 0.02, w * 0.11, 245 * s], [mx + w * 0.27, w * 0.12, 285 * s]];
+  const P = (x: number) => { let y = yb - 30 * s - 8 * s * Math.sin(x * 0.02 / s); for (const [px, pw, ph] of PK) y -= ph * Math.exp(-Math.pow((x - px) / pw, 2)); return y; };
+  const path = () => { g.beginPath(); g.moveTo(x0, yb + 300 * s); for (let x = x0; x <= x1; x += 4) g.lineTo(x, P(x)); g.lineTo(x1, yb + 300 * s); g.closePath(); };
+  path(); g.fillStyle = K(p, "#a2a486", "#1e2a46"); g.fill();
+  g.save(); path(); g.clip();
+  // grass hatch (lalang texture) + shadow side of each peak (right flank)
+  for (let k = 0; k < Math.round(w * 1.2); k++) { const x = x0 + hs(k, 301) * w, y = P(x) + 4 * s + Math.pow(hs(k, 302), 1.5) * 360 * s, sl = (hs(k, 305) - 0.5) * 4 * s; g.strokeStyle = hs(k, 303) > 0.5 ? K(p, "rgba(120,122,80,0.35)", "rgba(10,18,34,0.4)") : K(p, "rgba(214,210,170,0.35)", "rgba(52,66,100,0.3)"); g.lineWidth = Math.max(0.8, 1.1 * s); g.beginPath(); g.moveTo(x, y); g.lineTo(x + sl, y - (2 + 3 * hs(k, 304)) * s); g.stroke(); }
+  for (const [px, pw, ph] of PK) { const gr = g.createLinearGradient(px - pw * 0.1, 0, px + pw * 2, 0); gr.addColorStop(0, "rgba(0,0,0,0)"); gr.addColorStop(0.35, K(p, "rgba(60,56,40,0.3)", "rgba(0,0,0,0.3)")); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.fillRect(px - pw * 0.1, P(px) - 10, pw * 2.1, ph + 80 * s);
+    g.strokeStyle = K(p, "rgba(60,56,40,0.25)", "rgba(0,0,0,0.25)"); g.lineWidth = 1; for (let k = 0; k < 20; k++) { const hx = px + pw * 0.1 + k * pw * 0.06; g.beginPath(); g.moveTo(hx, P(hx) + 4); g.lineTo(hx + pw * 0.2, P(hx) + ph * 0.6); g.stroke(); } }
+  g.restore();
+  // granite outcrops along the crests, the worn red trail climbing peak 1 and running along the ridge
+  for (const [px, pw] of PK) for (let k = 0; k < 7; k++) { const bx = px + (hs(k, px) - 0.5) * pw * 1.4, sz = (4 + 8 * hs(k, px + 1)) * s, by = P(bx) + sz * 0.6 + 10 * s * hs(k, px + 2);
+    g.fillStyle = K(p, "#c4beae", "#2c3a5c"); g.beginPath(); g.ellipse(bx, by, sz * 1.1, sz * 0.75, 0, Math.PI, TAU); g.fill(); g.fillStyle = K(p, "rgba(90,84,70,0.45)", "rgba(0,0,0,0.35)"); g.beginPath(); g.ellipse(bx + sz * 0.3, by, sz * 0.8, sz * 0.4, 0, Math.PI, TAU); g.fill(); } // granite outcrops (tiny at this distance)
+  g.strokeStyle = K(p, "rgba(170,100,70,0.45)", "rgba(40,26,40,0.5)"); g.lineWidth = Math.max(1.2, 1.6 * s); g.setLineDash([5 * s, 5 * s]); g.beginPath();
+  for (let x = x0 + w * 0.08; x <= PK[2][0]; x += 6) { const y = P(x) + 22 * s + 4 * s * Math.sin(x * 0.05 / s); x === x0 + w * 0.08 ? g.moveTo(x, y + 60 * s * Math.max(0, (PK[0][0] - x) / (w * 0.12))) : g.lineTo(x, y + 60 * s * Math.max(0, (PK[0][0] - x) / (w * 0.12))); } g.stroke(); g.setLineDash([]);
+  for (let r = 0; r < 3; r++) for (let k = 0; k < 40; k++) { const x = x0 + k * w / 34 + (r % 2) * w / 68, y = yb - 4 * s + r * 13 * s; g.fillStyle = K(p, r % 2 ? "#6e7a5a" : "#5e6a4c", "#121c32"); g.beginPath(); for (let j = 0; j < 5; j++) { const a = -Math.PI * (0.15 + 0.7 * j / 4); g.moveTo(x, y); g.quadraticCurveTo(x + Math.cos(a) * 9 * s, y + Math.sin(a) * 9 * s, x + Math.cos(a) * 12 * s, y + Math.sin(a) * 5 * s); } g.lineWidth = Math.max(1, 2 * s); g.strokeStyle = g.fillStyle as string; g.stroke(); }
+  g.fillStyle = K(p, "#5e6a4a", "#0e1628"); g.fillRect(x0, yb + 26 * s, w, 400 * s);
 }
 function gdBack(g: C2, p: Pal) {
   wardRoom(g, p, GWIN, (q) => brogaView(q, p, GWIN.x0, GWIN.x1, 900, 0.75));
@@ -578,7 +594,7 @@ function gdBack(g: C2, p: Pal) {
 }
 function gdLive(c: C2, p: Pal, t: number) {
   c.save(); c.beginPath(); c.rect(GWIN.x0, GWIN.y0 + 160, GWIN.x1 - GWIN.x0, GWIN.y1 - GWIN.y0 - 160); c.clip();
-  fogBand(c, p, 820, 50, 0.6 * mist(t), t, 11, GWIN.x0, GWIN.x1); fogBand(c, p, 880, 40, 0.5 * mist(t), t, 13, GWIN.x0, GWIN.x1);
+  fogBand(c, p, 820, 50, 0.45, t, 11, GWIN.x0, GWIN.x1); fogBand(c, p, 880, 40, 0.5, t, 13, GWIN.x0, GWIN.x1);
   for (let k = 0; k < 3; k++) bird(c, p, GWIN.x1 - ((t - GDA) * 30 + k * 40) % 400, 680 + k * 12, 6, t * 8 + k, K(p, "#4a4a40", "#0e1626"));
   c.restore();
   { const cx = 230, cy = 520, s = (t * 6) % 360, a = (s / 360) * TAU - Math.PI / 2; c.fillStyle = K(p, "#f4f0e4", "#1a2238"); c.beginPath(); c.arc(cx, cy, 34, 0, TAU); c.fill(); c.strokeStyle = ink(p); c.lineWidth = 3; c.stroke(); c.lineWidth = 2; c.beginPath(); c.moveTo(cx, cy); c.lineTo(cx + Math.cos(a) * 28, cy + Math.sin(a) * 28); c.stroke(); }
@@ -600,7 +616,7 @@ function drawGuardedWide(c: C2, p: Pal, t: number, L: LayerFn) {
   L(1.5); blurFg(c, 10, (c) => { c.fillStyle = K(p, "#4a5a64", "#04070d"); c.fillRect(1020, 0, 120, H); });
 }
 // ---- b) close on his face (side view, eyes down), window glow behind
-const GC_H = 2700, GC = { x: 470, y: 820 + Math.round(0.935 * 2700) };
+const GC_H = 2700, GC = { x: 470, y: 890 + Math.round(0.935 * 2700) };
 function gcBack(g: C2, p: Pal) {
   g.save(); g.filter = "blur(16px)";
   vgrad(g, -PAD, H + PAD, [[0, K(p, "#e2dcc8", "#121a2c")], [1, K(p, "#a8c4b0", "#0c1624")]]);
@@ -620,22 +636,29 @@ function drawGuardedClose(c: C2, p: Pal, t: number, L: LayerFn) {
 }
 // ---- c) the window: Broga's ridge in mist
 function gwBack(g: C2, p: Pal) {
-  brogaView(g, p, -PAD, W + PAD, 1240, 1.6);
-  // inside frame: wall around, blinds at the top, the sill with a cup and a card
-  g.fillStyle = K(p, "#e2dcc8", "#121a2c"); g.fillRect(-PAD, -PAD, W + 2 * PAD, 300); g.fillRect(-PAD, 1360, W + 2 * PAD, H); g.fillRect(-PAD, -PAD, 120, H + 2 * PAD); g.fillRect(1000, -PAD, 300, H + 2 * PAD);
+  // the window frame (the view itself is a separate far layer so mist + clouds can move behind the glass)
+  g.fillStyle = K(p, "#e2dcc8", "#121a2c"); g.beginPath(); g.rect(-PAD, -PAD, W + 2 * PAD, H + 2 * PAD); g.rect(1000, 140, -1040, 1220); g.fill("evenodd");
+  g.fillStyle = K(p, "#a8c4b0", "#0e1a26"); g.fillRect(-PAD, 1560, W + 2 * PAD, 400); g.fillStyle = K(p, "#7a9484", "#0a1420"); g.fillRect(-PAD, 1556, W + 2 * PAD, 8);
   g.strokeStyle = K(p, "#e8e4d8", "#1c2640"); g.lineWidth = 22; g.strokeRect(-40, 140, 1040, 1220); g.lineWidth = 12; g.beginPath(); g.moveTo(480, 140); g.lineTo(480, 1360); g.stroke();
-  g.strokeStyle = ink(p); g.lineWidth = 3; g.strokeRect(-29, 151, 1018, 1198);
+  g.strokeStyle = ink(p); g.lineWidth = 3; g.strokeRect(-29, 151, 1018, 1198); g.strokeRect(-51, 129, 1062, 1242);
   for (let y = 150; y < 470; y += 22) { g.fillStyle = K(p, "#efe9d8", "#1e2840"); g.fillRect(-30, y, 1020, 15); g.fillStyle = K(p, "rgba(80,70,50,0.35)", "rgba(0,0,0,0.4)"); g.fillRect(-30, y + 14, 1020, 3); }
-  g.fillStyle = K(p, "#d8d2c0", "#1a2238"); g.fillRect(-60, 1340, 1140, 40);
+  g.fillStyle = K(p, "#d8d2c0", "#1a2238"); g.fillRect(-60, 1340, 1140, 40); g.strokeStyle = ink(p); g.lineWidth = 2; g.strokeRect(-60, 1340, 1140, 40);
+  // things on the sill: a plastic cup of water, a get-well card, a small bottle of mineral water, a folded towel
   g.fillStyle = K(p, "rgba(220,236,244,0.85)", "rgba(70,90,130,0.6)"); g.beginPath(); g.moveTo(700, 1340); g.lineTo(690, 1240); g.lineTo(770, 1240); g.lineTo(760, 1340); g.closePath(); g.fill(); g.strokeStyle = ink(p); g.lineWidth = 2; g.stroke();
   g.fillStyle = K(p, "rgba(150,190,220,0.6)", "rgba(80,110,160,0.5)"); g.fillRect(696, 1290, 68, 48);
   g.fillStyle = K(p, "#f2d8c0", "#2a2436"); g.save(); g.translate(260, 1340); g.rotate(-0.08); g.fillRect(-50, -90, 100, 90); g.fillStyle = K(p, "#c05a40", "#201828"); g.beginPath(); g.arc(0, -50, 18, 0, TAU); g.fill(); g.restore();
+  g.fillStyle = K(p, "rgba(210,232,244,0.8)", "rgba(70,90,130,0.6)"); g.beginPath(); g.roundRect(850, 1180, 54, 160, 10); g.fill(); g.strokeStyle = ink(p); g.stroke(); g.fillStyle = K(p, "#3a7ac0", "#0e1a34"); g.fillRect(850, 1240, 54, 40); g.fillRect(862, 1160, 30, 22);
+  g.fillStyle = K(p, "#f4f0e4", "#26324c"); g.beginPath(); g.roundRect(420, 1300, 200, 40, 8); g.fill(); g.strokeStyle = ink(p); g.stroke(); g.strokeStyle = K(p, "#b8c8d0", "#1a2440"); g.lineWidth = 4; g.beginPath(); g.moveTo(430, 1316); g.lineTo(610, 1316); g.stroke();
+  // under the sill: socket panel, the call-bell cable, the bed head rail out of focus
+  g.fillStyle = K(p, "#ece8dc", "#1a2238"); g.fillRect(140, 1440, 120, 70); g.strokeStyle = ink(p); g.lineWidth = 2; g.strokeRect(140, 1440, 120, 70); g.fillStyle = K(p, "#5a5048", "#0a0f1a"); for (const x of [170, 230]) { g.fillRect(x - 6, 1462, 4, 14); g.fillRect(x + 4, 1462, 4, 14); }
+  g.strokeStyle = K(p, "#e8e4d8", "#2a3450"); g.lineWidth = 5; g.beginPath(); g.moveTo(200, 1510); g.bezierCurveTo(240, 1620, 120, 1680, 260, 1800); g.stroke();
+  g.save(); g.filter = "blur(10px)"; g.strokeStyle = K(p, "#c8ccd0", "#2a3450"); g.lineWidth = 30; g.beginPath(); g.moveTo(-PAD, 1700); g.lineTo(W + PAD, 1680); g.stroke(); g.lineWidth = 22; g.beginPath(); g.moveTo(-PAD, 1820); g.lineTo(W + PAD, 1810); g.stroke(); g.restore();
 }
 function drawGuardedWin(c: C2, p: Pal, t: number, L: LayerFn) {
-  L(0.6); layer(c, p, "gw:far", -PAD, 300, W + 2 * PAD, 1100, 0.8, (g) => brogaView(g, p, -PAD, W + PAD, 1240, 1.6));
+  L(0.6); layer(c, p, "gw:far", -PAD, -PAD, W + 2 * PAD, 1700, 0.8, (g) => brogaView(g, p, -PAD, W + PAD, 1240, 1.6));
   for (let k = 0; k < 4; k++) cloudPuff(c, p, -200 + ((k * 360 + t * 12) % 1500), 420 + k * 60, 320, 0.55, k + 30);
   kite(c, p, 640 + 120 * Math.cos(t * 0.3), 600 + 40 * Math.sin(t * 0.3), 0.8, t);
-  fogBand(c, p, 1050, 120, 0.8 * mist(t), t, 15); fogBand(c, p, 1180, 90, 0.7 * mist(t), t, 17); fogBand(c, p, 900, 70, 0.4 * mist(t), t, 19);
+  fogBand(c, p, 1080, 130, 0.55, t, 15); fogBand(c, p, 1200, 100, 0.6, t, 17); fogBand(c, p, 930, 80, 0.3, t, 19); // Broga's valley mist (always there in this view)
   L(1); full(c, p, "gw:frame", (g) => gwBack(g, p));
   { const sw = 5 * Math.sin(t * 0.7); c.strokeStyle = K(p, "#e8e4d8", "#2a3450"); c.lineWidth = 3; c.beginPath(); c.moveTo(940, 470); c.quadraticCurveTo(944 + sw, 600, 940 + sw * 1.4, 700); c.stroke(); c.fillStyle = c.strokeStyle as string; c.beginPath(); c.arc(940 + sw * 1.4, 706, 7, 0, TAU); c.fill(); }
   for (let k = 0; k < 3; k++) { const a = t * (0.9 + 0.2 * k) + k * 2; c.fillStyle = K(p, "#1a140e", "#03050a"); c.beginPath(); c.ellipse(300 + k * 200 + Math.cos(a) * 40, 1290 + Math.sin(a * 1.4) * 20, 3, 2, 0, 0, TAU); c.fill(); } // gnats at the glass
@@ -653,7 +676,7 @@ function guardedLights(_u: number, t: number): Light[] {
 //    trail meets a wall of lalang; [berpurdah] the prints END at the grass, the grass still closing as if something just went through.
 // =================================================================================================
 const [INA, INB] = SHOT_RANGE("interview");
-const I_TE = CUE("temu"), I_BU = CUE("budak"), I_BP = CUE("berpurdah");
+const I_TE = snap(CUE("temu")), I_BU = snap(CUE("budak")), I_BP = snap(CUE("berpurdah"));
 const ISTR = 0.7;
 const iph = (t: number) => walkPhase(t) ?? (2 * Math.PI * (t - INA)) / 1.5;
 const IA_H = ADULT, IA_Y = 1215, IA_X0 = 120 - walkDistance(iph(INA), IA_H, { stride: ISTR });
@@ -763,7 +786,7 @@ function drawInterviewClose(c: C2, p: Pal, t: number, L: LayerFn) {
   katanya(c, p, t);
 }
 // ---- c) the prints end at the lalang wall
-const IC_H = Math.round(ADULT * 1.04), IC_Y = 1225, IC_X0 = 20 - walkDistance(iph(I_BU), IC_H, { stride: ISTR });
+const IC_H = Math.round(ADULT * 1.04), IC_Y = 1225, IC_X0 = -60 - walkDistance(iph(I_BU), IC_H, { stride: ISTR });
 const IC_PL = plants(IC_H, ISTR, 0, 12);
 const IC_END = 790; // where the prints stop: the foot of the grass
 const ic_trailY = (x: number) => IC_Y - (x - 540) * 0.015;
@@ -809,7 +832,7 @@ function interviewLights(_u: number, t: number): Light[] {
 //    cloths draped over a line, stirring in a draught; [putih] the cloth glows white.
 // =================================================================================================
 const [CVA, CVB] = SHOT_RANGE("cave");
-const C_GU = CUE("gua"), C_G2 = CUE("gua2"), C_KE = CUE("keluarga2"), C_PU = CUE("putih");
+const C_GU = snap(CUE("gua")), C_G2 = snap(CUE("gua2")), C_KE = snap(CUE("keluarga2")), C_PU = CUE("putih");
 const MOUTH = { x: 600, y: 1160, w: 380, h: 470 };
 const CA_AZ = { x: 205, y: 1290, h: ADULT };
 function mouthPath(g: C2, cx: number, yb: number, w: number, h: number) { g.beginPath(); g.moveTo(cx - w / 2, yb); g.quadraticCurveTo(cx - w * 0.55, yb - h * 0.9, cx - w * 0.1, yb - h); g.quadraticCurveTo(cx + w * 0.4, yb - h * 1.02, cx + w * 0.52, yb - h * 0.55); g.quadraticCurveTo(cx + w * 0.56, yb - h * 0.2, cx + w / 2, yb); g.closePath(); }
@@ -1003,7 +1026,7 @@ export const SHOTS_B: Shot[] = [
     cam: cuts([{ a: GDA, z0: 1.06, z1: 1.12, cx0: 540, cy0: 960, cx1: 520, cy1: 940 }, { a: G_DI, z0: 1.08, z1: 1.26, cx0: 520, cy0: 900, cx1: 500, cy1: 880 }, { a: G_SI, z0: 1.06, z1: 1.16, cx0: 540, cy0: 960, cx1: 560, cy1: 920 }], GDB) },
   { name: "interview", a: INA, b: INB, draw: drawInterview, lights: interviewLights, tint: "red", dust: 0.4,
     amb: (_u, t) => (t < I_TE ? 0.36 : t < I_BU ? 0.4 : 0.34),
-    cam: cuts([{ a: INA, z0: 1.06, z1: 1.12, cx0: 520, cy0: 980, cx1: 560, cy1: 980 }, { a: I_TE, z0: 1.06, z1: 1.1, cx0: 540, cy0: 960 }, { a: I_BU, z0: 1.06, z1: 1.1, cx0: 520, cy0: 980, cx1: 560 }, { a: I_BP, z0: 1.3, z1: 1.5, cx0: 680, cy0: 1080, cx1: IC_END - 40, cy1: 1110 }], INB) },
+    cam: cuts([{ a: INA, z0: 1.06, z1: 1.12, cx0: 520, cy0: 980, cx1: 560, cy1: 980 }, { a: I_TE, z0: 1.06, z1: 1.1, cx0: 540, cy0: 960 }, { a: I_BU, z0: 1.06, z1: 1.1, cx0: 520, cy0: 980, cx1: 560 }, { a: I_BP, z0: 1.32, z1: 1.48, cx0: 740, cy0: 1180, cx1: IC_END - 10, cy1: 1200 }], INB) },
   { name: "cave", a: CVA, b: CVB, draw: drawCave, lights: caveLights, tint: "red", dust: 0.55,
     amb: (_u, t) => (t < C_G2 ? 0.22 : t < C_KE ? 0.2 : 0.24),
     cam: cuts([{ a: CVA, z0: 1.05, z1: 1.08, cx0: 540, cy0: 1000 }, { a: C_GU, z0: 1.08, z1: 1.2, cx0: 540, cy0: 1000, cx1: MOUTH.x - 20, cy1: 960 }, { a: C_G2, z0: 1.06, z1: 1.14, cx0: 540, cy0: 960, cx1: 580, cy1: 920 }, { a: C_KE, z0: 1.18, z1: 1.08, cx0: 560, cy0: 900, cx1: 540, cy1: 940 }], CVB) },
@@ -1011,4 +1034,3 @@ export const SHOTS_B: Shot[] = [
     amb: (_u, t) => (SAX.HOOK_AMB ?? QAMB) + 0.03 * (1 - qz(t)), cam: questionCam },
   { name: "end", a: ENA, b: ENB, draw: (c) => { c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = "#000"; c.fillRect(0, 0, W, H); c.restore(); }, lights: () => [], amb: () => 0, cam: () => ({ z: 1.04, cx: 540, cy: 960, rot: 0 }) },
 ];
-void (null as unknown as SidePose);
