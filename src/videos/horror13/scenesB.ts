@@ -6,7 +6,7 @@
 import { C2, Pal } from "../horror1/paint";
 import {
   Shot, Light, Cam, RGB, SHOT_RANGE, CUE, W, H, TORCH, WARM, MOON, PHONE, HEADLAMP,
-  TL, move, settle, heartPulse, cricketsOn, flick, mist, win,
+  move, settle, walkPhase, heartPulse, cricketsOn, flick, mist, win,
 } from "./types";
 import { lit, fogBand, hash, clamp, lerp, cuts } from "./kit";
 import { penduduk, kawan, mak, polis, phoneHands, sizeFor, walkDistance, SidePose } from "./cast";
@@ -21,8 +21,6 @@ const hs = (i: number, s = 0) => hash(i * 12.9898 + s * 78.233);
 const PAD = 160;
 const ADULT = sizeFor("adult", "wide");
 const POLICE: RGB = [110, 150, 255], PORCH: RGB = [255, 196, 120], SODIUM: RGB = [255, 176, 96];
-/** walk phase synced with the footstep SFX ranges (TL.walks); null outside them (local copy: types.ts has it commented out) */
-const walkPhase = (t: number) => { for (const [a, b, per] of TL.walks) if (t >= a - 0.5 && t < b + 0.5) return (2 * Math.PI * (t - a)) / per; return null; };
 const FONT = (px: number, wt = 700) => `${wt} ${Math.max(4, Math.round(px))}px "DejaVu Sans", Arial, sans-serif`;
 
 // ================================================================= caches (per key + pass + resolution; 2 most recent groups kept)
@@ -619,7 +617,7 @@ function ripple(c: C2, p: Pal, x: number, y: number, t: number, t0: number, r = 
 const ax = (lon: number) => 60 + ((lon - 100.3) / 0.18) * 960, ay = (lat: number) => 560 + ((6.2 - lat) / 0.17) * 900;
 const AS: P2 = [ax(100.367), ay(6.121)], LG: P2 = [ax(100.432), ay(6.098)], MG: P2 = [ax(100.383), ay(6.152)];
 function localMap(g: C2, p: Pal) {
-  g.fillStyle = K(p, "#e6dcc0", "#1e2a44"); g.fillRect(-PAD, -PAD, W + 2 * PAD, H + 2 * PAD);
+  g.fillStyle = K(p, "#cfc4a6", "#1a253e"); g.fillRect(-PAD, -PAD, W + 2 * PAD, H + 2 * PAD);
   g.fillStyle = K(p, "rgba(120,100,70,0.08)", "rgba(0,0,0,0.12)"); for (let k = 0; k < 500; k++) g.fillRect(hs(k, 511) * (W + 2 * PAD) - PAD, hs(k, 512) * (H + 2 * PAD) - PAD, 3, 3);
   // paddy plots: grid of fields with bund lines
   g.strokeStyle = K(p, "rgba(110,130,60,0.45)", "rgba(70,100,90,0.35)"); g.lineWidth = 1.4;
@@ -631,7 +629,7 @@ function localMap(g: C2, p: Pal) {
   for (const [cxy, n, sd] of [[LG, 40, 516], [MG, 30, 517]] as const) { g.fillStyle = K(p, "#8a7a5e", "#3e4a6a"); for (let k = 0; k < n; k++) { const x = cxy[0] + (hs(k, sd) - 0.5) * 170, y = cxy[1] + (hs(k, sd + 1) - 0.5) * 110; g.fillRect(x, y, 10, 8); } }
   // Sungai Kedah (west to Kuala Kedah) + roads
   g.strokeStyle = K(p, "#9ab0b4", "#2c4266"); g.lineWidth = 16; g.beginPath(); g.moveTo(-PAD, ay(6.104)); g.bezierCurveTo(ax(100.33), ay(6.11), ax(100.35), ay(6.13), AS[0], AS[1] + 10); g.bezierCurveTo(ax(100.39), ay(6.115), ax(100.41), ay(6.125), ax(100.45), ay(6.13)); g.lineTo(W + PAD, ay(6.14)); g.stroke();
-  g.strokeStyle = K(p, "#c8b48a", "#4a5678"); g.lineWidth = 8;
+  g.strokeStyle = K(p, "#9a968c", "#3a4460"); g.lineWidth = 6;
   g.beginPath(); g.moveTo(AS[0], -PAD); g.lineTo(AS[0] + 10, H + PAD); g.stroke(); // north-south trunk road
   g.beginPath(); g.moveTo(AS[0], AS[1]); g.quadraticCurveTo(ax(100.405), ay(6.112), LG[0], LG[1]); g.lineTo(W + PAD, LG[1] + 40); g.stroke(); // Jalan Langgar
   g.beginPath(); g.ellipse(AS[0] + 20, AS[1] - 10, 300, 250, 0.1, 0, TAU); g.stroke(); // ring road
@@ -673,7 +671,7 @@ function drawMergong(c: C2, p: Pal, _u: number, t: number, L: LayerFn) {
     mapLabel(c, p, MG[0] + 10, MG[1] - 96, "MERGONG", a2, 32);
   }
 }
-const mergongLights = (_u: number, t: number): Light[] => t < G_CUT ? [spot(540, 960, 1100, 0.5, [235, 225, 210])] : [spot(540, 960, 1100, 0.42, [235, 225, 210]), spot(LG[0], LG[1], 260, 0.2, [255, 120, 90]), spot(MG[0], MG[1], 260, 0.2 * win(t, G_ME, MGB + 1, 0.3), [255, 120, 90])];
+const mergongLights = (_u: number, t: number): Light[] => t < G_CUT ? [spot(540, 960, 1100, 0.5, [235, 225, 210])] : [spot(540, 960, 1100, 0.32, [235, 225, 210]), spot(LG[0], LG[1], 260, 0.2, [255, 120, 90]), spot(MG[0], MG[1], 260, 0.2 * win(t, G_ME, MGB + 1, 0.3), [255, 120, 90])];
 const mergongCam = (_u: number, t: number): Cam => t < G_CUT ? { z: move(t, MGA, G_CUT, 1.0, 1.12), cx: move(t, MGA, G_CUT, 540, kx(100.4)), cy: move(t, MGA, G_CUT, 980, ky(6.1)), rot: 0 }
   : { z: move(t, G_CUT, MGB, 1.02, 1.08), cx: move(t, G_CUT, MGB, 600, 560), cy: 960, rot: 0 };
 
@@ -775,7 +773,7 @@ const jeALights = (t: number): Light[] => [spot(240, 230, 1000, 0.18, MOON), spo
 const JB_W = [{ x0: 200, y: JGY, k: 0.9, seed: 71, who: "kawan" }, { x0: -170, y: JGY + 30, k: 0.95, seed: 72, who: "penduduk" }, { x0: 380, y: JGY - 70, k: 0.6, seed: 73, who: "penduduk" }] as const;
 const JB_PER = 1.2;
 function jbWalker(i: number, t: number) {
-  const M = JB_W[i], h = Math.round(ADULT * M.k), wp = walkPhase(t), ph = (wp ?? (TAU * (t - J_15)) / JB_PER) + i * 0.9, x = M.x0 + walkDistance(Math.max(0, ph - i * 0.9), h, { stride: 0.75 });
+  const M = JB_W[i], h = Math.round(ADULT * M.k), w0 = walkPhase(J_15) ?? 0, wp = walkPhase(t), base = wp ?? w0 + (TAU * (t - J_15)) / JB_PER, ph = base + i * 0.9, x = M.x0 + walkDistance(Math.max(0, base - w0), h, { stride: 0.75 }); // feet synced with the footstep SFX (TL.walks)
   const aim: P2 = [x + 0.9 * h, M.y + 0.08 * h];
   return { M, h, ph, x, aim };
 }
@@ -857,7 +855,7 @@ function softDust(c: C2, p: Pal, t: number) {
 // 5. UNKNOWN (45.09-50.53): a case board under a desk lamp: photos of empty porches, cards with places/dates, red strings, "PUNCA: ?";
 //    a police notebook on the desk; slow pan ending on "PUNCA: ?" at [siasat]; [mengetuk]: back to the inside of a door: one soft knock.
 const [UNA, UNB] = SHOT_RANGE("unknown");
-const U_SI = CUE("siasat"), U_ME = CUE("mengetuk"), U_KN = U_ME + 0.35;
+const U_SI = CUE("siasat"), U_ME = CUE("mengetuk"), U_KN = U_ME + 0.15; // soft knock SFX
 function polaroid(g: C2, p: Pal, x: number, y: number, w: number, rot: number, seed: number, cap: string) {
   g.save(); g.translate(x, y); g.rotate(rot);
   g.fillStyle = K(p, "rgba(30,20,10,0.35)", "rgba(0,0,0,0.5)"); g.fillRect(-w / 2 + 6, -w * 0.6 + 8, w, w * 1.2);
@@ -980,7 +978,7 @@ export const SHOTS_B: Shot[] = [
   { name: "mesej", a: MEA, b: MEB, draw: drawMesej, lights: mesejLights, dust: 0.25, amb: () => 0.16,
     cam: cuts([{ a: MEA, z0: 1.0, z1: 1.06, cx0: 540, cy0: 960, cx1: 540, cy1: 940 }, { a: M_JA, z0: 1.38, z1: 1.46, cx0: 520, cy0: 990, cx1: 525, cy1: 985 }], MEB) },
   { name: "polis", a: POA, b: POB, draw: drawPolis, lights: polisLights, dust: 0.3, tint: "blue", amb: (_u, t) => [0.14, 0.14, 0.16, 0.13][poSec(t)], cam: polisCam },
-  { name: "mergong", a: MGA, b: MGB, draw: drawMergong, lights: mergongLights, dust: 0.15, amb: () => 0.26, cam: mergongCam },
+  { name: "mergong", a: MGA, b: MGB, draw: drawMergong, lights: mergongLights, dust: 0.15, amb: () => 0.2, cam: mergongCam },
   { name: "jerantut", a: JEA, b: JEB, draw: drawJerantut, lights: jerantutLights, dust: 0.3, amb: (_u, t) => [0.12, 0.12, 0.24][jeSec(t)], cam: jerantutCam },
   { name: "unknown", a: UNA, b: UNB, draw: drawUnknown, lights: unknownLights, dust: 0.35, amb: (_u, t) => (t >= U_ME ? (hookDraw ? hookAmb : 0.1) : 0.18), cam: unknownCam },
   { name: "question", a: QUA, b: QUB, draw: drawQuestion, lights: questionLights, dust: 0.3, amb: (_u, t) => (hookDraw ? hookAmb : 0.1) + 0.04 * (1 - qz(t)), cam: questionCam },
