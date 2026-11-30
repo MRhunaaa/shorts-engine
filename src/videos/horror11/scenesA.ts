@@ -302,9 +302,9 @@ function rockBody(k: C2, p: Pal) {
     if (sz > 1.4) { k.fillStyle = LAT3(p); k.beginPath(); k.ellipse(x + sz * 0.2, y + sz * fl * 0.9, sz * 1.1, sz * fl * 0.35, 0, 0, TAU); k.fill(); } }
   // iron nodules (dark, glossy) + fine cracks on the flanks
   for (let i = 0; i < 120; i++) { const x = RX - RW + hash(i * 6.7) * 2 * RW, y = SC(x) + 10 + hash(i * 3.9) * (RBASE - SC(x) - 20); k.fillStyle = LAT2(p); k.beginPath(); k.ellipse(x, y, 2 + 3 * hash(i), (2 + 3 * hash(i)) * (y < RIM(x) ? 0.4 : 0.8), 0, 0, TAU); k.fill(); }
-  if (lit(p)) { k.strokeStyle = "rgba(50,16,6,0.55)"; k.lineWidth = 1.3; k.beginPath(); for (let i = 0; i < 6; i++) { let cx = RX - RW + 40 + hash(i * 5.3) * (2 * RW - 80), cy = RIM(cx) + 10; k.moveTo(cx, cy); for (let j = 0; j < 5; j++) { cx += (hash(i * 9 + j) - 0.5) * 30 + (cx - RX) * 0.05; cy += 22 + 14 * hash(i + j * 3); k.lineTo(cx, cy); } } k.stroke(); }
+  if (lit(p)) { k.strokeStyle = "rgba(50,16,6,0.55)"; k.lineWidth = 1.3; k.beginPath(); for (let i = 0; i < 6; i++) { let cx = RX - RW + 40 + hash(i * 5.3) * (2 * RW - 80), cy = RIM(cx) + 10; if (Math.abs(cx - 545) < 150) continue; k.moveTo(cx, cy); for (let j = 0; j < 5; j++) { cx += (hash(i * 9 + j) - 0.5) * 30 + (cx - RX) * 0.05; cy += 22 + 14 * hash(i + j * 3); k.lineTo(cx, cy); } } k.stroke(); }
   // lichen rosettes (pale, flattened on top) + moss cushions on the crest shoulders, the far flanks and the wet base
-  for (let i = 0; i < 26; i++) { const x = RX - RW + 20 + hash(i * 8.1) * (2 * RW - 40), y = lerp(SC(x) + 8, RBASE - 40, hash(i * 2.3)), top = y < RIM(x); if (Math.abs(x - 545) < 110 && y < 1000) continue;
+  for (let i = 0; i < 26; i++) { const x = RX - RW + 20 + hash(i * 8.1) * (2 * RW - 40), y = lerp(SC(x) + 8, RBASE - 40, hash(i * 2.3)), top = y < RIM(x); if (Math.abs(x - 545) < 150 && y < 1080) continue;
     k.fillStyle = pc(p, `rgba(222,220,190,${0.45 + 0.25 * hash(i)})`, "rgba(50,62,92,0.5)"); const rr = 3 + 6 * hash(i * 3); k.beginPath(); k.ellipse(x, y, rr * 1.3, rr * (top ? 0.4 : 0.85), 0, 0, TAU); k.fill(); }
   const mossAt = (cx: number, cy: number, w: number, h: number, sd: number) => { for (let j = 0; j < 16; j++) { k.fillStyle = j % 3 ? MOSS(p) : MOSS2(p); k.beginPath(); k.ellipse(cx + (hash(sd + j) - 0.5) * w, cy + (hash(sd + j * 1.7) - 0.5) * h, 3 + 6 * hash(sd + j * 2.3), (3 + 6 * hash(sd + j * 2.3)) * 0.6, 0, 0, TAU); k.fill(); } };
   mossAt(300, 950, 70, 30, 1); mossAt(780, 950, 70, 34, 2); mossAt(400, 905, 60, 10, 3); mossAt(690, 900, 70, 12, 4); mossAt(260, 1100, 70, 90, 5); mossAt(820, 1090, 60, 90, 6);
@@ -390,10 +390,10 @@ export function drawSlippersRock(c: C2, p: Pal, L: (d: number) => void, t: numbe
   fogBand(c, p, 1000, 60, (lit(p) ? 0.12 : 0.16) * (0.4 + ms), t * 2.2, 5, 100, 1000);
   if (cr > 0.05) for (let i = 0; i < 4; i++) glowDot(c, 820 + i * 60 + 20 * Math.sin(t + i), 820 + 30 * Math.sin(t * 0.7 + i * 2), 7, 0.35 * cr * (0.5 + 0.5 * Math.sin(t * 1.3 + i * 2)), "214,255,160");
   // foreground: the boulder's foot sinks into wet ferns + grass in shadow (the calm caption band in the close)
-  L(1.25); { const sg = c.createLinearGradient(0, 1000, 0, 1240); sg.addColorStop(0, shade(p, 0)); sg.addColorStop(0.35, shade(p, 0.35)); sg.addColorStop(1, shade(p, 0.6)); c.fillStyle = sg; c.fillRect(150, 1000, 780, 260); }
-  for (let i = 0; i < 9; i++) { const x = 260 + i * 70 + 20 * hash(i * 2.2), Lf = 150 + 90 * hash(i * 3.1) - (Math.abs(x - 545) < 140 ? 40 : 0), a = -Math.PI / 2 + (x < 545 ? 0.45 : -0.45) + (hash(i) - 0.5) * 0.4;
-    fern(c, p, x, 1215, Lf, a, wn * 2.5 * Math.sin(t * 0.8 + i) + 6 * u, i % 2 ? LEAF2(p) : pc(p, "#3c4a26", "#060c18"), 1.6); }
-  grassTufts(c, p, 250, 830, 1150, 1230, 26, 61, 60, t, 0.3 * wn, pc(p, "#56663a", "#08101e"));
+  L(1.25); { c.save(); c.translate(545, 1150); c.scale(1.25, 0.62); const sg = c.createRadialGradient(0, 0, 0, 0, 0, 340); sg.addColorStop(0, shade(p, 0.75)); sg.addColorStop(0.55, shade(p, 0.6)); sg.addColorStop(1, shade(p, 0)); c.fillStyle = sg; c.fillRect(-340, -340, 680, 680); c.restore(); }
+  for (let i = 0; i < 15; i++) { const x = 250 + i * 42 + 16 * hash(i * 2.2), Lf = 170 + 60 * hash(i * 3.1) + (Math.abs(x - 545) < 150 ? 20 : 0), a = -Math.PI / 2 + (x < 545 ? 0.3 : -0.3) + (hash(i) - 0.5) * 0.5;
+    fern(c, p, x, 1222, Lf, a, wn * 2.5 * Math.sin(t * 0.8 + i) + 6 * u, i % 2 ? LEAF2(p) : pc(p, "#3c4a26", "#060c18"), 1.6); }
+  grassTufts(c, p, 250, 830, 1060, 1230, 40, 61, 70, t, 0.3 * wn, pc(p, "#56663a", "#08101e"));
   splashes(c, p, [[330, 1180], [420, 1200], [520, 1190], [640, 1205], [740, 1185], [580, 1220]], t, 0.7, 1.2, 9);
   L(1.3); cached(c, p, "h11a_hk_near", -250, 1800, 1580, 300, 0.5, (k) => hookNear(k, p));
   for (let i = 0; i < 5; i++) fern(c, p, -150 + i * 340, 1960, 300, -Math.PI / 2 + (i % 2 ? 0.8 : -0.8), wn * 4 * Math.sin(t * 0.7 + i) + 10 * u, LEAF2(p), 3);
