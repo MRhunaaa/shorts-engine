@@ -312,6 +312,18 @@ function officeFloor(k: C2, p: Pal) {
   for (let i = 0; i < 6; i++) { k.fillStyle = pc(p, "rgba(220,226,220,0.55)", "rgba(80,100,140,0.4)"); const x = 60 + hash(i * 4.1) * 960, y = 1500 + hash(i * 2.3) * 400; k.beginPath(); k.moveTo(x, y); k.lineTo(x + 40, y + 6); k.lineTo(x + 18, y + 16); k.closePath(); k.fill(); } // louvre glass shards
   { k.save(); k.translate(KT.x + 40, KT.y - 40); k.scale(1, 0.32); const g = k.createRadialGradient(0, 0, 0, 0, 0, KT.w * 0.7); g.addColorStop(0, shade(p, 0.7)); g.addColorStop(1, shade(p, 0)); k.fillStyle = g; k.fillRect(-KT.w, -KT.w, KT.w * 2, KT.w * 2); k.restore(); }
   { const g = k.createLinearGradient(0, 1060, 0, 1500); g.addColorStop(0, shade(p, 0.55)); g.addColorStop(1, shade(p, 0.2)); k.fillStyle = g; k.fillRect(KT.x - KT.w / 2, 1060, KT.w, 660); } // the dark under the table
+  const ink = (w = 2) => { if (lit(p)) { k.strokeStyle = p.ink; k.lineWidth = w; k.stroke(); } };
+  // a folded mengkuang mat with a pillow on it, laid out on the floor under the table (like a bed)
+  { k.save(); k.translate(640, 1560); k.fillStyle = pc(p, "#c8a86a", "#1a2034"); k.beginPath(); k.moveTo(-300, 40); k.lineTo(260, 20); k.lineTo(330, 150); k.lineTo(-250, 180); k.closePath(); k.fill(); ink();
+    k.strokeStyle = pc(p, "rgba(110,80,40,0.55)", "rgba(0,0,0,0.4)"); k.lineWidth = 1.4; k.beginPath(); for (let i = 1; i < 22; i++) { const q = i / 22; k.moveTo(lerp(-300, 260, q), lerp(40, 20, q)); k.lineTo(lerp(-250, 330, q), lerp(180, 150, q)); } for (let j = 1; j < 6; j++) { const q = j / 6; k.moveTo(lerp(-300, -250, q), lerp(40, 180, q)); k.lineTo(lerp(260, 330, q), lerp(20, 150, q)); } k.stroke();
+    k.fillStyle = pc(p, "#a8402e", "#2a1424"); k.beginPath(); k.moveTo(-300, 40); k.lineTo(260, 20); k.lineTo(264, 34); k.lineTo(-296, 54); k.closePath(); k.fill(); // woven red border
+    k.fillStyle = pc(p, "#e8e0cc", "#2a3452"); k.beginPath(); k.ellipse(170, 70, 110, 38, -0.06, 0, TAU); k.fill(); ink(); k.strokeStyle = pc(p, "rgba(120,100,70,0.6)", "rgba(0,0,0,0.4)"); k.lineWidth = 1.2; k.beginPath(); k.moveTo(80, 64); k.quadraticCurveTo(170, 84, 260, 62); k.stroke();
+    k.fillStyle = pc(p, "#7a8aa0", "#18223c"); k.beginPath(); k.moveTo(-200, 70); k.lineTo(40, 62); k.lineTo(70, 150); k.lineTo(-170, 160); k.closePath(); k.fill(); ink(1.6); // a folded batik cloth as a blanket
+    k.strokeStyle = pc(p, "rgba(240,230,200,0.6)", "rgba(80,100,140,0.4)"); k.lineWidth = 2; k.beginPath(); for (let i = 0; i < 7; i++) { k.moveTo(-190 + i * 34, 80); k.quadraticCurveTo(-180 + i * 34, 110, -170 + i * 36, 150); } k.stroke(); k.restore(); }
+  // an old kerosene tin + a rusty bicycle wheel against the wall-side leg, a broken louvre frame, a dead cockroach
+  { k.fillStyle = RUST(p); k.fillRect(70, 1420, 120, 160); k.fillStyle = pc(p, "#6a3a22", "#120c18"); k.fillRect(70, 1420, 120, 16); k.fillRect(150, 1396, 22, 26); k.beginPath(); k.rect(70, 1420, 120, 160); ink(); }
+  { k.strokeStyle = pc(p, "#5a4a3a", "#0a0e1a"); k.lineWidth = 8; k.beginPath(); k.ellipse(960, 1500, 110, 120, 0.1, 0, TAU); k.stroke(); k.lineWidth = 1.5; k.beginPath(); for (let i = 0; i < 16; i++) { const a = (i / 16) * TAU; k.moveTo(960, 1500); k.lineTo(960 + Math.cos(a) * 106, 1500 + Math.sin(a) * 116); } k.stroke(); k.fillStyle = pc(p, "#3a2e22", "#04060c"); k.beginPath(); k.arc(960, 1500, 12, 0, TAU); k.fill(); }
+  { k.save(); k.translate(260, 1800); k.rotate(-0.12); k.fillStyle = pc(p, "#6a6a62", "#10182c"); k.fillRect(0, 0, 240, 12); k.fillRect(0, 60, 240, 12); k.fillRect(0, 0, 12, 72); k.fillRect(228, 0, 12, 72); k.fillStyle = pc(p, "rgba(214,206,186,0.6)", "rgba(40,54,84,0.55)"); k.fillRect(12, 18, 150, 22); k.restore(); }
 }
 export const HOOK_CAM0: Cam = { z: 1.05, cx: 540, cy: 962, rot: 0 };
 export const HOOK_AMB = 0.17;
@@ -344,6 +356,7 @@ export function drawCurryTable(c: C2, p: Pal, L: (d: number) => void, t: number,
   kariTable(c, p, KT.x, KT.y, KT.w, p.fig, { t });
   // ants: a thin line marching from the table edge to plate 2
   c.fillStyle = pc(p, "#1a1210", "#04060c"); for (let i = 0; i < 16; i++) { const q = ((t * 0.05 + i / 16) % 1), x = lerp(KT.x + KT.w * 0.48, PL2[0] + 150, q) + 6 * Math.sin(q * 20), y = lerp(KT_TOP + 6, PL2[1] + 30, q); c.beginPath(); c.ellipse(x, y, 3, 1.6, -0.4, 0, TAU); c.fill(); }
+  { const q = sst(0.5, 5, t % 9), rx = lerp(420, 300, q), ry = lerp(1700, 1640, q) + 4 * Math.sin(t * 6); c.save(); c.translate(rx, ry); c.rotate(-2.7); c.fillStyle = pc(p, "#5a2a12", "#04060c"); c.beginPath(); c.ellipse(0, 0, 14, 7, 0, 0, TAU); c.fill(); c.strokeStyle = c.fillStyle as string; c.lineWidth = 1; c.beginPath(); c.moveTo(14, -2); c.quadraticCurveTo(30, -10, 36, -4 + 3 * Math.sin(t * 4)); c.moveTo(14, 2); c.quadraticCurveTo(30, 8, 36, 6); c.stroke(); c.restore(); }
   // a fly circling over plate 1
   { const a = t * 2.1, fx = PL1[0] + 20 + 60 * Math.cos(a) + 10 * Math.sin(t * 5.3), fy = PL1[1] - 120 + 24 * Math.sin(a * 1.3); c.fillStyle = pc(p, "#1a1410", "#04060c"); c.beginPath(); c.ellipse(fx, fy, 4, 2.6, 0, 0, TAU); c.fill(); c.fillStyle = pc(p, "rgba(240,240,236,0.6)", "rgba(120,140,180,0.4)"); const f = Math.abs(Math.sin(t * 50)); c.beginPath(); c.ellipse(fx - 2, fy - 3 * f, 4, 2, -0.5, 0, TAU); c.ellipse(fx + 2, fy - 3 * f, 4, 2, 0.5, 0, TAU); c.fill(); }
   steam(c, p, PL1[0] + 30, PL1[1] - 30, 110, 300, t + 1.3, 7, 0.5, 3);
@@ -351,7 +364,7 @@ export function drawCurryTable(c: C2, p: Pal, L: (d: number) => void, t: number,
   // the moth: flies in through the broken louvre and lands on the lid rim, then slowly fans its wings
   if (mothT !== undefined && mothT >= 0) { const q = clamp(mothT / 1.6), e = q * q * (3 - 2 * q), sx = 600, sy = 420;
     const mx = lerp(sx, MOTH_LAND[0], e) + 60 * Math.sin(q * Math.PI) * Math.sin(mothT * 3), my = lerp(sy, MOTH_LAND[1], e) - 40 * Math.sin(q * Math.PI);
-    const open = q < 1 ? 0.5 + 0.5 * Math.sin(mothT * 26) : 0.55 + 0.4 * Math.sin((mothT - 1.6) * 1.6); moth(c, p, mx, my, 15, open, q < 1 ? 0.3 * Math.sin(mothT * 5) : -0.3); }
+    const open = q < 1 ? 0.5 + 0.5 * Math.sin(mothT * 26) : 0.55 + 0.4 * Math.sin((mothT - 1.6) * 1.6); moth(c, p, mx, my, 26, open, q < 1 ? 0.3 * Math.sin(mothT * 5) : -0.3); }
   // fireflies starting outside at dusk (through the window), drifting
   if (cr > 0.05) for (let i = 0; i < 3; i++) firefly(c, 360 + i * 160 + 30 * Math.sin(t * 0.4 + i), 640 + 30 * Math.sin(t * 0.6 + i * 2), 0.5 * cr * (0.4 + 0.6 * pos(Math.sin(t * 1.1 + i * 2))));
   // foreground: the near table edge in soft shadow (calm caption band), a cobweb strand across the top-left corner
@@ -362,6 +375,7 @@ export function hookLights(t: number, push = 0): Light[] {
     { k: "cone", ox: 540, oy: 330, tx: 560, ty: 1000, w: 380, r: 980, i: 0.55, col: DUSK, beam: 0.35 },
     { k: "spot", x: 540, y: 480, r: 520, i: 0.55, col: DUSK }, { k: "spot", x: 548, y: 1010, r: 520 - 60 * push, i: 0.5, col: DUSK },
     { k: "spot", x: 940, y: 760, r: 420, i: 0.16 + 0.02 * Math.sin(t * 0.3), col: CLOUD },
+    { k: "spot", x: 620, y: 1620, r: 560, i: 0.26, col: DUSK }, { k: "spot", x: 160, y: 1500, r: 300, i: 0.14, col: DUSK },
   ];
 }
 
@@ -463,7 +477,6 @@ function placeShot(): Shot {
       glowDot(c, 200, 845, 40, lit(p) ? 0.25 : 0.45, "255,210,150");
       for (let i = 0; i < 4; i++) chicken(c, p, 480 + i * 60 + 20 * Math.sin(t * 0.3 + i), 1180 + (i % 2) * 22, 34, t, i, i % 2 ? -1 : 1);
       { c.fillStyle = pc(p, "#6a5240", "#04060c"); c.beginPath(); c.ellipse(150, 970, 18, 10, 0, 0, TAU); c.fill(); c.beginPath(); c.arc(166, 960, 8, 0, TAU); c.fill(); c.strokeStyle = c.fillStyle as string; c.lineWidth = 3; c.beginPath(); c.moveTo(134, 970); c.quadraticCurveTo(122, 960 + 6 * Math.sin(t * 1.2), 126, 950); c.stroke(); }
-      { const q = sst(PA, PB + 1, t), r = ROAD(lerp(1500, 1000, q)), y = lerp(1500, 1000, q), s = 0.25 + 0.75 * (y - 880) / 1040; c.fillStyle = p.fig; c.beginPath(); c.ellipse(r.x - r.w * 0.1, y - 40 * s, 30 * s, 36 * s, 0, 0, TAU); c.fill(); c.beginPath(); c.arc(r.x - r.w * 0.1, y - 90 * s, 12 * s, 0, TAU); c.fill(); c.fillRect(r.x - r.w * 0.1 - 4 * s, y - 10 * s, 8 * s, 14 * s); groundShadow(c, p, r.x - r.w * 0.1, y + 4 * s, 34 * s, 6 * s, 0.4); }
       fogBand(c, p, 905, 40, lit(p) ? 0.3 : 0.32, t, 4);
       L(1.2); grassTufts(c, p, -120, 1200, 1700, 2000, 30, 21, 160, t, 0.4 * br);
       fg(c, p, L, () => { coconut(c, p, -60, 1700, 1500, 0.12, 9, br * 2); }, 7);
@@ -587,7 +600,7 @@ function kebunShot(): Shot {
   const K2 = SAWIT, K3 = PARANG;
   const xA = (t: number) => 170 + walkDistance(kPh(t) - kPh(KA), EW, { age: "elder", stride: K_STR });
   const dB = (t: number) => walkDistance(kPh(t) - kPh(K2), 1.58, { age: "elder", stride: K_STR });
-  const xC = (t: number) => 700 - walkDistance(kPh(t) - kPh(K3), EM, { age: "elder", stride: 0.38 });
+  const xC = (t: number) => 800 - walkDistance(kPh(t) - kPh(K3), EM, { age: "elder", stride: 0.38 });
   return {
     name: "kebun", a: KA, b: KB, dust: 0.5,
     draw: (c, p, u, t, L) => {
@@ -641,14 +654,14 @@ function kebunShot(): Shot {
 
 // ================================================================== 4 GELAP: the light drops fast; [gelap] she stands lost among identical rows → [sesat] high wide: tiny figure, rows every way
 const [GA, GB] = SHOT_RANGE("gelap"), GELAP = CUE("gelap"), SESAT = CUE("sesat");
-const E2: Est = { vx: 540, vy: 330, h: 6, f: 900 };
-const E2_PALMS: PalmQ[] = (() => { const r: PalmQ[] = []; for (let iz = 0; iz < 12; iz++) for (let ix = -9; ix <= 9; ix++) { const Z = 4 + iz * 4.5, X = ix * 4.5 + (iz % 2) * 2.25 + 2.25; if (Math.abs(X) < 1.6 && Math.abs(Z - 13) < 3) continue; r.push({ X: X + (hash(ix * 7 + iz) - 0.5) * 0.4, Z: Z + (hash(ix + iz * 9) - 0.5) * 0.4, seed: 900 + ix * 13 + iz * 3 }); } return r.sort((a, b) => b.Z - a.Z); })();
+const E2: Est = { vx: 540, vy: 330, h: 12, f: 900 };
+const E2_PALMS: PalmQ[] = (() => { const r: PalmQ[] = []; for (let iz = 0; iz < 12; iz++) for (let ix = -9; ix <= 9; ix++) { const Z = 9 + iz * 4.5, X = ix * 4.5 + (iz % 2) * 2.25 + 2.25; if (Math.abs(X) < 2.6 || Math.abs(Z - 15) < 3.2) continue; r.push({ X: X + (hash(ix * 7 + iz) - 0.5) * 0.4, Z: Z + (hash(ix + iz * 9) - 0.5) * 0.4, seed: 900 + ix * 13 + iz * 3 }); } return r.sort((a, b) => b.Z - a.Z); })();
 function e2World(k: C2, p: Pal) {
   const g = k.createLinearGradient(0, -100, 0, 400); g.addColorStop(0, pc(p, "#9c8c8a", "#03060e")); g.addColorStop(1, pc(p, "#d8b49a", "#151c34")); k.fillStyle = g; k.fillRect(-100, -100, 1280, 500);
   const gg = k.createLinearGradient(0, 320, 0, 2020); gg.addColorStop(0, pc(p, "#9a9076", "#111a2c")); gg.addColorStop(1, pc(p, "#7a6a50", "#080c18")); k.fillStyle = gg; k.fillRect(-100, 320, 1280, 1720);
   // crossing harvesting paths (one along Z, one along X) meeting where she stands
   k.fillStyle = pc(p, "#b4a282", "#18233a"); k.beginPath(); { const a = prj(E2, -1, 2), b = prj(E2, -1, 80), c2 = prj(E2, 1, 80), d = prj(E2, 1, 2); k.moveTo(a.x, a.y); k.lineTo(b.x, b.y); k.lineTo(c2.x, c2.y); k.lineTo(d.x, d.y); } k.fill();
-  k.beginPath(); { const a = prj(E2, -60, 12), b = prj(E2, 60, 12), c2 = prj(E2, 60, 14.2), d = prj(E2, -60, 14.2); k.moveTo(a.x, a.y); k.lineTo(b.x, b.y); k.lineTo(c2.x, c2.y); k.lineTo(d.x, d.y); } k.fill();
+  k.beginPath(); { const a = prj(E2, -60, 14), b = prj(E2, 60, 14), c2 = prj(E2, 60, 16), d = prj(E2, -60, 16); k.moveTo(a.x, a.y); k.lineTo(b.x, b.y); k.lineTo(c2.x, c2.y); k.lineTo(d.x, d.y); } k.fill();
   for (let i = 0; i < 900; i++) { const Z = 3 + Math.pow(hash(i * 1.37), 1.4) * 60, X = (hash(i * 2.91) - 0.5) * 2 * Z, a = prj(E2, X, Z); if (a.y > 2030 || a.x < -120 || a.x > 1200) continue; const s = Math.min(16, 0.08 * a.s);
     k.fillStyle = pc(p, hash(i) > 0.5 ? "#8e7550" : "#6e5c40", "#0b1120"); k.beginPath(); k.ellipse(a.x, a.y, s, s * 0.4, hash(i * 3) * 3, 0, TAU); k.fill(); }
   let band = 60;
@@ -674,7 +687,7 @@ function gelapShot(): Shot {
       // B: high wide: rows in every direction, she is a tiny figure at the crossing
       L(1); cached(c, p, "h12a_e2", -100, -100, 1280, 2120, 0.55, (k) => e2World(k, p));
       fogBand(c, p, 400, 120, lit(p) ? 0.3 : 0.36, t, 5); fogBand(c, p, 700, 80, lit(p) ? 0.18 : 0.22, t * 1.4, 8);
-      const P = prj(E2, 0, 13), h = 1.58 * P.s;
+      const P = prj(E2, 0, 15), h = 1.58 * P.s;
       groundShadow(c, p, P.x, P.y + 2, 0.17 * h, 0.02 * h, 0.4);
       makcik(c, p, P.x, P.y, h, p.fig, { dir: Math.sin(t * 1.1) > 0 ? 1 : -1, age: "elder", idle: { t, seed: 7, amount: 0.6 } }, { t, act: "lost", basket: true, dazed: 0.7, seed: 7 });
       for (let i = 0; i < 4; i++) { const q = ((t * 0.1 + i * 0.27) % 1); flyer(c, lerp(-60, 1140, q), 200 + 70 * i + 30 * Math.sin(q * 7 + i), 12, 0.5 + 0.5 * Math.sin(t * 9 + i * 2), pc(p, "#2a2018", "#03050a"), true); }
@@ -712,12 +725,12 @@ function bombaTruck(c: C2, p: Pal, x: number, y: number, L: number) {
   for (const wx of [x, x + L * 0.62]) { c.fillStyle = pc(p, "#1a1a1a", "#02040a"); c.beginPath(); c.arc(wx, y - wr, wr, 0, TAU); c.fill(); c.fillStyle = pc(p, "#8a8a80", "#202a44"); c.beginPath(); c.arc(wx, y - wr, wr * 0.45, 0, TAU); c.fill(); }
   if (lit(p)) { c.strokeStyle = p.ink; c.lineWidth = 2; c.beginPath(); c.moveTo(x - L * 0.18, y - wr * 0.9); c.lineTo(x - L * 0.18, y - h * 0.6); c.lineTo(x + L * 0.4, y - h * 0.6); c.lineTo(x + L * 0.44, y - h); c.lineTo(x + L * 0.66, y - h); c.lineTo(x + L * 0.76, y - h * 0.62); c.lineTo(x + L * 0.82, y - h * 0.56); c.lineTo(x + L * 0.82, y - wr * 0.9); c.stroke(); }
 }
-const TRUCK = { x: 40, y: 1150, L: 520 };
+const TRUCK = { x: 200, y: 1150, L: 560 };
 const beacon = (t: number) => 0.5 + 0.5 * Math.sin(t * 3.1); // slow rotating light bar (calm, no strobe)
 type Walker = { x0: number; y: number; k: number; seed: number; bomba: boolean; d0: number };
 const SE_LINE: Walker[] = [
-  { x0: -60, y: 1170, k: 0.8, seed: 21, bomba: true, d0: 0.3 }, { x0: 180, y: 1190, k: 0.86, seed: 34, bomba: false, d0: 0 },
-  { x0: -260, y: 1215, k: 0.93, seed: 46, bomba: false, d0: 0.6 }, { x0: 60, y: 1245, k: 1, seed: 51, bomba: true, d0: 0.15 }, { x0: -420, y: 1265, k: 1.03, seed: 62, bomba: false, d0: 0.45 },
+  { x0: 300, y: 1170, k: 0.8, seed: 21, bomba: true, d0: 0.3 }, { x0: 60, y: 1190, k: 0.86, seed: 34, bomba: false, d0: 0 },
+  { x0: -200, y: 1215, k: 0.93, seed: 46, bomba: false, d0: 0.6 }, { x0: -430, y: 1245, k: 1, seed: 51, bomba: true, d0: 0.15 }, { x0: -680, y: 1265, k: 1.03, seed: 62, bomba: false, d0: 0.45 },
 ];
 function seWalker(i: number, t: number) { const M = SE_LINE[i], h = Math.round(AW * M.k * 0.82), ph = sPh(t) + M.d0 * TAU, x = M.x0 + walkDistance(sPh(t) - sPh(SA), h, { stride: 0.6 }); const aim: P2 = [x + 0.95 * h + 60 * Math.sin(t * 0.7 + i), M.y + 0.02 * h]; return { M, h, ph, x, aim }; }
 // deep-rows searchers (setup B) in E1 coords: X, Z0, speed, seed
@@ -750,7 +763,7 @@ function searchShot(): Shot {
         const pose = torchPose(P.x, P.y, h, m.X < 0 ? 1 : -1, aim, { walk: ph, stride: 0.5, idle: { t, seed: m.seed, amount: 0.3 } });
         if (i % 2) penyelamat(c, p, P.x, P.y, h, p.fig, pose, { t, seed: m.seed, act: "torch" }); else penduduk(c, p, P.x, P.y, h, p.fig, pose, { t, seed: m.seed, act: "stand" });
         glowDot(c, ...torchLens(P.x, P.y, h, aim), 18, 0.8, "255,236,200"); }
-      { const P = prj(E1, 1.25, 3.3), h = 1.7 * P.s; groundShadow(c, p, P.x, P.y + 3, 0.17 * h, 0.02 * h, 0.45);
+      { const P = prj(E1, 0.75, 3.7), h = 1.7 * P.s; groundShadow(c, p, P.x, P.y + 3, 0.17 * h, 0.02 * h, 0.45);
         penduduk(c, p, P.x, P.y, h, p.fig, { dir: -1, head: -0.1, idle: { t, seed: 88, amount: 0.4 } }, { t, seed: 88, act: "call" }); }
       { const P = prj(E1, 4.4, 12), ox = P.x - 4, oy = P.y - 3.4 * P.s, hd = settle(t, SULUH + 0.4, SULUH + 1.4, 0, 1, 0.05);
         c.fillStyle = palmCol(p, 12); c.beginPath(); c.ellipse(ox, oy, 10, 15, 0, 0, TAU); c.fill(); c.beginPath(); c.ellipse(ox - 2 * hd, oy - 16, 9, 8, 0, 0, TAU); c.fill();
@@ -771,7 +784,7 @@ function searchShot(): Shot {
         return ls;
       }
       for (let i = 0; i < SE_DEEP.length; i++) { const m = SE_DEEP[i], Z = m.Z - m.s * (t - SULUH), P = prj(E1, m.X, Z), h = 1.7 * P.s, a = deepAim(i, t), sd = m.X < 0 ? 1 : -1, aim: P2 = [P.x + Math.cos(a) * h * sd, P.y - 0.3 * h + Math.sin(a) * 0.3 * h], [ox, oy] = torchLens(P.x, P.y, h, aim);
-        ls.push({ k: "cone", ox, oy, tx: ox + sd * Math.cos(a) * 700, ty: oy + Math.sin(a) * 220 + 60, w: 90, r: 900, i: 0.75 * flick(t + i * 1.3), col: TORCH, beam: 0.7 }); }
+        ls.push({ k: "cone", ox, oy, tx: ox + sd * Math.cos(a) * 700, ty: oy + Math.sin(a) * 220 + 60, w: 90, r: 800, i: 0.5 * flick(t + i * 1.3), col: TORCH, beam: 0.7 }); }
       ls.push({ k: "spot", x: 820, y: 170, r: 600, i: 0.25, col: MOON }, { k: "spot", x: 700, y: 1300, r: 500, i: 0.18, col: MOON });
       return ls;
     },
