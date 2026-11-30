@@ -31,6 +31,7 @@ import { Horror12, HORROR12_FRAMES } from "./videos/horror12/Horror12";
 import { CastSheet as H12CastSheet } from "./videos/horror12/CastSheet";
 import { Horror14, HORROR14_FRAMES } from "./videos/horror14/Horror14";
 import { CastSheet as H14CastSheet } from "./videos/horror14/CastSheet";
+import { Horror15, HORROR15_FRAMES } from "./videos/horror15/Horror15";
 import { Horror13, HORROR13_FRAMES } from "./videos/horror13/Horror13";
 const Root: React.FC = () => (<>
   <Composition id="BridgeShort" component={BridgeShort} durationInFrames={BRIDGE_FRAMES} fps={30} width={1080} height={1920} />
@@ -57,6 +58,7 @@ const Root: React.FC = () => (<>
   <Composition id="H12Cast" component={H12CastSheet} durationInFrames={1} fps={30} width={1080} height={1920} />
   <Composition id="Horror14" component={Horror14} durationInFrames={HORROR14_FRAMES} fps={30} width={1080} height={1920} />
   <Composition id="H14Cast" component={H14CastSheet} durationInFrames={1} fps={30} width={1080} height={1920} />
+  <Composition id="Horror15" component={Horror15} durationInFrames={HORROR15_FRAMES} fps={30} width={1080} height={1920} />
   <Composition id="Horror13" component={Horror13} durationInFrames={HORROR13_FRAMES} fps={30} width={1080} height={1920} />
   <Composition id="H8Cast" component={H8CastSheet} durationInFrames={1} fps={30} width={1080} height={1920} />
   <Composition id="TypeSheet" component={TypeSheet} durationInFrames={1} fps={30} width={1080} height={1920} />
