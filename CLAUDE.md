@@ -10,6 +10,7 @@ Remotion project that renders vertical Shorts fully from canvas code. One compos
 - Detail: 40+ small living details per shot at 3 parallax depths with fog between; cache static detail in offscreen canvases per pass (`p.mode`) for render speed; deterministic `hash()` only.
 - Characters are code-drawn (side-view rig in `src/videos/horror2/rig.ts`, cast in `src/videos/horror3/cast.ts`).
 - Big builds: write the contract files first (types.ts, kit.ts, cast.ts signatures, BRIEF.md), then split shots across parallel agents, one file each, each doing QA stills on cue frames; the lead checks sizes, text zones and oddities before the full render.
+- Shorts structure (from analytics, 30 Nov): frame-0 hook text ≤8 words, 40-50 s total, NO spoken place/date line (place in the hook subtitle, date in a header label; line 2 = a new reveal), loop ending = hook frame, open question CTA.
 - True-story episodes: only facts the sources support, documentary voice, never claim the supernatural as fact; list sources.
 
 ## Token-safe workflow (user rule, 2026-11-27): graphify + Obsidian vault on EVERY prompt
