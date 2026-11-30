@@ -149,6 +149,7 @@ for wi, (a, b, per) in enumerate(TL["walks"]):
     while a + k * per / 2 < b: add(sfx, sandal(), a + k * per / 2, 0.18); k += 1
 add(sfx, knock(3, 0.3), C["diketuk"] - 0.2, 0.8)
 add(sfx, knock(3, 0.34, 0.8), C["kalau"] + 2.2, 0.8)
+add(sfx, knock(1, 0.3, 0.6), C["mengetuk"] + 0.15, 0.6)   # one soft knock on [mengetuk]
 bp = TL["breath"]; k = 0
 while bp["from"] + k * bp["period"] < bp["to"]:
     ts = bp["from"] + k * bp["period"]; add(sfx, breath_in(0.9), ts, 0.22); add(sfx, breath_out(1.0), ts + bp["period"] * 0.45, 0.2); k += 1

@@ -234,7 +234,7 @@ const HookCard: React.FC<{ t: number }> = ({ t }) => {
   const big = (txt: string, top: number, size: number, col: string) => <div style={{ position: "absolute", left: 0, right: 0, top, textAlign: "center",
     fontFamily: TITLEF, fontWeight: 900, fontSize: size, lineHeight: 1, color: col, letterSpacing: 2, whiteSpace: "nowrap", textShadow: "0 0 28px rgba(0,0,0,0.9), 0 5px 0 #000" }}>{txt}</div>;
   return <AbsoluteFill style={{ opacity: fin }}>
-    <div style={{ opacity: out1 }}>{big("12:27 PAGI", 320, 150, "#f4ecda")}{big("PINTU DIKETUK", 450, 120, "#d4141a")}</div>
+    <div style={{ opacity: out1 }}>{big("12:27 PAGI", 320, 150, "#f4ecda")}{big("PINTU DIKETUK", 455, 100, "#d4141a")}</div>
     {t >= CUE("cctvHook") - 0.05 && <Stamp text="CCTV: TIADA SESIAPA" size={70} t0={CUE("cctvHook") - 0.05} t={t} top={430} />}
     <div style={{ position: "absolute", left: 0, right: 0, top: 660, textAlign: "center", opacity: out1, fontFamily: TYPE, fontWeight: 700, fontSize: 30, letterSpacing: 6, color: "#efe6cf", textShadow: "0 0 14px #000" }}>ALOR SETAR · KISAH BENAR</div>
   </AbsoluteFill>;

@@ -19,7 +19,7 @@ export const heartPulse = (t: number) => {
   return g(q, 0.07) + 0.6 * g(q - 0.22, 0.07);
 };
 /** walk phase synced with the footstep SFX (a step lands every period/2 from the range start, i.e. when sin(phase) crosses 0);
- *  null outside every walk range in TL.walks. Use it as SidePose.walk for Mak Yah walking in the plantation (kebun shot) and the search line (search shot).
+ *  null outside every walk range in TL.walks. Use it as SidePose.walk for Mak Yah walking in the plantation (kebun shot) and the search line (search shot). */
 export const walkPhase = (t: number) => {
   for (const [a, b, p] of TL.walks) if (t >= a - 0.5 && t < b + 0.5) return (2 * Math.PI * (t - a)) / p;
   return null;
