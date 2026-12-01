@@ -19,7 +19,7 @@ shots = [[n, bounds[i], bounds[i + 1]] for i, n in enumerate(names)] + [["end", 
 cues = {k: r(v) for k, v in {
   "tempahan": at("tempahan"), "jantung": at("jantung"), "kubur": at("kubur"), "wanita": at("wanita"), "baju": at("baju"), "bertudung": at("bertudung"),
   "langsung": at("langsung"), "cerita": at("cerita"), "ahsan": at("ahsan"), "tertidur": at("tertidur"), "kereta": at("kereta"), "pending": at("pending"),
-  "sunyi": at("sunyi"), "gelap": at("gelap"), "sampai": at("sampai"), "toleh": at("toleh"), "kosong": at("kosong"), "duit": at("duit"),
+  "sunyi": at("sunyi"), "gelap": at("gelap", 2), "sampai": at("sampai"), "toleh": at("toleh"), "kosong": at("kosong"), "duit": at("duit"),
   "satu2": at("satu", 2), "dua": at("dua"), "syiling": at("syiling"), "wangi": at("wangi"), "gambar": at("gambar"), "percaya": at("percaya"),
   "ragu": at("ragu-ragu"), "kalau": at("kalau"), "ambil2": at("ambil", 2), "komen": at("komen"), "smash": smash}.items()}
 tl = {
