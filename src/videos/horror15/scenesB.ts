@@ -954,7 +954,7 @@ function chain(shots: Shot[]): Shot[] {
   };
   return shots.map((s) => {
     if (s.name === "end" || s.name === "scent" || s.name === "viral") return s;
-    const cutAt = snap(s.a);
+    const cutAt = (Math.floor(s.a * 30 + 0.25) + 0.5) / 30; // just after the frame whose sub-frames (f +- 0.25) straddle s.a
     const pick = (t: number) => (t < cutAt ? prevOf(s.a) : undefined);
     return {
       ...s,
