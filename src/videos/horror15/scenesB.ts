@@ -631,7 +631,7 @@ const [SCA, SCB] = SHOT_RANGE("scent");
 const S_WA = CUE("wangi");
 const SC_WS: P2[] = [[60, 330], [1020, 330], [1060, 1000], [20, 1000]];
 const SC_OUT: Out = { x0: -PAD - 60, x1: W + PAD + 60, y0: 300, y1: 1010, hz: 800, lamp: [150, 450], tree: [640, 900], treeS: 620, rows: 5, s0: 30, seed: 11 };
-const PETAL: P2 = [470, 1066];
+const PETAL: P2 = [470, 1040];
 function scInterior(g: C2, p: Pal) {
   g.fillStyle = TRIM(p, 0); g.fillRect(-PAD, -PAD, W + 2 * PAD, H + 2 * PAD);
   vgrad(g, -PAD, 335, [[0, ROOF(p)], [1, K(p, "#766c5a", "#080d18")]]); perforation(g, p, -PAD, W + PAD, -PAD, 300);
@@ -685,7 +685,7 @@ function drawScent(c: C2, p: Pal, _u: number, t: number, L: LayerFn) {
   L(1.2);
   for (let k = 0; k < 11; k++) {
     const x = 540 + 460 * Math.sin(t * (0.09 + 0.02 * k) + k * 1.7), y = 360 + k * 70 + 60 * Math.sin(t * 0.13 + k * 2.3), r = 200 + 70 * hs(k, 90);
-    const a = (0.045 + 0.075 * wv) * (0.7 + 0.3 * Math.sin(t * 0.4 + k));
+    const a = (0.06 + 0.1 * wv) * (0.7 + 0.3 * Math.sin(t * 0.4 + k));
     const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, K(p, `rgba(255,230,196,${a * 1.6})`, `rgba(150,110,80,${a})`)); g.addColorStop(1, "rgba(0,0,0,0)"); c.fillStyle = g; c.fillRect(x - r, y - r, 2 * r, 2 * r);
   }
   // fine motes catching the dome light
@@ -701,7 +701,7 @@ function scentLights(_u: number, t: number): Light[] {
 }
 const scentCam = (_u: number, t: number): Cam => {
   const k = move(t, S_WA - 0.2, SCB + 0.3, 0, 1);
-  return { z: move(t, SCA, S_WA, 1.06, 1.1) + 0.24 * k, cx: lerp(540, PETAL[0] + 40, k), cy: lerp(900, PETAL[1] - 80, k), rot: 0 };
+  return { z: move(t, SCA, S_WA, 1.06, 1.1) + 0.24 * k, cx: lerp(540, PETAL[0] + 40, k), cy: lerp(900, PETAL[1] - 110, k), rot: 0 };
 };
 
 // =================================================================================================
