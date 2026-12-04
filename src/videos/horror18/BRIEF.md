@@ -12,7 +12,7 @@ Frame 0 = strong MOVING image, subject in y 760-1100. The engine draws the hook 
 - He told villagers he was looked after ("dijaga") by a woman the whole time (katanya). **Do not imply dementia or illness. Keep him unnamed; no face detail** (simple rig, elderly, kopiah or cap, kain pelikat/sarong).
 
 ## NEVER DRAW
-No woman, no figure, no silhouette, no ghost. The device is ABSENCE: a second dent in the grass beside where he sat, a folded kain batik draped over a branch near him, a small oil lamp/pelita? (no: nothing that invents facts; keep to a soft warm glow in the scrub at night that we never explain, and grass bending), a gentle hand-shaped light? NO. Just: grass parted, a sheltered nest-like spot, a warm low light that fades when the searchers' torches approach.
+No woman, no figure, no silhouette, no ghost, no hand, no objects that would invent facts (no cloth, no lamp, no food). The device is ABSENCE only: a second pressed-down spot in the grass beside where he sits, grass bending as if someone just moved, and a soft unexplained warm glow in the scrub at night that fades when the searchers' torches come near.
 
 ## Cast (`./cast`: horror8 + horror11/12)
 The old man = `penduduk(..., { old: true })` (elderly); villagers = `penduduk`/`kawan`; Bomba/APM = `penyelamat`; family = `keluarga`/`mak`. For seated/weak: the rig seated posture as in horror16/scenesB (`found`).
