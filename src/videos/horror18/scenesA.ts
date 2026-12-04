@@ -78,6 +78,7 @@ export function glowDot(c: C2, x: number, y: number, r: number, a: number, rgb =
 export function lowGlow(c: C2, x: number, y: number, rx: number, ry: number, a: number, rgb = "255,196,140") {
   if (a <= 0.003) return; c.save(); c.translate(x, y); c.scale(1, ry / rx); glowDot(c, 0, 0, rx, a, rgb); c.restore();
 }
+export const lowGlowA = (c: C2, x: number, y: number, rx: number, ry: number, a: number) => lowGlow(c, x, y, rx, ry, a, "255,236,200");
 export function puff(c: C2, p: Pal, x: number, y: number, r: number, a: number, lcol = "226,220,206", dcol = "96,104,124") {
   if (a <= 0.003) return; const col = lit(p) ? lcol : dcol, g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(${col},${clamp(a)})`); g.addColorStop(0.6, `rgba(${col},${clamp(a * 0.5)})`); g.addColorStop(1, `rgba(${col},0)`);
   c.fillStyle = g; c.fillRect(x - r, y - r, 2 * r, 2 * r);
@@ -586,7 +587,18 @@ function drawCaller(c: C2, p: Pal, t: number, L: LayerFn) {
   L(0.4); cachedBlur(c, p, "h18_cl_far", -400, -200, 2800, 1400, 0.35, 5, (k) => snFar(k, p));
   fogBand(c, p, 980, 110, (lit(p) ? 0.4 : 0.46) * (0.5 + ms), t, 4, -300, 1400);
   L(0.7); cached(c, p, "h18_cl_mid", -300, -300, 1700, 1500, 0.4, (k) => { for (let i = 0; i < 7; i++) rubberTree(k, p, -200 + i * 220 + 50 * hash(i), 1150, -300, 30 + 10 * hash(i), (hash(i) - 0.5) * 0.03, 6100 + i * 7); for (let i = 0; i < 60; i++) lalang(k, p, -300 + hash(i * 2.1) * 1700, 1150 + hash(i) * 20, 100 + 60 * hash(i * 3), (hash(i * 5) - 0.5) * 0.5, 6200 + i, GRASS(p, i), 1.8, 0.5); });
-  L(0.85); cached(c, p, "h18_cl_gnd", -300, 1120, 1700, 1000, 0.4, (k) => { const g = k.createLinearGradient(0, 1120, 0, 2120); g.addColorStop(0, pc(p, "#6a6440", "#0a1222")); g.addColorStop(1, pc(p, "#3a3420", "#02040a")); k.fillStyle = g; k.fillRect(-300, 1120, 1700, 1000); litter(k, p, -300, 1400, 1140, 2100, 700, 6500, 1.6); for (let i = 0; i < 50; i++) lalang(k, p, -300 + hash(i * 3.9) * 1700, 1180 + hash(i * 1.9) * 800, 80 + 90 * hash(i), (hash(i * 5) - 0.5) * 0.6, 6600 + i, GRASS(p, i), 2, 0.5); for (let i = 0; i < 12; i++) resam(k, p, -300 + hash(i * 6.3) * 1700, 1250 + hash(i * 2.1) * 700, 160 + 80 * hash(i), 0, 6700 + i, FERN(p, i), 2); });
+  // ground in 3 depths: far floor (fades in under the mist, no hard horizon), mid floor with roots + lalang, near floor (below)
+  L(0.8); cached(c, p, "h18_cl_gnd", -300, 1040, 1700, 1100, 0.45, (k) => {
+    const g = k.createLinearGradient(0, 1040, 0, 2140); g.addColorStop(0, pc(p, "rgba(110,104,70,0)", "rgba(12,20,36,0)")); g.addColorStop(0.08, pc(p, "#6e6844", "#0c1426")); g.addColorStop(0.5, pc(p, "#5a5436", "#080e1c")); g.addColorStop(1, pc(p, "#3a3420", "#03050b")); k.fillStyle = g; k.fillRect(-300, 1040, 1700, 1100);
+    litter(k, p, -300, 1400, 1110, 2120, 900, 6500, 1.6);
+    for (let i = 0; i < 12; i++) root(k, p, -300 + hash(i * 3.1) * 1700, 1150 + hash(i * 1.7) * 700, -300 + hash(i * 5.3) * 1700, 1200 + hash(i * 2.9) * 800, 3 + 6 * hash(i), 6800 + i);
+    for (let i = 0; i < 90; i++) lalang(k, p, -300 + hash(i * 3.9) * 1700, 1110 + Math.pow(hash(i * 1.9), 0.8) * 960, 70 + 110 * hash(i), (hash(i * 5) - 0.5) * 0.6, 6600 + i, GRASS(p, i), 2, 0.5);
+    for (let i = 0; i < 18; i++) resam(k, p, -300 + hash(i * 6.3) * 1700, 1180 + hash(i * 2.1) * 860, 150 + 110 * hash(i), 0, 6700 + i, FERN(p, i), 2);
+  });
+  fogBand(c, p, 1100, 110, (lit(p) ? 0.36 : 0.42) * (0.5 + ms), t * 0.9, 5, -300, 1400); // ground mist over the far floor line
+  // torch spill pooling on the ground where the beams land (dark pass soft pools; the light map adds the rest)
+  if (DK(p)) for (let k2 = 0; k2 < 2; k2++) { const a = callerAim(t, k2); lowGlowA(c, a[0], a[1] + 260, 260, 60, 0.12); }
+  for (let i = 0; i < 10; i++) { const x = -120 + i * 140 + 30 * hash(i * 9), y = 1250 + 120 * hash(i * 4); lalang(c, p, x, y, 120 + 60 * hash(i), 0.14 * Math.sin(t * 0.9 + i) * (0.5 + g0), 6850 + i, GRASS(p, i + 1), 2, 0.6); }
   L(0.7);
   // far torch carriers as glows moving between the trunks
   if (DK(p)) for (let i = 0; i < 4; i++) { const x = fmod(200 + i * 300 + (t - S_IN) * 40, 1500) - 200; glowDot(c, x, 1010 + 10 * i, 22, 0.6, "255,236,200"); }
@@ -597,11 +609,14 @@ function drawCaller(c: C2, p: Pal, t: number, L: LayerFn) {
   for (let m = 0; m < 6; m++) { const a = t * (1.2 + 0.2 * m) + m * 2; moth(c, p, 760 + Math.cos(a) * 120, 820 + Math.sin(a * 1.3) * 90, 5, 0.5 + 0.5 * Math.sin(t * 22 + m), Math.sin(a) * 0.6); }
   for (let i = 0; i < 3; i++) fallLeaf(c, p, t, i + 70, 0, 1080, 200, 1500, 6, 26);
   fogBand(c, p, 1450, 90, (lit(p) ? 0.18 : 0.24) * (0.5 + ms), t * 0.8, 9, -300, 1400);
+  fogBand(c, p, 1720, 110, (lit(p) ? 0.14 : 0.2) * (0.5 + ms), t * 0.6, 13, -300, 1400);
+  L(1.15); cached(c, p, "h18_cl_near", -300, 1500, 1700, 640, 0.4, (k) => { for (let i = 0; i < 40; i++) lalang(k, p, -300 + hash(i * 2.7) * 1700, 1760 + hash(i * 1.3) * 340, 160 + 120 * hash(i), (hash(i * 3) - 0.5) * 0.5, 7000 + i, pc(p, "#5a5630", "#03060e"), 2.6, 0.6, 8); for (let i = 0; i < 8; i++) resam(k, p, -300 + hash(i * 5.1) * 1700, 1820 + hash(i * 2.3) * 260, 240 + 100 * hash(i), 0, 7050 + i, pc(p, "#3e4c22", "#02050c"), 2.4); });
   L(1.3); for (let i = 0; i < 12; i++) lalang(c, p, -60 + i * 100, 1900 + 40 * hash(i), 300 + 140 * hash(i), 0.1 * Math.sin(t * 0.8 + i) * (0.5 + g0), 6300 + i, pc(p, "#4e4e28", "#02050c"), 3, 0.6, 8);
   fg(c, p, L, () => { lalang(c, p, 1120, 1900, 900, -0.3 + 0.05 * Math.sin(t * 0.6), 6401, p.fig, 9, 0, 5); }, 9);
 }
 const callerAim = (t: number, k: number): P2 => [620 + 380 * Math.sin(t * 0.5 + k * 2.4), 1000 + 120 * Math.sin(t * 0.4 + k)];
-const callerLights = (t: number): Light[] => [spot(800, 160, 900, 0.1, MOON), cone([-200, 900], callerAim(t, 0), 120, 0.7 * flick(t), TORCH, 0.9), cone([1300, 940], callerAim(t, 1), 110, 0.65 * flick(t + 2), TORCH, 0.9), spot(CALLER.x + 60, CALLER.y - 0.85 * CALLER.h, 300, 0.32, TORCH)];
+const callerLights = (t: number): Light[] => [spot(800, 160, 900, 0.1, MOON), cone([-200, 900], callerAim(t, 0), 120, 0.7 * flick(t), TORCH, 0.9), cone([1300, 940], callerAim(t, 1), 110, 0.65 * flick(t + 2), TORCH, 0.9), spot(CALLER.x + 60, CALLER.y - 0.85 * CALLER.h, 300, 0.32, TORCH),
+  ...[0, 1].map((k) => { const a = callerAim(t, k); return spot(a[0], a[1] + 260, 360, 0.22 * flick(t + 2 * k), TORCH); }), spot(540, 1500, 900, 0.07, MOON), spot(760, 1760, 420, 0.1, TORCH)];
 
 // ------------------------------------------------------------------ TOP-DOWN MAP (search [kilometer] + scenesB "near"): woodcut paper map
 // world coords: the house at MAP.house, the 2 km ring radius MAP.R, the find spot 500 m outside the ring (R * 1.25 from the house).
