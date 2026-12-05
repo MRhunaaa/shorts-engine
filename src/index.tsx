@@ -37,6 +37,8 @@ import { Horror17, HORROR17_FRAMES } from "./videos/horror17/Horror17";
 import { Horror18, HORROR18_FRAMES } from "./videos/horror18/Horror18";
 import { Horror19, HORROR19_FRAMES } from "./videos/horror19/Horror19";
 import { Horror20, HORROR20_FRAMES } from "./videos/horror20/Horror20";
+import { Horror21, HORROR21_FRAMES } from "./videos/horror21/Horror21";
+import { Horror22, HORROR22_FRAMES } from "./videos/horror22/Horror22";
 import { Horror13, HORROR13_FRAMES } from "./videos/horror13/Horror13";
 const Root: React.FC = () => (<>
   <Composition id="BridgeShort" component={BridgeShort} durationInFrames={BRIDGE_FRAMES} fps={30} width={1080} height={1920} />
@@ -69,6 +71,8 @@ const Root: React.FC = () => (<>
   <Composition id="Horror18" component={Horror18} durationInFrames={HORROR18_FRAMES} fps={30} width={1080} height={1920} />
   <Composition id="Horror19" component={Horror19} durationInFrames={HORROR19_FRAMES} fps={30} width={1080} height={1920} />
   <Composition id="Horror20" component={Horror20} durationInFrames={HORROR20_FRAMES} fps={30} width={1080} height={1920} />
+  <Composition id="Horror21" component={Horror21} durationInFrames={HORROR21_FRAMES} fps={30} width={1080} height={1920} />
+  <Composition id="Horror22" component={Horror22} durationInFrames={HORROR22_FRAMES} fps={30} width={1080} height={1920} />
   <Composition id="Horror13" component={Horror13} durationInFrames={HORROR13_FRAMES} fps={30} width={1080} height={1920} />
   <Composition id="H8Cast" component={H8CastSheet} durationInFrames={1} fps={30} width={1080} height={1920} />
   <Composition id="TypeSheet" component={TypeSheet} durationInFrames={1} fps={30} width={1080} height={1920} />
