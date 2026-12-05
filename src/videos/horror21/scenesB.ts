@@ -51,9 +51,9 @@ function drawPrayer(c: C2, p: Pal, _u: number, t: number, L: LayerFn) {
     [[760, 1880, 900, 2], [500, 1970, 1030, 1], [210, 2060, 1152, 0]].forEach(([x, y, Hh, i]) => {
       const W2 = (fx: number, fy: number): P2 => [x + fx * Hh, y - fy * Hh], dl = 0.12 * i;
       const rr = clamp(r - dl * 0.3);
-      worker(c, p, x, y, Hh, { dir: 1, head: 0.32 + 0.015 * Math.sin(t * 0.5 + i), eye: 0.85, gripF: "open", gripB: "open", curlF: 0.4, curlB: 0.4,
-        reachF: [lerp(W2(0.07, 0.5)[0], W2(0.085, 0.725)[0], rr), lerp(W2(0.07, 0.5)[1], W2(0.085, 0.725)[1], rr)],
-        reachB: [lerp(W2(0.08, 0.49)[0], W2(0.075, 0.715)[0], rr), lerp(W2(0.08, 0.49)[1], W2(0.075, 0.715)[1], rr)], idle: { t, seed: 420 + i, amount: 0.15 } }, t, 420 + i, { hat: i + 1, vest: i });
+      worker(c, p, x, y, Hh, { dir: 1, head: 0.32 + 0.015 * Math.sin(t * 0.5 + i), eye: 0.85, gripF: "open", gripB: "open", curlF: 0.75, curlB: 0.75,
+        reachF: [lerp(W2(0.07, 0.5)[0], W2(0.06, 0.6)[0], rr), lerp(W2(0.07, 0.5)[1], W2(0.06, 0.6)[1], rr)],
+        reachB: [lerp(W2(0.08, 0.49)[0], W2(0.055, 0.595)[0], rr), lerp(W2(0.08, 0.49)[1], W2(0.055, 0.595)[1], rr)], idle: { t, seed: 420 + i, amount: 0.15 } }, t, 420 + i, { hat: i + 1, vest: i });
     });
   }
   // living: dust motes in the shafts, drifting leaves, a butterfly, gnats, dew glints on the grass
