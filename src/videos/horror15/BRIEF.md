@@ -1,6 +1,6 @@
 # Horror 15 "Tempahan Tengah Malam" (Tinta Suluh 12): brief for every agent (QUALITY v2 + analytics rules)
 
-Project root: `/home/user/karakter/shorts-engine`. Video folder: `src/videos/horror15/`. Composition `Horror15` (1080x1920, 30 fps, 44.09 s = 1323 frames). Narration: Brian (Malay). General engine rules: `src/videos/horror8/BRIEF.md`. Latest technique (loop helper, hook frame, typography, caching, sub-frame-safe cuts): `src/videos/horror14/scenesA.ts` / `scenesB.ts` (read both first). A car exists in `../horror8/cast` (`kereta`, side view) and phone hands (`phoneHands`); the night-road and town technique is in `../horror13/scenesA.ts`.
+Project root: `.` (repo root). Video folder: `src/videos/horror15/`. Composition `Horror15` (1080x1920, 30 fps, 44.09 s = 1323 frames). Narration: Brian (Malay). General engine rules: `src/videos/horror8/BRIEF.md`. Latest technique (loop helper, hook frame, typography, caching, sub-frame-safe cuts): `src/videos/horror14/scenesA.ts` / `scenesB.ts` (read both first). A car exists in `../horror8/cast` (`kereta`, side view) and phone hands (`phoneHands`); the night-road and town technique is in `../horror13/scenesA.ts`.
 
 ## Analytics rules (these decide views)
 - Frame 0 = strong, MOVING image, subject in y 760-1100 (the engine draws hook text "DESTINASI: / KUBUR" at y 300-600, then the stamp "SIAPA PENUMPANGNYA?", and "KUCHING · KISAH PEMANDU E-HAILING" at y 660).
@@ -43,8 +43,8 @@ Car interior: dashboard vents, odometer glow, hanging air-freshener tree, tissue
 
 ## Rules for parallel work
 - Edit ONLY your own file (scenesA.ts or scenesB.ts). Do not touch types.ts, kit.ts, cast.ts, Horror15.tsx, timeline.json, words.ts, scenes.ts, index.tsx or the other agent's file. Need a helper? Write it in your own file. B imports the loop helper from `./scenesA` via namespace import with a fallback.
-- Typecheck: `cd /home/user/karakter/shorts-engine && npx tsc --noEmit 2>&1 | grep horror15`.
-- QA stills: `cd /home/user/karakter/shorts-engine && BROWSER=/opt/pw-browsers/chromium COMP=Horror15 node scripts/bridge-stills.mjs out/horror15/<you>_ "f1,f2,f3" 0.5` (frame = seconds × 30; ≤ 6 frames per call). **A full render of another video is running on the same CPU: keep stills few (≤ 4 rounds of ≤ 6), expect them to be slower.** Contact sheet: `python3 -I scripts/sheet.py out/horror15/<you>_ out/horror15/<you>_sheet.jpg`. LOOK at your stills and fix: sizes, text-zone overlap (labels y 200-430 left, captions y 1110-1460 centre, beat stamps around y 470), stray lines, empty areas, anything that could read as a person/ghost in the car.
+- Typecheck: `cd . && npx tsc --noEmit 2>&1 | grep horror15`.
+- QA stills: `cd . && BROWSER=/opt/pw-browsers/chromium COMP=Horror15 node scripts/bridge-stills.mjs out/horror15/<you>_ "f1,f2,f3" 0.5` (frame = seconds × 30; ≤ 6 frames per call). **A full render of another video is running on the same CPU: keep stills few (≤ 4 rounds of ≤ 6), expect them to be slower.** Contact sheet: `python3 -I scripts/sheet.py out/horror15/<you>_ out/horror15/<you>_sheet.jpg`. LOOK at your stills and fix: sizes, text-zone overlap (labels y 200-430 left, captions y 1110-1460 centre, beat stamps around y 470), stray lines, empty areas, anything that could read as a person/ghost in the car.
 - Put in-shot hard cuts on half-frame boundaries (see horror14 scenesB) so the sub-frame motion blur doesn't double-expose the cue frame.
 - Never run a full render. Never kill node/chrome processes you didn't start.
 - Final report (short): what you built, detail list per shot, cue sync, sheet path, s/still, known issues.

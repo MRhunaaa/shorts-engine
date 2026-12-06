@@ -1,6 +1,6 @@
 # Horror 04 "Ikut Budak" (Tinta Suluh 01): brief for every agent
 
-Project root: `/home/user/karakter/shorts-engine` (Remotion, Linux container, 4 CPU threads shared by everyone). Video folder: `src/videos/horror4/`.
+Project root: `.` (repo root) (Remotion, Linux container, 4 CPU threads shared by everyone). Video folder: `src/videos/horror4/`.
 Composition `Horror4` (1080x1920, 30 fps, 70.5 s = 2115 frames). Cast QA composition `H4Cast`. Narration is in **Bahasa Melayu**.
 
 ## The story (TRUE, documentary; do not invent facts on screen)
@@ -44,7 +44,7 @@ C (scenesC.ts):
 
 ## Rules for parallel work
 - Edit ONLY your own files (named in your task). Do not touch types.ts, kit.ts, Horror4.tsx, timeline.json, words.ts, scenes.ts, index.tsx or other agents' files. Need a helper? Write it in your own file.
-- Typecheck: `cd /home/user/karakter/shorts-engine && npx tsc --noEmit 2>&1 | grep horror4` (other folders may have unrelated errors).
-- QA stills: `cd /home/user/karakter/shorts-engine && BROWSER=/opt/pw-browsers/chromium COMP=Horror4 node scripts/bridge-stills.mjs out/horror4/<you>_ "f1,f2,f3" 0.5` (frame = seconds × 30; ≤ 6 frames per call; 4 agents share 4 CPU threads, so be frugal). Cast sheet: `COMP=H4Cast ... out/horror4/cast_ "0" 1`. Contact sheet: `python3 -I scripts/sheet.py out/horror4/<you>_ out/horror4/<you>_sheet.jpg`. LOOK at your stills (Read the jpg) on the cue frames and fix: sizes, text-zone overlap, stray lines, empty areas, anything odd. At least 3 QA rounds. Measure the render time per still and report it.
+- Typecheck: `cd . && npx tsc --noEmit 2>&1 | grep horror4` (other folders may have unrelated errors).
+- QA stills: `cd . && BROWSER=/opt/pw-browsers/chromium COMP=Horror4 node scripts/bridge-stills.mjs out/horror4/<you>_ "f1,f2,f3" 0.5` (frame = seconds × 30; ≤ 6 frames per call; 4 agents share 4 CPU threads, so be frugal). Cast sheet: `COMP=H4Cast ... out/horror4/cast_ "0" 1`. Contact sheet: `python3 -I scripts/sheet.py out/horror4/<you>_ out/horror4/<you>_sheet.jpg`. LOOK at your stills (Read the jpg) on the cue frames and fix: sizes, text-zone overlap, stray lines, empty areas, anything odd. At least 3 QA rounds. Measure the render time per still and report it.
 - Never run a full render. Never kill node/chrome processes you didn't start.
 - Final report (short): what you built, the detail list per shot, cue sync done, sheet path, s/still measured, known issues.

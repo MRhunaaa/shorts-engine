@@ -1,6 +1,6 @@
 # Horror 05 "Pokok Terap" (Tinta Suluh 02): brief for every agent
 
-Project root: `/home/user/karakter/shorts-engine` (Remotion, Linux, 4 CPU threads shared). Video folder: `src/videos/horror5/`.
+Project root: `.` (repo root) (Remotion, Linux, 4 CPU threads shared). Video folder: `src/videos/horror5/`.
 Composition `Horror5` (1080x1920, 30 fps, 60.5 s = 1815 frames). Cast QA composition `H5Cast`. Narration in **Bahasa Melayu**.
 The approved Episode 1 is `src/videos/horror4/` (same engine, same look, same bar): study its scenesA/B/C.ts + cast.ts first.
 
@@ -42,7 +42,7 @@ B (scenesB.ts):
 
 ## Rules for parallel work
 - Edit ONLY your own files (named in your task). Do not touch types.ts, kit.ts, Horror5.tsx, timeline.json, words.ts, scenes.ts, index.tsx or other agents' files. Need a helper? Write it in your own file.
-- Typecheck: `cd /home/user/karakter/shorts-engine && npx tsc --noEmit 2>&1 | grep horror5` (other folders may have unrelated errors).
-- QA stills: `cd /home/user/karakter/shorts-engine && BROWSER=/opt/pw-browsers/chromium COMP=Horror5 node scripts/bridge-stills.mjs out/horror5/<you>_ "f1,f2,f3" 0.5` (frame = seconds × 30; ≤ 6 frames per call; 4 agents share 4 CPU threads, so be frugal). Cast sheet: `COMP=H5Cast ... out/horror5/cast_ "0" 1`. Contact sheet: `python3 -I scripts/sheet.py out/horror5/<you>_ out/horror5/<you>_sheet.jpg`. LOOK at your stills (Read the jpg) on the cue frames and fix: sizes, text-zone overlap, stray lines, empty areas, anything odd. 2 QA rounds (usage limits). Measure the render time per still and report it.
+- Typecheck: `cd . && npx tsc --noEmit 2>&1 | grep horror5` (other folders may have unrelated errors).
+- QA stills: `cd . && BROWSER=/opt/pw-browsers/chromium COMP=Horror5 node scripts/bridge-stills.mjs out/horror5/<you>_ "f1,f2,f3" 0.5` (frame = seconds × 30; ≤ 6 frames per call; 4 agents share 4 CPU threads, so be frugal). Cast sheet: `COMP=H5Cast ... out/horror5/cast_ "0" 1`. Contact sheet: `python3 -I scripts/sheet.py out/horror5/<you>_ out/horror5/<you>_sheet.jpg`. LOOK at your stills (Read the jpg) on the cue frames and fix: sizes, text-zone overlap, stray lines, empty areas, anything odd. 2 QA rounds (usage limits). Measure the render time per still and report it.
 - Never run a full render. Never kill node/chrome processes you didn't start.
 - Final report (short): what you built, the detail list per shot, cue sync done, sheet path, s/still measured, known issues.

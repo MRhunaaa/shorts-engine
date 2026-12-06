@@ -1,6 +1,6 @@
 # Horror 16 "Nampak Mereka, Mereka Tak Nampak" (Tinta Suluh 13, series "SIAPA YANG BAWA?" EP 5): brief for every agent (QUALITY v2 + analytics rules)
 
-Project root: `/home/user/karakter/shorts-engine`. Video folder: `src/videos/horror16/`. Composition `Horror16` (1080x1920, 30 fps, 43.67 s = 1310 frames). Narration: Brian (Malay). General engine rules: `src/videos/horror8/BRIEF.md`. **Latest best practice (read first): `src/videos/horror14/scenesA.ts` + `scenesB.ts`** (caching, half-frame cuts, shot-boundary frames drawn by the earlier shot, loop helper, "katanya" amber tint). Forest/village technique: `src/videos/horror4/` and `src/videos/horror11/` (kampung, search line, Sarawak village).
+Project root: `.` (repo root). Video folder: `src/videos/horror16/`. Composition `Horror16` (1080x1920, 30 fps, 43.67 s = 1310 frames). Narration: Brian (Malay). General engine rules: `src/videos/horror8/BRIEF.md`. **Latest best practice (read first): `src/videos/horror14/scenesA.ts` + `scenesB.ts`** (caching, half-frame cuts, shot-boundary frames drawn by the earlier shot, loop helper, "katanya" amber tint). Forest/village technique: `src/videos/horror4/` and `src/videos/horror11/` (kampung, search line, Sarawak village).
 
 ## Analytics rules (these decide views)
 - Frame 0 = strong, MOVING image, subject in y 760-1100 (engine hook text "3 HARI DICARI / TAK NAMPAK?" at y 300-580, then the stamp "DIA NAMPAK MEREKA", and "BINTULU · SARAWAK · KISAH BENAR" at y 660).
@@ -45,8 +45,8 @@ Bamboo grove (culm nodes, peeling sheaths, leaf litter, thin culms swaying, dead
 
 ## Rules for parallel work
 - Edit ONLY your own file (scenesA.ts or scenesB.ts). Do not touch types.ts, kit.ts, cast.ts, Horror16.tsx, timeline.json, words.ts, scenes.ts, index.tsx or the other agent's file. B imports the loop helper via `import * as A from "./scenesA"` with a fallback.
-- Typecheck: `cd /home/user/karakter/shorts-engine && npx tsc --noEmit 2>&1 | grep horror16`.
-- QA stills: `cd /home/user/karakter/shorts-engine && BROWSER=/opt/pw-browsers/chromium COMP=Horror16 node scripts/bridge-stills.mjs out/horror16/<you>_ "f1,f2,f3" 0.5` (frame = seconds × 30; ≤ 6 frames per call; ≤ 4 rounds). Contact sheet: `python3 -I scripts/sheet.py out/horror16/<you>_ out/horror16/<you>_sheet.jpg`. LOOK at your stills and fix sizes, text-zone overlap (labels y 200-430 left, captions y 1110-1460 centre, beat stamps around y 470, keep right 150 px of y 900-1600 clear), stray lines, empty areas, anything that could read as a ghost.
+- Typecheck: `cd . && npx tsc --noEmit 2>&1 | grep horror16`.
+- QA stills: `cd . && BROWSER=/opt/pw-browsers/chromium COMP=Horror16 node scripts/bridge-stills.mjs out/horror16/<you>_ "f1,f2,f3" 0.5` (frame = seconds × 30; ≤ 6 frames per call; ≤ 4 rounds). Contact sheet: `python3 -I scripts/sheet.py out/horror16/<you>_ out/horror16/<you>_sheet.jpg`. LOOK at your stills and fix sizes, text-zone overlap (labels y 200-430 left, captions y 1110-1460 centre, beat stamps around y 470, keep right 150 px of y 900-1600 clear), stray lines, empty areas, anything that could read as a ghost.
 - In-shot hard cuts on half-frame boundaries; the frame straddling a shot boundary is drawn by the earlier shot (see horror15/scenesB.ts once it exists, or horror14).
 - Never run a full render. Never kill node/chrome processes you didn't start.
 - Final report (short): what you built, detail list per shot, cue sync, sheet path, s/still, known issues.

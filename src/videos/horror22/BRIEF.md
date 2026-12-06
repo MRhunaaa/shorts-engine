@@ -1,6 +1,6 @@
 # Horror 22 "Wanita Cantik" (Tinta Suluh 19, SIAPA YANG BAWA? EP 7): brief (QUALITY v2 + analytics rules)
 
-Project root `/home/user/karakter/shorts-engine`, folder `src/videos/horror22/`, composition `Horror22` (1080x1920, 30 fps, 45.04 s = 1351 frames). **Read first:** `CLAUDE.md`, then the latest best practice in `src/videos/horror16/` … `horror20/` (scenesA/B: offscreen caching, half-frame cuts, frame straddling a boundary drawn by the earlier shot, loop helper, `chain()` in horror19, katanya amber tint). Kampung/forest/search/weak technique: `horror16`, `horror18`.
+Project root `.` (repo root), folder `src/videos/horror22/`, composition `Horror22` (1080x1920, 30 fps, 45.04 s = 1351 frames). **Read first:** `CLAUDE.md`, then the latest best practice in `src/videos/horror16/` … `horror20/` (scenesA/B: offscreen caching, half-frame cuts, frame straddling a boundary drawn by the earlier shot, loop helper, `chain()` in horror19, katanya amber tint). Kampung/forest/search/weak technique: `horror16`, `horror18`.
 
 ## Analytics rules
 Frame 0 = strong MOVING image, subject in y 760-1100. The engine draws the hook text "IKUT WANITA / "CANTIK"?" at y 300-560, then the stamp "SIAPA YANG BAWA?" and "LIMBANG · SARAWAK · KISAH BENAR" at y 660. New visual idea every 2-3 s. LOOP: `question` ends on the same composition as hook frame 0. Export from scenesA `drawDurianHook(c, p, L, t)`, `HOOK_CAM0`, `hookLights`, `HOOK_AMB`.

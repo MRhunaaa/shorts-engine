@@ -1,6 +1,6 @@
 # Horror 20 "Klinik Ditutup" (Tinta Suluh 17): brief (QUALITY v2 + analytics rules)
 
-Project root `/home/user/karakter/shorts-engine`, folder `src/videos/horror20/`, composition `Horror20` (1080x1920, 30 fps, 45.7 s = 1371 frames). **Read first:** `CLAUDE.md`, then the latest best practice in `src/videos/horror16/`, `horror17/`, `horror18/` (scenesA/B: offscreen caching, half-frame cuts, boundary frames, loop helper, amber tint). Interiors and fluorescent technique: `horror17/scenesB.ts` (public toilet) and `horror14/scenesB.ts` (hospital ward).
+Project root `.` (repo root), folder `src/videos/horror20/`, composition `Horror20` (1080x1920, 30 fps, 45.7 s = 1371 frames). **Read first:** `CLAUDE.md`, then the latest best practice in `src/videos/horror16/`, `horror17/`, `horror18/` (scenesA/B: offscreen caching, half-frame cuts, boundary frames, loop helper, amber tint). Interiors and fluorescent technique: `horror17/scenesB.ts` (public toilet) and `horror14/scenesB.ts` (hospital ward).
 
 ## Analytics rules
 Frame 0 = strong MOVING image, subject in y 760-1100. The engine draws the hook text "KLINIK DITUTUP / "GANGGUAN"" at y 300-560, then the stamp "KATA JURURAWAT" and "HULU SELANGOR · KISAH BENAR" at y 660. A new visual idea every 2-3 s. LOOP: `question` ends on the same composition as hook frame 0. Export from scenesA `drawClinicHook(c, p, L, t)`, `HOOK_CAM0`, `hookLights`, `HOOK_AMB`.

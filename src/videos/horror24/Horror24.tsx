@@ -205,7 +205,7 @@ const Narration: React.FC<{ t: number }> = ({ t }) => {
     <div style={{ position: "absolute", left: 500 - 410, width: 820, top: 1150, textAlign: "center", opacity: op, fontFamily: CAPF, fontWeight: 800, fontSize: 56, lineHeight: 1.22, letterSpacing: -0.5, color: "#f4ecda", textShadow: "0 0 20px rgba(0,0,0,0.95), 0 3px 0 #000, 0 0 2px #000" }}>
       {c.ws.map(([w, a, b], i) => {
         const n = w.length, dur = Math.max(0.12, b - a);
-        const key = KEY.has(w.toLowerCase().replace(/[^a-z\-]/g, ""));
+        const key = KEY.has(w.toLowerCase().replace(/[^\p{L}\p{N}\-]/gu, ""));
         return (
           <span key={i} style={{ color: key ? "#e0261f" : undefined }}>
             {w.split("").map((ch, j) => <span key={j} style={{ opacity: clamp((t - (a + (j / n) * dur)) * 12) }}>{ch}</span>)}

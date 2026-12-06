@@ -1,6 +1,6 @@
 # Horror 18 "Dijaga Seorang Wanita" (Tinta Suluh 15, SIAPA YANG BAWA? EP 6): brief (QUALITY v2 + analytics rules)
 
-Project root `/home/user/karakter/shorts-engine`, folder `src/videos/horror18/`, composition `Horror18` (1080x1920, 30 fps, 43.05 s = 1292 frames). **Read first:** `CLAUDE.md`, then the latest best practice in `src/videos/horror14/`, `horror15/` and `horror16/` (`scenesA.ts`/`scenesB.ts`). Kampung/belukar/search technique: `horror16` (Bintulu) and `horror11`/`horror4`.
+Project root `.` (repo root), folder `src/videos/horror18/`, composition `Horror18` (1080x1920, 30 fps, 43.05 s = 1292 frames). **Read first:** `CLAUDE.md`, then the latest best practice in `src/videos/horror14/`, `horror15/` and `horror16/` (`scenesA.ts`/`scenesB.ts`). Kampung/belukar/search technique: `horror16` (Bintulu) and `horror11`/`horror4`.
 
 ## Analytics rules
 Frame 0 = strong MOVING image, subject in y 760-1100. The engine draws the hook text "SEMALAMAN / DIJAGA WANITA?" at y 300-560, then the stamp "SIAPA WANITA ITU?" and "BALING · KEDAH · KISAH BENAR" at y 660. A new visual idea every 2-3 s. LOOP: `question` ends on the same composition as hook frame 0. Export from scenesA `drawBelukarHook(c, p, L, t)`, `HOOK_CAM0`, `hookLights`, `HOOK_AMB`.

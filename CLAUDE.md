@@ -14,8 +14,11 @@ Remotion project that renders vertical Shorts fully from canvas code. One compos
 - True-story episodes: only facts the sources support, documentary voice, never claim the supernatural as fact; list sources.
 
 ## Token-safe workflow (user rule, 2026-11-27): graphify + Obsidian vault on EVERY prompt
-1. Start of every task: `scripts/graph_refresh.sh` (rebuilds `graphify-out/graph.json` for the engine and `../vault/graphify-out/` for the vault).
+1. Start of every task: `scripts/graph_refresh.sh` (rebuilds `graphify-out/graph.json` for the engine and `vault/graphify-out/` for the vault; skips if graphify is not installed).
 2. Find code with the graph, not by reading whole files: `graphify query "<question>" --budget 1500`, `graphify explain "<symbol>"`, `graphify path "A" "B"`, `graphify affected "X"`. Read only the line ranges the graph points to.
-3. Find project knowledge in the vault the same way: `graphify query "<topic>" --graph ../vault/graphify-out/graph.json`, then `graphify section "<heading>" --graph ../vault/graphify-out/graph.json` for the exact note text.
+3. Find project knowledge in the vault (`vault/` in this repo, or your own vault) the same way: `graphify query "<topic>" --graph vault/graphify-out/graph.json`, then `graphify section "<heading>" --graph vault/graphify-out/graph.json` for the exact note text.
+
+## Any language
+Set `SCRIPT` in `src/videos/shared/lang.ts` for non-Latin scripts. On-screen text lives in `HorrorN.tsx` (HookCard, LABELS, BEATS, end card) and captions come from `words_global.json` (split on spaces: put spaces between phrases for Japanese/Chinese/Thai). New episode: `scripts/new_episode.py N`, voice: `scripts/tts_elevenlabs.py horrorN`. Full workflow: `PROMPT_EN.md`.
 4. End of every task: update the vault (HOME status board, video note, Production Log & Costs, Lessons Learned, Analytics) and re-run `scripts/graph_refresh.sh`.
 5. Token safety never lowers quality: the quality bar (rig v4, 80+ details/shot, typography v2, natural Malay, QA stills on cue frames) stays the same.

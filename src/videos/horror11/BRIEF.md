@@ -1,6 +1,6 @@
 # Horror 11 "Kakak" (Tinta Suluh 08, series "SIAPA YANG BAWA?" EP 2): brief for every agent (QUALITY v2 + report playbook)
 
-Project root: `/home/user/karakter/shorts-engine`. Video folder: `src/videos/horror11/`. Composition `Horror11` (1080x1920, 30 fps, 43.98 s = 1319 frames). Narration: Brian (Malay). Same engine as Horror8-10 (general rules: `src/videos/horror8/BRIEF.md`; this file overrides story, shots and kit). Strategy report: `/home/user/karakter/reports/Strategi viral Tinta Suluh.md` (read its "playbook" section: frame-0 hook, micro-payoff every 10-15 s, loop ending).
+Project root: `.` (repo root). Video folder: `src/videos/horror11/`. Composition `Horror11` (1080x1920, 30 fps, 43.98 s = 1319 frames). Narration: Brian (Malay). Same engine as Horror8-10 (general rules: `src/videos/horror8/BRIEF.md`; this file overrides story, shots and kit). Strategy report: `research/Strategi viral Tinta Suluh/growth_playbook.md` and `vault/Strategi Viral (Research Report 29 Nov).md` (read its "playbook" section: frame-0 hook, micro-payoff every 10-15 s, loop ending).
 
 ## Playbook rules applied here
 - Frame 0 = strong, MOVING image with the subject in y 760-1100 (engine text "2 BUDAK, 5 TAHUN / HILANG" at y 300-700). Movement in the first frame (rain drops, a swinging slipper strap, mist) is mandatory.
@@ -38,8 +38,8 @@ Sarawak coastal kampung: wooden stilt houses on posts, zinc/attap roofs with rus
 
 ## Rules for parallel work
 - Edit ONLY your own files (named in your task). Do not touch types.ts, kit.ts, Horror11.tsx, timeline.json, words.ts, scenes.ts, index.tsx or other agents' files. Need a helper? Write it in your own file.
-- Typecheck: `cd /home/user/karakter/shorts-engine && npx tsc --noEmit 2>&1 | grep horror11` (other folders may have unrelated errors).
-- QA stills: `cd /home/user/karakter/shorts-engine && BROWSER=/opt/pw-browsers/chromium COMP=Horror11 node scripts/bridge-stills.mjs out/horror11/<you>_ "f1,f2,f3" 0.5` (frame = seconds × 30; ≤ 6 frames per call; 4 agents share 4 CPU threads, so be frugal). Cast sheet: `COMP=H11Cast ... out/horror11/cast_ "0" 1`. Contact sheet: `python3 -I scripts/sheet.py out/horror11/<you>_ out/horror11/<you>_sheet.jpg`. LOOK at your stills (Read the jpg) on the cue frames and fix: sizes, text-zone overlap, stray lines, empty areas, anything odd. 2 QA rounds (usage limits). Measure the render time per still and report it.
+- Typecheck: `cd . && npx tsc --noEmit 2>&1 | grep horror11` (other folders may have unrelated errors).
+- QA stills: `cd . && BROWSER=/opt/pw-browsers/chromium COMP=Horror11 node scripts/bridge-stills.mjs out/horror11/<you>_ "f1,f2,f3" 0.5` (frame = seconds × 30; ≤ 6 frames per call; 4 agents share 4 CPU threads, so be frugal). Cast sheet: `COMP=H11Cast ... out/horror11/cast_ "0" 1`. Contact sheet: `python3 -I scripts/sheet.py out/horror11/<you>_ out/horror11/<you>_sheet.jpg`. LOOK at your stills (Read the jpg) on the cue frames and fix: sizes, text-zone overlap, stray lines, empty areas, anything odd. 2 QA rounds (usage limits). Measure the render time per still and report it.
 - Never run a full render. Never kill node/chrome processes you didn't start.
 - Final report (short): what you built, the detail list per shot, cue sync done, sheet path, s/still measured, known issues.
 

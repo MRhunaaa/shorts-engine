@@ -1,6 +1,6 @@
 # Horror 19 "19 Hari" (Tinta Suluh 16): brief (QUALITY v2 + analytics rules)
 
-Project root `/home/user/karakter/shorts-engine`, folder `src/videos/horror19/`, composition `Horror19` (1080x1920, 30 fps, 50.34 s = 1510 frames). **Read first:** `CLAUDE.md`, then the latest best practice in `src/videos/horror16/`, `horror17/`, `horror18/` (scenesA/B: offscreen caching, half-frame cuts, the frame straddling a shot boundary drawn by the earlier shot, loop helper, "katanya" amber tint). Jungle, SAR and found-weak technique: `horror8` and `horror16`.
+Project root `.` (repo root), folder `src/videos/horror19/`, composition `Horror19` (1080x1920, 30 fps, 50.34 s = 1510 frames). **Read first:** `CLAUDE.md`, then the latest best practice in `src/videos/horror16/`, `horror17/`, `horror18/` (scenesA/B: offscreen caching, half-frame cuts, the frame straddling a shot boundary drawn by the earlier shot, loop helper, "katanya" amber tint). Jungle, SAR and found-weak technique: `horror8` and `horror16`.
 
 ## Analytics rules
 Frame 0 = strong MOVING image, subject in y 760-1100. The engine draws the hook text "19 HARI HILANG / "BARU 2 HARI"" at y 300-560, then the stamp "KE MANA 17 HARI?" and "LIMBANG · SARAWAK · KISAH BENAR" at y 660. A new visual idea every 2-3 s. LOOP: `question` ends on the same composition as hook frame 0. Export from scenesA `drawBorderHook(c, p, L, t)`, `HOOK_CAM0`, `hookLights`, `HOOK_AMB` (document the signature at the top).

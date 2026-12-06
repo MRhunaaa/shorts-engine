@@ -1,6 +1,6 @@
 # Horror 21 "Tualang Kebal" (Tinta Suluh 18): brief (QUALITY v2 + analytics rules)
 
-Project root `/home/user/karakter/shorts-engine`, folder `src/videos/horror21/`, composition `Horror21` (1080x1920, 30 fps, 47.87 s = 1436 frames). **Read first:** `CLAUDE.md`, then the latest best practice in `src/videos/horror16/` … `horror20/` (scenesA/B: offscreen caching, half-frame cuts, frame straddling a boundary drawn by the earlier shot, loop helper, `chain()` in horror19). Forest/village/road technique: `horror16`, `horror18`, `horror19`.
+Project root `.` (repo root), folder `src/videos/horror21/`, composition `Horror21` (1080x1920, 30 fps, 47.87 s = 1436 frames). **Read first:** `CLAUDE.md`, then the latest best practice in `src/videos/horror16/` … `horror20/` (scenesA/B: offscreen caching, half-frame cuts, frame straddling a boundary drawn by the earlier shot, loop helper, `chain()` in horror19). Forest/village/road technique: `horror16`, `horror18`, `horror19`.
 
 ## Analytics rules
 Frame 0 = strong MOVING image, subject in y 760-1100. The engine draws the hook text "4 KALI GAGAL / POKOK "KEBAL"" at y 300-560, then the stamp "120 TAHUN BERDIRI" and "GUA MUSANG · KELANTAN · KISAH BENAR" at y 660. New visual idea every 2-3 s. LOOP: `question` ends on the same composition as hook frame 0. Export from scenesA `drawTualangHook(c, p, L, t)`, `HOOK_CAM0`, `hookLights`, `HOOK_AMB` (document the signature at the top).

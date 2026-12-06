@@ -1,6 +1,6 @@
 # Horror 07 "Beli Telur Waktu Maghrib" (Tinta Suluh 04): brief for every agent — QUALITY v2
 
-Project root: `/home/user/karakter/shorts-engine` (Remotion, Linux, 4 CPU threads shared). Video folder: `src/videos/horror7/`.
+Project root: `.` (repo root) (Remotion, Linux, 4 CPU threads shared). Video folder: `src/videos/horror7/`.
 Composition `Horror7` (1080x1920, 30 fps, 72.0 s = 2160 frames). Cast QA composition `H7Cast`. Narration: Firdaus, natural spoken Malay.
 
 ## WHY THIS EPISODE IS DIFFERENT (user's words: "100x more better detail, hand motion, character sizes, perfect characters, walking, heads, environment, small details perfect, shapes and positions never deformed, more alive")
@@ -48,7 +48,7 @@ B (scenesB.ts):
 
 ## Rules for parallel work
 - Edit ONLY your own files (named in your task). Do not touch types.ts, kit.ts, Horror7.tsx, timeline.json, words.ts, scenes.ts, index.tsx or other agents' files. Need a helper? Write it in your own file.
-- Typecheck: `cd /home/user/karakter/shorts-engine && npx tsc --noEmit 2>&1 | grep horror7` (other folders may have unrelated errors).
-- QA stills: `cd /home/user/karakter/shorts-engine && BROWSER=/opt/pw-browsers/chromium COMP=Horror7 node scripts/bridge-stills.mjs out/horror7/<you>_ "f1,f2,f3" 0.5` (frame = seconds × 30; ≤ 6 frames per call; 4 agents share 4 CPU threads, so be frugal). Cast sheet: `COMP=H7Cast ... out/horror7/cast_ "0" 1`. Contact sheet: `python3 -I scripts/sheet.py out/horror7/<you>_ out/horror7/<you>_sheet.jpg`. LOOK at your stills (Read the jpg) on the cue frames and fix: sizes, text-zone overlap, stray lines, empty areas, anything odd. 2 QA rounds (usage limits). Measure the render time per still and report it.
+- Typecheck: `cd . && npx tsc --noEmit 2>&1 | grep horror7` (other folders may have unrelated errors).
+- QA stills: `cd . && BROWSER=/opt/pw-browsers/chromium COMP=Horror7 node scripts/bridge-stills.mjs out/horror7/<you>_ "f1,f2,f3" 0.5` (frame = seconds × 30; ≤ 6 frames per call; 4 agents share 4 CPU threads, so be frugal). Cast sheet: `COMP=H7Cast ... out/horror7/cast_ "0" 1`. Contact sheet: `python3 -I scripts/sheet.py out/horror7/<you>_ out/horror7/<you>_sheet.jpg`. LOOK at your stills (Read the jpg) on the cue frames and fix: sizes, text-zone overlap, stray lines, empty areas, anything odd. 2 QA rounds (usage limits). Measure the render time per still and report it.
 - Never run a full render. Never kill node/chrome processes you didn't start.
 - Final report (short): what you built, the detail list per shot, cue sync done, sheet path, s/still measured, known issues.

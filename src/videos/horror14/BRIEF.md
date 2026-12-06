@@ -1,6 +1,6 @@
 # Horror 14 "Puteri Bukit Broga" (Tinta Suluh 11, series "SIAPA YANG BAWA?" EP 4): brief for every agent (QUALITY v2 + analytics rules)
 
-Project root: `/home/user/karakter/shorts-engine`. Video folder: `src/videos/horror14/`. Composition `Horror14` (1080x1920, 30 fps, 48.94 s = 1468 frames). Narration: Brian (Malay). General engine rules: `src/videos/horror8/BRIEF.md`. **Closest previous episode (mountain, hiker, SAR): `src/videos/horror8/` (scenesA/B: hiker, SAR, jungle slope, summit). Reuse its drawing ideas and helpers (copy code into your own file).** Latest technique (loop helper, typography, cast use): `src/videos/horror12/scenesA.ts` / `scenesB.ts`.
+Project root: `.` (repo root). Video folder: `src/videos/horror14/`. Composition `Horror14` (1080x1920, 30 fps, 48.94 s = 1468 frames). Narration: Brian (Malay). General engine rules: `src/videos/horror8/BRIEF.md`. **Closest previous episode (mountain, hiker, SAR): `src/videos/horror8/` (scenesA/B: hiker, SAR, jungle slope, summit). Reuse its drawing ideas and helpers (copy code into your own file).** Latest technique (loop helper, typography, cast use): `src/videos/horror12/scenesA.ts` / `scenesB.ts`.
 
 ## Analytics rules (30 Nov: these decide views)
 - Frame 0 = strong, MOVING image, subject in y 760-1100 (the engine draws hook text "7 HARI HILANG / DIJAGA SIAPA?" at y 300-560 and "BUKIT BROGA · SELANGOR · KISAH BENAR" at y 660).
@@ -49,8 +49,8 @@ Broga ridge: lalang and grass tufts that sway, granite boulders with lichen and 
 
 ## Rules for parallel work
 - Edit ONLY your own file (scenesA.ts or scenesB.ts). Do not touch types.ts, kit.ts, cast.ts, Horror14.tsx, timeline.json, words.ts, scenes.ts, index.tsx or the other agent's file. Need a helper? Write it in your own file. B imports the loop helper from `./scenesA` (namespace import so a half-written A doesn't break B: `import * as A from "./scenesA"` and call through it when it exists).
-- Typecheck: `cd /home/user/karakter/shorts-engine && npx tsc --noEmit 2>&1 | grep horror14`.
-- QA stills: `cd /home/user/karakter/shorts-engine && BROWSER=/opt/pw-browsers/chromium COMP=Horror14 node scripts/bridge-stills.mjs out/horror14/<you>_ "f1,f2,f3" 0.5` (frame = seconds × 30; ≤ 6 frames per call; 2 agents share 4 CPU threads). Contact sheet: `python3 -I scripts/sheet.py out/horror14/<you>_ out/horror14/<you>_sheet.jpg`. LOOK at your stills (Read the jpg) on the cue frames and fix: sizes (size bible in CLAUDE.md), text-zone overlap (labels y 200-430 left, captions y 1110-1460 centre, beat stamps around y 470), stray lines, empty areas, anything that could read as a ghost or a figure. 2-3 QA rounds. Measure the render time per still and report it.
+- Typecheck: `cd . && npx tsc --noEmit 2>&1 | grep horror14`.
+- QA stills: `cd . && BROWSER=/opt/pw-browsers/chromium COMP=Horror14 node scripts/bridge-stills.mjs out/horror14/<you>_ "f1,f2,f3" 0.5` (frame = seconds × 30; ≤ 6 frames per call; 2 agents share 4 CPU threads). Contact sheet: `python3 -I scripts/sheet.py out/horror14/<you>_ out/horror14/<you>_sheet.jpg`. LOOK at your stills (Read the jpg) on the cue frames and fix: sizes (size bible in CLAUDE.md), text-zone overlap (labels y 200-430 left, captions y 1110-1460 centre, beat stamps around y 470), stray lines, empty areas, anything that could read as a ghost or a figure. 2-3 QA rounds. Measure the render time per still and report it.
 - Never run a full render. Never kill node/chrome processes you didn't start.
 - Final report (short): what you built, the detail list per shot, cue sync done, sheet path, s/still measured, known issues.
 

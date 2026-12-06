@@ -1,6 +1,6 @@
 # Horror 10 "14 Hari di Batu Putih" (Tinta Suluh 07): brief for every agent (QUALITY v2 + analytics rules)
 
-Project root: `/home/user/karakter/shorts-engine`. Video folder: `src/videos/horror10/`. Composition `Horror10` (1080x1920, 30 fps, 59.25 s = 1778 frames). Narration: Brian (Malay). Same engine as Horror8/9 (general rules: `src/videos/horror8/BRIEF.md`; this file overrides story, shots and kit).
+Project root: `.` (repo root). Video folder: `src/videos/horror10/`. Composition `Horror10` (1080x1920, 30 fps, 59.25 s = 1778 frames). Narration: Brian (Malay). Same engine as Horror8/9 (general rules: `src/videos/horror8/BRIEF.md`; this file overrides story, shots and kit).
 
 ## Analytics rules
 Voice from 0 s, no title card, frame 0 = strong readable image with the subject in y 760-1100 (engine text "HILANG / 14 HARI" at y 300-700 during the hook), a new visual idea every 2-3 s (internal `cuts()`), ends on a question.
@@ -36,8 +36,8 @@ Montane mossy forest: stunted gnarled trees thick with moss and lichen, beard mo
 
 ## Rules for parallel work
 - Edit ONLY your own files (named in your task). Do not touch types.ts, kit.ts, Horror10.tsx, timeline.json, words.ts, scenes.ts, index.tsx or other agents' files. Need a helper? Write it in your own file.
-- Typecheck: `cd /home/user/karakter/shorts-engine && npx tsc --noEmit 2>&1 | grep horror10` (other folders may have unrelated errors).
-- QA stills: `cd /home/user/karakter/shorts-engine && BROWSER=/opt/pw-browsers/chromium COMP=Horror10 node scripts/bridge-stills.mjs out/horror10/<you>_ "f1,f2,f3" 0.5` (frame = seconds × 30; ≤ 6 frames per call; 4 agents share 4 CPU threads, so be frugal). Cast sheet: `COMP=H10Cast ... out/horror10/cast_ "0" 1`. Contact sheet: `python3 -I scripts/sheet.py out/horror10/<you>_ out/horror10/<you>_sheet.jpg`. LOOK at your stills (Read the jpg) on the cue frames and fix: sizes, text-zone overlap, stray lines, empty areas, anything odd. 2 QA rounds (usage limits). Measure the render time per still and report it.
+- Typecheck: `cd . && npx tsc --noEmit 2>&1 | grep horror10` (other folders may have unrelated errors).
+- QA stills: `cd . && BROWSER=/opt/pw-browsers/chromium COMP=Horror10 node scripts/bridge-stills.mjs out/horror10/<you>_ "f1,f2,f3" 0.5` (frame = seconds × 30; ≤ 6 frames per call; 4 agents share 4 CPU threads, so be frugal). Cast sheet: `COMP=H10Cast ... out/horror10/cast_ "0" 1`. Contact sheet: `python3 -I scripts/sheet.py out/horror10/<you>_ out/horror10/<you>_sheet.jpg`. LOOK at your stills (Read the jpg) on the cue frames and fix: sizes, text-zone overlap, stray lines, empty areas, anything odd. 2 QA rounds (usage limits). Measure the render time per still and report it.
 - Never run a full render. Never kill node/chrome processes you didn't start.
 - Final report (short): what you built, the detail list per shot, cue sync done, sheet path, s/still measured, known issues.
 
