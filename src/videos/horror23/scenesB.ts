@@ -226,7 +226,7 @@ function drawSleepA(c: C2, p: Pal, t: number, L: LayerFn) {
   c.fillStyle = pc(p, "#f4f0e6", "#202a40"); rr(c, 150, 1010, 200, 80, 34); c.fill(); c.strokeStyle = INKL(p, 0.7); c.lineWidth = 2; c.stroke();
   const br = 4 * Math.sin(t * 1.4);
   kawan(c, p, BED.x, BED.y, BED.h, p.fig, { dir: 1, posture: "lie", age: "teen", eye: 1, idle: { t, seed: TEEN, amount: 0.15 } }, { t, seed: TEEN, act: "stand" });
-  blanket(c, p, 340, 900, 1150, 1010, t, br);
+  blanket(c, p, 340, 970, 1150, 996, t, br);
   phoneMak(c, p, t, PHN[0], PHN[1], 0.62, -0.25, t >= S_TI - 0.3 ? 1 : 0.4);
   fg(c, p, L, () => { c.beginPath(); c.ellipse(1150, 300, 120, 400, 0.1, 0, TAU); c.fill(); }, 14);
 }
@@ -262,7 +262,7 @@ const sleepCam = A.cutsCam([
 // =================================================================================================
 const [CA, CB] = SHOT_RANGE("crowd"), C_RU = snap(CUE("runtuhan"));
 const cPh = (t: number) => walkPhase(t) ?? 0;
-const PATH = (q: number): P2 => [lerp(600, 300, q) + 170 * Math.sin(q * 4.0), lerp(1760, 700, Math.pow(q, 0.8))];
+const PATH = (q: number): P2 => [lerp(520, 290, q) + 160 * Math.sin(q * 4.0), lerp(1760, 700, Math.pow(q, 0.8))];
 const pathH = (y: number) => clamp(80 + (y - 700) * 0.55, 60, 700);
 function hillBase(k: C2, p: Pal) {
   const g = k.createLinearGradient(0, -300, 0, 900); g.addColorStop(0, pc(p, "#3a3c40", "#02050d")); g.addColorStop(1, pc(p, "#8a6a52", "#141a30")); k.fillStyle = g; k.fillRect(-300, -300, 1680, 1200);
@@ -278,7 +278,7 @@ function hillBase(k: C2, p: Pal) {
   k.fillStyle = pc(p, "#4a4844", "#05080f"); k.fillRect(-300, 1800, 1680, 400); k.fillStyle = pc(p, "#d8d0b8", "#1a2236"); for (let i = 0; i < 6; i++) k.fillRect(-300 + i * 300, 1900, 160, 8);
 }
 type Vis = { q0: number; seed: number; side: number; up: number };
-const VIS: Vis[] = Array.from({ length: 14 }, (_, i) => ({ q0: 0.08 + i * 0.065, seed: 20 + i, side: (i % 2 ? 1 : -1) * (0.25 + 0.45 * hash(i * 3.1)), up: hash(i * 7.7) < 0.55 ? 1 : 0 }));
+const VIS: Vis[] = Array.from({ length: 14 }, (_, i) => ({ q0: 0.08 + i * 0.065, seed: 20 + i, side: (i % 2 ? 1 : -1) * (0.2 + 0.3 * hash(i * 3.1)), up: hash(i * 7.7) < 0.55 ? 1 : 0 }));
 const visQ = (v: Vis, t: number) => v.q0 + 0.018 * (t - CA);
 function drawHill(c: C2, p: Pal, t: number, L: LayerFn) {
   L(1); cached(c, p, "h23_hill", -300, -300, 1680, 2500, 0.5, (k) => hillBase(k, p));
@@ -386,7 +386,7 @@ const [QA, QB] = SHOT_RANGE("question");
 const qt = (t: number) => t - QB; // the hook's clock: at the end of the question it reads 0 (= hook frame 0)
 const qz = (t: number) => move(t, QA, QB - 0.1, 0, 1);
 function drawQuestion(c: C2, p: Pal, _u: number, t: number, L: LayerFn) { A.drawVillaHook(c, p, L, qt(t)); }
-const questionLights = (_u: number, t: number): Light[] => { const hp = heartPulse(t); return A.hookLights(qt(t)).map((l) => (l.k === "spot" && l.i > 0.3 ? { ...l, i: l.i + 0.05 * hp } : l)); };
+const questionLights = (_u: number, t: number): Light[] => { const hp = heartPulse(t) * (1 - qz(t)); return A.hookLights(qt(t)).map((l) => (l.k === "spot" && l.i > 0.3 ? { ...l, i: l.i + 0.05 * hp } : l)); };
 const questionCam = (_u: number, t: number): Cam => {
   const e = A.HOOK_CAM0, q = qz(t), pin: P2 = [540, 1040];
   return { z: lerp(1.4, e.z, q) + 0.012 * heartPulse(t) * (1 - q), cx: lerp(pin[0], e.cx, q), cy: lerp(pin[1], e.cy, q), rot: 0 };
