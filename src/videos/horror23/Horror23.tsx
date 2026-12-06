@@ -234,7 +234,7 @@ const HookCard: React.FC<{ t: number }> = ({ t }) => {
   const big = (txt: string, top: number, size: number, col: string) => <div style={{ position: "absolute", left: 0, right: 0, top, textAlign: "center",
     fontFamily: TITLEF, fontWeight: 900, fontSize: size, lineHeight: 1, color: col, letterSpacing: 2, whiteSpace: "nowrap", textShadow: "0 0 28px rgba(0,0,0,0.9), 0 5px 0 #000" }}>{txt}</div>;
   return <AbsoluteFill style={{ opacity: fin }}>
-    <div style={{ opacity: out1 }}>{big("23 REMAJA HILANG", 320, 100, "#f4ecda")}{big("DI VILA BERHANTU?", 450, 104, "#d4141a")}</div>
+    <div style={{ opacity: out1 }}>{big("23 REMAJA HILANG", 320, 86, "#f4ecda")}{big("DI VILA BERHANTU?", 440, 84, "#d4141a")}</div>
     {t >= CUE("berhantu") + 0.1 && <Stamp text="BENARKAH?" size={76} t0={CUE("berhantu") + 0.1} t={t} top={430} />}
     <div style={{ position: "absolute", left: 0, right: 0, top: 660, textAlign: "center", opacity: out1, fontFamily: TYPE, fontWeight: 700, fontSize: 30, letterSpacing: 6, color: "#efe6cf", textShadow: "0 0 14px #000" }}>JOHOR BAHRU · KISAH BENAR</div>
   </AbsoluteFill>;
