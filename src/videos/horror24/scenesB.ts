@@ -184,6 +184,95 @@ function pucuk(c: C2, p: Pal, x: number, y: number, s: number, a: number, seed: 
   if (gone < 1) { c.globalAlpha = 1 - gone; for (let j = 0; j < 3; j++) leafS(c, ex, ey, s * (0.26 - j * 0.04), a + sway + (j - 1) * 0.5, s * 0.07, pc(p, ["#b8703a", "#c48a48", "#a86232"][j], "#141220")); c.globalAlpha = 1; }
   return [ex, ey] as P2;
 }
+
+// ---- Yaakub's own hands, drawn close (skin + faded baju sleeve; lit by the LIT pass, never a dark mass) ----
+const SKIN = (p: Pal) => pc(p, "#c68e64", "#2c2638"), SKIN2 = (p: Pal) => pc(p, "#a06a46", "#201c2e"), SKIN_OL = (p: Pal) => pc(p, "#5a3624", "#0c0c16");
+const NAIL = (p: Pal) => pc(p, "#e8cdb4", "#3a3448");
+const BAJU = (p: Pal) => pc(p, "#8e9aa4", "#1a2240"), BAJU2 = (p: Pal) => pc(p, "#6e7a86", "#121830"), BAJU3 = (p: Pal) => pc(p, "#b6bec4", "#242e4a");
+type Rot = (q: P2) => P2;
+const rotOf = (th: number, sc: number): Rot => (q) => [sc * (q[0] * Math.cos(th) - q[1] * Math.sin(th)), sc * (q[0] * Math.sin(th) + q[1] * Math.cos(th))];
+/** a faded long sleeve in local space: cuff at y=0, running down +y */
+function sleeve(c: C2, p: Pal, w0: number, w1: number, len: number, seed: number) {
+  c.fillStyle = BAJU(p); c.beginPath(); c.moveTo(-w0 / 2, -6); c.lineTo(w0 / 2, -6); c.lineTo(w1 / 2, len); c.lineTo(-w1 / 2, len); c.closePath(); c.fill();
+  c.fillStyle = BAJU2(p); c.beginPath(); c.moveTo(w0 * 0.22, -6); c.lineTo(w0 / 2, -6); c.lineTo(w1 / 2, len); c.lineTo(w1 * 0.18, len); c.closePath(); c.fill(); // shade side
+  c.fillStyle = BAJU3(p); c.globalAlpha = 0.5; c.beginPath(); c.moveTo(-w0 * 0.42, 40); c.lineTo(-w0 * 0.22, 40); c.lineTo(-w1 * 0.2, len); c.lineTo(-w1 * 0.4, len); c.closePath(); c.fill(); c.globalAlpha = 1; // lit side
+  c.strokeStyle = BAJU2(p); c.lineWidth = 3; c.lineCap = "round";
+  for (let i = 0; i < 7; i++) { const y = 80 + i * 85 + 24 * hash(seed + i), x = (hash(seed + i * 2.3) - 0.5) * w0 * 0.5; c.beginPath(); c.moveTo(x - 34, y); c.quadraticCurveTo(x, y + 18, x + 44, y - 8); c.stroke(); } // folds
+  c.fillStyle = BAJU3(p); rr(c, -w0 / 2 - 5, -12, w0 + 10, 46, 10); c.fill(); // cuff
+  c.strokeStyle = BAJU2(p); c.lineWidth = 2; c.setLineDash([6, 6]); c.beginPath(); c.moveTo(-w0 / 2, 28); c.lineTo(w0 / 2, 28); c.stroke(); c.setLineDash([]); // stitching
+  c.fillStyle = pc(p, "#ece6d8", "#2c3654"); c.beginPath(); c.arc(w0 * 0.3, 11, 7, 0, TAU); c.fill(); c.strokeStyle = BAJU2(p); c.lineWidth = 1.5; c.stroke(); // button
+}
+const pl = (c: C2, pts: P2[], w: number) => { c.lineWidth = w; c.beginPath(); c.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) c.lineTo(pts[i][0], pts[i][1]); c.stroke(); };
+function creases(c: C2, p: Pal, at: P2, dir: number, n: number, len: number) { c.strokeStyle = SKIN2(p); c.lineWidth = 2; for (let i = 0; i < n; i++) { const o = (i - (n - 1) / 2) * 5, nx = Math.cos(dir), ny = Math.sin(dir); c.beginPath(); c.moveTo(at[0] + nx * o - ny * len, at[1] + ny * o + nx * len); c.quadraticCurveTo(at[0] + nx * (o + 3), at[1] + ny * (o + 3), at[0] + nx * o + ny * len, at[1] + ny * o - nx * len); c.stroke(); } }
+function nail(c: C2, p: Pal, a: P2, b: P2, w: number) { const ang = Math.atan2(b[1] - a[1], b[0] - a[0]), m: P2 = [lerp(a[0], b[0], 0.62), lerp(a[1], b[1], 0.62)]; c.fillStyle = NAIL(p); c.beginPath(); c.ellipse(m[0], m[1], w * 0.42, w * 0.3, ang, 0, TAU); c.fill(); c.strokeStyle = SKIN2(p); c.lineWidth = 1.5; c.stroke(); if (lit(p)) { c.fillStyle = "rgba(255,250,240,0.6)"; c.beginPath(); c.ellipse(m[0] - 2, m[1] - 2, w * 0.12, w * 0.08, ang, 0, TAU); c.fill(); } }
+/** the PINCH point of pinchHand in local space (back of a right hand, fingers up, thumb on the left) */
+const PINCH: P2 = [-84, -306];
+function pinchHand(c: C2, p: Pal, open: number) {
+  const o = open, P = PINCH;
+  const iT: P2 = [P[0] - 6 - 46 * o, P[1] - 6 - 10 * o], tT: P2 = [P[0] + 8 + 12 * o, P[1] + 10 + 34 * o];
+  const idx: P2[] = [[-46, -176], [-70 - 8 * o, -246], [lerp(-92, -108, o), lerp(-284, -292, o)], iT];
+  const thb: P2[] = [[-50, -70], [-98, -140], [lerp(-102, -106, o), lerp(-226, -204, o)], tT];
+  const K: [P2, number][] = [[[-14, -184], 33], [[16, -178], 31], [[44, -164], 27]];
+  const curl = (k: P2): P2[] => [k, [k[0] - 4, k[1] - 46], [k[0] - 24, k[1] - 44], [k[0] - 26, k[1] - 26]];
+  const palm = () => { c.beginPath(); c.moveTo(-56, 10); c.bezierCurveTo(-64, -50, -82, -112, -62, -178); c.bezierCurveTo(-30, -198, 30, -192, 60, -162); c.bezierCurveTo(68, -110, 64, -50, 58, 10); c.closePath(); };
+  c.lineJoin = "round"; c.lineCap = "round";
+  for (let pass = 0; pass < 2; pass++) {
+    const col = pass ? SKIN(p) : SKIN_OL(p), add = pass ? 0 : 7; c.strokeStyle = col; c.fillStyle = col;
+    for (const [k, w] of K) pl(c, curl(k), w + add);
+    pl(c, thb, 42 + add); pl(c, idx, 33 + add);
+    palm(); if (!pass) { c.lineWidth = 7; c.stroke(); } c.fill();
+  }
+  // form: shade on the far edge, light across the knuckles
+  c.save(); palm(); c.clip(); c.fillStyle = SKIN2(p); c.globalAlpha = 0.55; c.beginPath(); c.ellipse(70, -80, 40, 140, 0, 0, TAU); c.fill(); c.globalAlpha = 1;
+  if (lit(p)) { const g = c.createRadialGradient(-10, -150, 4, -10, -150, 90); g.addColorStop(0, "rgba(255,226,196,0.5)"); g.addColorStop(1, "rgba(255,226,196,0)"); c.fillStyle = g; c.fillRect(-90, -240, 180, 180); }
+  // veins + age spots (an old man's hand)
+  c.strokeStyle = pc(p, "rgba(104,112,150,0.5)", "rgba(70,80,120,0.4)"); c.lineWidth = 4;
+  for (const [x0, x1, x2] of [[-24, -34, -40], [8, 2, 0], [34, 36, 30]]) { c.beginPath(); c.moveTo(x0, 12); c.quadraticCurveTo(x1 + 10, -70, x2, -150); c.stroke(); }
+  for (let i = 0; i < 8; i++) { c.fillStyle = pc(p, "rgba(122,72,40,0.38)", "rgba(10,10,20,0.3)"); c.beginPath(); c.ellipse(-44 + hash(i * 3.3 + 7) * 92, -20 - hash(i * 1.9 + 3) * 140, 3 + 5 * hash(i), 2 + 4 * hash(i * 2), hash(i) * 3, 0, TAU); c.fill(); }
+  c.restore();
+  // knuckles + joint wrinkles + finger separations
+  for (const [k] of K) { creases(c, p, [k[0], k[1] + 6], -Math.PI / 2, 3, 9); if (lit(p)) { c.fillStyle = "rgba(255,228,200,0.45)"; c.beginPath(); c.ellipse(k[0], k[1] - 4, 10, 6, 0, 0, TAU); c.fill(); } }
+  c.strokeStyle = SKIN_OL(p); c.lineWidth = 2.5; for (let i = 0; i < 2; i++) { const a = K[i][0], b = K[i + 1][0]; c.beginPath(); c.moveTo((a[0] + b[0]) / 2 - 6, (a[1] + b[1]) / 2 - 40); c.lineTo((a[0] + b[0]) / 2 - 2, (a[1] + b[1]) / 2 + 2); c.stroke(); }
+  creases(c, p, idx[0], Math.atan2(idx[1][1] - idx[0][1], idx[1][0] - idx[0][0]), 2, 10); creases(c, p, idx[1], Math.atan2(idx[2][1] - idx[1][1], idx[2][0] - idx[1][0]), 3, 9); creases(c, p, idx[2], Math.atan2(iT[1] - idx[2][1], iT[0] - idx[2][0]), 2, 8);
+  creases(c, p, thb[1], Math.atan2(thb[2][1] - thb[1][1], thb[2][0] - thb[1][0]), 3, 11); creases(c, p, thb[2], Math.atan2(tT[1] - thb[2][1], tT[0] - thb[2][0]), 2, 10);
+  nail(c, p, idx[2], iT, 30); nail(c, p, thb[2], tT, 36);
+  c.strokeStyle = SKIN2(p); c.lineWidth = 2; for (let i = 0; i < 3; i++) { c.beginPath(); c.moveTo(-46 + i * 6, 2 - i * 7); c.quadraticCurveTo(0, 10 - i * 7, 50 - i * 4, 0 - i * 7); c.stroke(); } // wrist creases
+  if (lit(p)) for (let i = 0; i < 4; i++) { c.fillStyle = "rgba(255,255,255,0.75)"; c.beginPath(); c.arc(-30 + hash(i * 5.1) * 70, -40 - hash(i * 2.7) * 120, 2.5, 0, TAU); c.fill(); } // rain beads on the skin
+}
+/** two cupped palms seen from the front, little fingers together; water (0..1) pooled inside */
+function cuppedHands(c: C2, p: Pal, water: number, t: number) {
+  for (const sd of [-1, 1]) { c.save(); c.translate(sd * 98, 130); c.rotate(-sd * 0.1); sleeve(c, p, 150, 200, 1100, 3100 + sd); c.restore(); }
+  c.lineJoin = "round"; c.lineCap = "round";
+  const tips: P2[] = []; for (let i = 0; i < 8; i++) { const x = -158 + i * 45 + (i > 3 ? 1 : 0) * 2; tips.push([x, -92 - 26 * Math.cos((x / 170) * 1.3)]); }
+  const bowl = () => { c.beginPath(); c.moveTo(-188, -40); c.bezierCurveTo(-196, 40, -150, 112, -70, 120); c.quadraticCurveTo(0, 104, 70, 120); c.bezierCurveTo(150, 112, 196, 40, 188, -40); c.bezierCurveTo(160, -96, -160, -96, -188, -40); c.closePath(); };
+  for (let pass = 0; pass < 2; pass++) {
+    const col = pass ? SKIN(p) : SKIN_OL(p), add = pass ? 0 : 7; c.strokeStyle = col; c.fillStyle = col;
+    for (const sd of [-1, 1]) { pl(c, [[sd * 96, 150], [sd * 92, 80]], 112 + add); pl(c, [[sd * 156, 40], [sd * 206, -30], [sd * 196, -92]], 40 + add); }
+    for (const q of tips) { c.beginPath(); c.arc(q[0], q[1], 22 + add / 2, 0, TAU); c.fill(); }
+    bowl(); if (!pass) { c.lineWidth = 7; c.stroke(); } c.fill();
+  }
+  // hollow of the palms, life lines, the seam where the little fingers meet
+  c.fillStyle = SKIN2(p); c.beginPath(); c.ellipse(0, -10, 146, 70, 0, 0, TAU); c.fill();
+  c.strokeStyle = SKIN_OL(p); c.globalAlpha = 0.45; c.lineWidth = 2.5;
+  for (const sd of [-1, 1]) { c.beginPath(); c.moveTo(sd * 150, -20); c.quadraticCurveTo(sd * 90, 40, sd * 40, 70); c.stroke(); c.beginPath(); c.moveTo(sd * 140, -50); c.quadraticCurveTo(sd * 80, -30, sd * 30, -40); c.stroke(); }
+  c.beginPath(); c.moveTo(0, 112); c.lineTo(0, -60); c.stroke();
+  for (let i = 0; i < 7; i++) { if (i === 3) continue; const a = tips[i], b = tips[i + 1]; c.beginPath(); c.moveTo((a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - 12); c.lineTo((a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + 22); c.stroke(); }
+  c.globalAlpha = 1;
+  for (const sd of [-1, 1]) { nail(c, p, [sd * 206, -30], [sd * 196, -96], 32); creases(c, p, [sd * 204, -34], -Math.PI / 2 - sd * 0.15, 3, 10); }
+  for (const sd of [-1, 1]) { c.strokeStyle = SKIN2(p); c.lineWidth = 2; for (let i = 0; i < 3; i++) { c.beginPath(); c.moveTo(sd * 46, 130 + i * 8); c.quadraticCurveTo(sd * 96, 140 + i * 8, sd * 146, 128 + i * 8); c.stroke(); } } // wrist creases
+  for (let i = 0; i < 6; i++) { c.fillStyle = pc(p, "rgba(122,72,40,0.35)", "rgba(10,10,20,0.3)"); c.beginPath(); c.ellipse((hash(i * 4.1) - 0.5) * 300, 60 + hash(i * 2.2) * 50, 3 + 4 * hash(i), 2 + 3 * hash(i), 0, 0, TAU); c.fill(); }
+  // the water: sky reflected, a ring, glints
+  if (water > 0.01) {
+    c.save(); c.beginPath(); c.ellipse(0, -14, 136, 62, 0, 0, TAU); c.clip(); c.globalAlpha = water;
+    const g = c.createLinearGradient(0, -76, 0, 48); g.addColorStop(0, pc(p, "#dfe6ea", "#2c3a5e")); g.addColorStop(1, pc(p, "#9aa8b0", "#1a2440")); c.fillStyle = g; c.fillRect(-140, -80, 280, 130);
+    c.fillStyle = pc(p, "rgba(80,96,60,0.5)", "rgba(8,14,26,0.5)"); for (let i = 0; i < 4; i++) { c.beginPath(); c.ellipse(-100 + i * 66, 30, 30, 14, 0, 0, TAU); c.fill(); } // canopy reflected at the rim
+    c.strokeStyle = pc(p, "rgba(255,255,255,0.6)", "rgba(160,180,220,0.4)"); c.lineWidth = 2; const q = fmod(t / 1.1, 1); c.globalAlpha = water * (1 - q); c.beginPath(); c.ellipse(10, -14, 20 + q * 110, (20 + q * 110) * 0.45, 0, 0, TAU); c.stroke();
+    c.restore(); c.globalAlpha = 1;
+    const gl = 0.5 + 0.5 * Math.sin(t * 2.3); c.fillStyle = pc(p, `rgba(255,255,252,${0.85 * water})`, `rgba(180,200,240,${0.5 * water})`); c.beginPath(); c.ellipse(-50, -40, 34, 7, -0.1, 0, TAU); c.fill(); c.beginPath(); c.arc(40, -30, 4 + 2 * gl, 0, TAU); c.fill();
+    glowDot(c, -50, -40, 40, DK(p) ? 0.1 : 0.3 * water, "255,255,250");
+    c.strokeStyle = pc(p, `rgba(255,255,255,${0.7 * water})`, `rgba(150,170,210,${0.4 * water})`); c.lineWidth = 2; c.beginPath(); c.ellipse(0, -14, 136, 62, 0, Math.PI * 1.1, Math.PI * 1.9); c.stroke(); // meniscus
+  }
+}
 function drawBush(c: C2, p: Pal, L: LayerFn, t: number) {
   const g0 = gust(t), u = clamp((t - FOA) / (FO_DA - FOA));
   L(0.6); cached(c, p, "h24_bush_back", -80, -80, 1240, 2080, 0.4, (k) => bushBack(k, p));
@@ -194,17 +283,23 @@ function drawBush(c: C2, p: Pal, L: LayerFn, t: number) {
   const T: P2 = [660, 900];
   for (let i = 0; i < 26; i++) { const x = 200 + hash(i * 3.1) * 760, y = 1100 + hash(i * 1.9) * 700; pucuk(c, p, x, y, 220 + 120 * hash(i), -Math.PI / 2 + (hash(i * 5) - 0.5) * 1.6, 2500 + i, 0.05 * Math.sin(t * 1.1 + i) * (0.5 + g0)); }
   for (let i = 0; i < 8; i++) { const x = 300 + hash(i * 7.1) * 600, y = 700 + hash(i * 3.3) * 500; c.fillStyle = pc(p, "rgba(255,255,250,0.7)", "rgba(160,180,220,0.5)"); const gl = Math.pow(pos(Math.sin(t * 1.3 + i * 2)), 6); c.beginPath(); c.arc(x, y, 3 + 3 * gl, 0, TAU); c.fill(); } // water beads glinting on leaves
-  // his arm: reach (to 45 %), close on the leaf (55 %), pull back with it
-  const reach = settle(t, FOA + 0.2, FOA + (FO_DA - FOA) * 0.5, 0, 1, 0.04), back = sst(FOA + (FO_DA - FOA) * 0.62, FO_DA, t), pick = sst(FOA + (FO_DA - FOA) * 0.5, FOA + (FO_DA - FOA) * 0.6, t);
-  const tip = pucuk(c, p, T[0] - 40, T[1] + 330, 360, -Math.PI / 2 - 0.15, 2600, 0.03 * Math.sin(t * 1.2) * (1 - reach * 0.6) + 0.08 * pick * (1 - back) * Math.sin(t * 7), pick > 0.5 ? 1 : 0);
-  const wr: P2 = [lerp(-200, tip[0] - 250, reach) - 260 * back, lerp(1250, tip[1] + 90, reach) + 200 * back], ang = 2.0 - 0.2 * reach;
-  c.fillStyle = p.fig; c.strokeStyle = p.fig; c.lineCap = "round"; c.lineWidth = 150; c.beginPath(); c.moveTo(-400, wr[1] + 260); c.lineTo(wr[0] - 30, wr[1] + 10); c.stroke(); c.lineCap = "butt"; // sleeve
-  c.strokeStyle = pc(p, "rgba(228,212,178,0.6)", "rgba(84,104,142,0.35)"); c.lineWidth = 3; c.beginPath(); c.moveTo(wr[0] - 70, wr[1] - 60); c.lineTo(wr[0] - 20, wr[1] + 75); for (let i = 1; i < 5; i++) { c.moveTo(wr[0] - 70 - i * 90, wr[1] - 40 + i * 50); c.quadraticCurveTo(wr[0] - 40 - i * 90, wr[1] + i * 50, wr[0] - 60 - i * 90, wr[1] + 60 + i * 50); } c.stroke(); // cuff + folds
-  drawHand(c, wr[0], wr[1], ang, HAND_H, "relaxed", p.fig, { curl: lerp(0.15, 0.75, pick), palm: [0.2, 1] });
-  if (pick > 0.5) { const hx = wr[0] + Math.sin(ang) * 0.105 * HAND_H * 0.9, hy = wr[1] + Math.cos(ang) * 0.105 * HAND_H * 0.9; for (let j = 0; j < 3; j++) leafS(c, hx - 10, hy - 6, 90 - j * 14, -0.6 + (j - 1) * 0.5, 22, pc(p, ["#b8703a", "#c48a48", "#a86232"][j], "#141220")); }
+  // his own right hand (from the bottom-right): reach, open pinch, close on the pale young shoot, pull (the stem bends), it snaps, he draws back
+  const d = FO_DA - FOA, at = (q: number) => FOA + d * q;
+  const reach = settle(t, at(0.04), at(0.45), 0, 1, 0.03), open = 1 - sst(at(0.42), at(0.55), t), pull = sst(at(0.55), at(0.74), t), snapT = at(0.74), back = sst(snapT, FO_DA, t), held = t >= snapT;
+  const B: P2 = [430, 1170], R: P2 = [470, 762], th = -0.22 + 0.06 * pull - 0.05 * back, S = 1.15, rot = rotOf(th, S), fd: P2 = [-Math.sin(th), Math.cos(th)];
+  const off = lerp(900, 0, reach) + 70 * pull + 160 * back, pr = rot(PINCH), wr: P2 = [R[0] - pr[0] + fd[0] * off, R[1] - pr[1] + fd[1] * off], pin: P2 = [wr[0] + pr[0], wr[1] + pr[1]];
+  // the shoot: tip follows the fingers while held, springs back (damped) after it snaps
+  const rest: P2 = [R[0] + 6 * Math.sin(t * 1.2), R[1]], pullAtSnap: P2 = [fd[0] * 70, fd[1] * 70], ts = t - snapT;
+  const tip: P2 = !held ? (open < 0.4 ? [lerp(rest[0], pin[0], 1 - open / 0.4), lerp(rest[1], pin[1], 1 - open / 0.4)] : rest) : [rest[0] + pullAtSnap[0] * Math.exp(-ts * 5) * Math.cos(ts * 16), rest[1] + pullAtSnap[1] * Math.exp(-ts * 5) * Math.cos(ts * 16)];
+  { const cx = B[0] + (R[0] - B[0]) * 0.55, cy = B[1] + (R[1] - B[1]) * 0.55; c.strokeStyle = pc(p, "#6e7a3e", "#070b14"); c.lineWidth = 7; c.lineCap = "round"; c.beginPath(); c.moveTo(B[0], B[1]); c.quadraticCurveTo(cx, cy, tip[0], tip[1]); c.stroke();
+    for (let i = 0; i < 5; i++) { const q = 0.25 + i * 0.13, mx = (1 - q) * (1 - q) * B[0] + 2 * q * (1 - q) * cx + q * q * tip[0], my = (1 - q) * (1 - q) * B[1] + 2 * q * (1 - q) * cy + q * q * tip[1], tg = Math.atan2(tip[1] - B[1], tip[0] - B[0]); leafS(c, mx, my, 150 - i * 14, tg + (i % 2 ? 1 : -1) * 1.0, 36, LEAFD(p, 2700 + i)); }
+    if (!held) { const tg = Math.atan2(tip[1] - B[1], tip[0] - B[0]); for (let j = 0; j < 3; j++) leafS(c, tip[0], tip[1], 96 - j * 14, tg + (j - 1) * 0.45, 26, pc(p, ["#bcd88a", "#a8cc72", "#cce49a"][j], "#141c20")); }
+    else { c.strokeStyle = pc(p, "#9ab86a", "#0c1218"); c.lineWidth = 3; c.beginPath(); c.moveTo(tip[0], tip[1]); c.lineTo(tip[0] - 6, tip[1] - 8); c.stroke(); } } // the broken end
+  c.save(); c.translate(wr[0], wr[1]); c.rotate(th); c.scale(S, S); sleeve(c, p, 132, 190, 1300, 3000); pinchHand(c, p, open); c.restore();
+  if (held) { const ang = th - Math.PI / 2 - 0.5; c.strokeStyle = pc(p, "#8aa85a", "#0c1218"); c.lineWidth = 4; c.beginPath(); c.moveTo(pin[0], pin[1]); c.lineTo(pin[0] + Math.cos(ang) * 24, pin[1] + Math.sin(ang) * 24); c.stroke(); for (let j = 0; j < 3; j++) leafS(c, pin[0] + Math.cos(ang) * 20, pin[1] + Math.sin(ang) * 20, 92 - j * 14, ang + (j - 1) * 0.45, 26, pc(p, ["#bcd88a", "#a8cc72", "#cce49a"][j], "#141c20")); } // the shoot in his fingers
   for (let i = 0; i < 2; i++) { const a = t * 0.8 + i * 2.7; butterfly(c, p, 300 + 160 * Math.sin(a * 0.7 + i), 520 + 60 * Math.sin(a * 1.3 + i), 10, t, i); }
   gnats(c, p, 820, 600, 50, 7, t); specks(c, p, t, 24, 0, 1080, 300, 1500, 251, 0.3);
-  web(c, p, 900, 1400, 70, t, 0.7, 1);
+  web(c, p, 150, 1560, 70, t, 0.7, 1);
   fg(c, p, L, () => { for (let i = 0; i < 3; i++) leafS(c, 1150, 200 + i * 80, 320, Math.PI + 0.2 + i * 0.15 + 0.04 * Math.sin(t * 0.8 + i), 44, p.fig); }, 12);
 }
 function mudGround(k: C2, p: Pal) {
@@ -243,13 +338,16 @@ function drawScoop(c: C2, p: Pal, L: LayerFn, t: number) {
   const dip = settle(t, FO_LO - 0.1, FO_LO + 0.35, 0, 1, 0.03), lift = sst(FO_LO + 0.35, FOB - 0.05, t);
   drawPuddle(c, p, L, t, sst(FO_LO + 0.2, FO_LO + 0.9, t));
   L(1);
-  // the cupped hand comes in from the left, dips, lifts with water spilling from the edges
-  const wr: P2 = [lerp(-80, 320, dip) - 40 * lift, lerp(700, 930, dip) - 180 * lift], ang = 1.45 + 0.1 * lift;
-  c.fillStyle = p.fig; c.strokeStyle = p.fig; c.lineCap = "round"; c.lineWidth = 150; c.beginPath(); c.moveTo(-400, wr[1] - 160); c.lineTo(wr[0] - 40, wr[1] - 10); c.stroke(); c.lineCap = "butt";
-  c.strokeStyle = pc(p, "rgba(228,212,178,0.6)", "rgba(84,104,142,0.35)"); c.lineWidth = 3; c.beginPath(); c.moveTo(wr[0] - 90, wr[1] - 80); c.lineTo(wr[0] - 70, wr[1] + 60); c.stroke();
-  drawHand(c, wr[0], wr[1], ang, HAND_H, "open", p.fig, { curl: 0.42, palm: [0, -1] });
-  if (lift > 0.02) { const hx = wr[0] + 120, hy = wr[1] - 10; c.fillStyle = pc(p, `rgba(236,240,244,${0.6 * lift})`, `rgba(130,150,190,${0.5 * lift})`); c.beginPath(); c.ellipse(hx, hy, 90, 20, 0, 0, TAU); c.fill();
-    for (let i = 0; i < 10; i++) { const q = fmod(t / 0.6 + i / 10, 1); c.fillStyle = pc(p, "rgba(240,244,250,0.85)", "rgba(150,170,210,0.6)"); c.beginPath(); c.ellipse(hx - 100 + i * 24, hy + 30 + q * 200, 3, 7, 0, 0, TAU); c.fill(); } }
+  // both his hands, cupped, come up from below, dip into the puddle, lift with water spilling and dripping
+  const wet = sst(FO_LO + 0.25, FO_LO + 0.5, t), y = lerp(1300, 1000, dip) - 230 * lift, x = 540, S = 1.2;
+  c.save(); c.translate(x, y); c.scale(S, S); cuppedHands(c, p, wet, t); c.restore();
+  if (wet > 0.02) {
+    const src: P2[] = [[0, 112], [-120, 116], [126, 112], [-200, -10], [204, -6], [-60, 120], [70, 120]];
+    for (let i = 0; i < 12; i++) { const s0 = src[i % src.length], q = fmod(t / (0.5 + 0.2 * hash(i)) + hash(i * 3.7), 1), dx = x + s0[0] * S + (hash(i * 1.3) - 0.5) * 10, dy = y + s0[1] * S + q * q * 520;
+      c.globalAlpha = wet * (1 - q * 0.8); c.fillStyle = pc(p, "rgba(226,234,240,0.9)", "rgba(140,160,200,0.6)"); c.beginPath(); c.ellipse(dx, dy, 4, 9, 0, 0, TAU); c.fill();
+      c.fillStyle = pc(p, "rgba(255,255,255,1)", "rgba(200,215,245,0.7)"); c.beginPath(); c.arc(dx - 1.5, dy - 3, 1.8, 0, TAU); c.fill(); }
+    c.globalAlpha = wet * (0.4 + 0.3 * lift); c.strokeStyle = pc(p, "rgba(230,238,244,0.8)", "rgba(140,160,200,0.5)"); c.lineWidth = 3; c.beginPath(); c.moveTo(x, y + 112 * S); c.quadraticCurveTo(x + 4, y + 112 * S + 80, x + 2, y + 112 * S + 200 * (0.3 + lift)); c.stroke(); c.globalAlpha = 1; // thin stream from the seam
+  }
 }
 const foodLights = (_u: number, t: number): Light[] => {
   if (t < FO_DA) return [spot(700, 400, 1400, 0.46, NOON), cone([1200, -100], [620, 1000], 220, 0.36, NOON, 0.5), spot(640, 900, 500, 0.3, NOON), spot(300, 1300, 700, 0.2, NOON)];
